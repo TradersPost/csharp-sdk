@@ -30,8 +30,8 @@ namespace TradersPost.Model
     /// <summary>
     /// The account a credential was granted for.
     /// </summary>
-    [DataContract(Name = "Account")]
-    public partial class Account : IValidatableObject
+    [DataContract(Name = "AccountDetails")]
+    public partial class AccountDetails : IValidatableObject
     {
         /// <summary>
         /// The billing state of the account: complimentary, paid, paid_deactivated, paid_canceled, trial_waiting, trial_active, trial_paused or trial_expired.
@@ -97,37 +97,37 @@ namespace TradersPost.Model
         [DataMember(Name = "status", IsRequired = true, EmitDefaultValue = true)]
         public StatusEnum Status { get; set; }
         /// <summary>
-        /// Initializes a new instance of the <see cref="Account" /> class.
+        /// Initializes a new instance of the <see cref="AccountDetails" /> class.
         /// </summary>
         [JsonConstructorAttribute]
-        protected Account() { }
+        protected AccountDetails() { }
         /// <summary>
-        /// Initializes a new instance of the <see cref="Account" /> class.
+        /// Initializes a new instance of the <see cref="AccountDetails" /> class.
         /// </summary>
         /// <param name="id">The id of the account. (required).</param>
         /// <param name="name">The name of the account. (required).</param>
         /// <param name="status">The billing state of the account: complimentary, paid, paid_deactivated, paid_canceled, trial_waiting, trial_active, trial_paused or trial_expired. (required).</param>
         /// <param name="timezone">The IANA timezone of the account, such as America/New_York. Trading windows are read in it. (required).</param>
         /// <param name="isActive">True when the account is switched on, not deactivated. (required).</param>
-        public Account(string id = default, string name = default, StatusEnum status = default, string timezone = default, bool isActive = default)
+        public AccountDetails(string id = default, string name = default, StatusEnum status = default, string timezone = default, bool isActive = default)
         {
             // to ensure "id" is required (not null)
             if (id == null)
             {
-                throw new ArgumentNullException("id is a required property for Account and cannot be null");
+                throw new ArgumentNullException("id is a required property for AccountDetails and cannot be null");
             }
             this.Id = id;
             // to ensure "name" is required (not null)
             if (name == null)
             {
-                throw new ArgumentNullException("name is a required property for Account and cannot be null");
+                throw new ArgumentNullException("name is a required property for AccountDetails and cannot be null");
             }
             this.Name = name;
             this.Status = status;
             // to ensure "timezone" is required (not null)
             if (timezone == null)
             {
-                throw new ArgumentNullException("timezone is a required property for Account and cannot be null");
+                throw new ArgumentNullException("timezone is a required property for AccountDetails and cannot be null");
             }
             this.Timezone = timezone;
             this.IsActive = isActive;
@@ -168,7 +168,7 @@ namespace TradersPost.Model
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append("class Account {\n");
+            sb.Append("class AccountDetails {\n");
             sb.Append("  Id: ").Append(Id).Append("\n");
             sb.Append("  Name: ").Append(Name).Append("\n");
             sb.Append("  Status: ").Append(Status).Append("\n");

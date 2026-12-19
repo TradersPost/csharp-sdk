@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Contract tests: the generated client against the mock TradersPost API in contract/server.js. A project of its own,
-       because the generated package cannot carry them. -->
+  <!-- Contract tests: the client against the mock TradersPost API in contract/server.js. A project of its own,
+       because the package cannot carry them. -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>annotations</Nullable>

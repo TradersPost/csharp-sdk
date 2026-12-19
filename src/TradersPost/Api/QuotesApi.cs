@@ -66,8 +66,8 @@ namespace TradersPost.Api
         /// <param name="symbols">The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \&quot;SPY 261120C185\&quot; with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on &#x60;symbols&#x60;.</param>
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <returns>Quotes</returns>
-        Quotes ConnectionAccountsQuotesList(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default);
+        /// <returns>QuoteList</returns>
+        QuoteList ConnectionAccountsQuotesList(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default);
 
         /// <summary>
         /// Get quotes
@@ -80,8 +80,8 @@ namespace TradersPost.Api
         /// <param name="symbols">The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \&quot;SPY 261120C185\&quot; with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on &#x60;symbols&#x60;.</param>
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <returns>ApiResponse of Quotes</returns>
-        ApiResponse<Quotes> ConnectionAccountsQuotesListWithHttpInfo(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default);
+        /// <returns>ApiResponse of QuoteList</returns>
+        ApiResponse<QuoteList> ConnectionAccountsQuotesListWithHttpInfo(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default);
         #endregion Synchronous Operations
     }
 
@@ -132,8 +132,8 @@ namespace TradersPost.Api
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of Quotes</returns>
-        System.Threading.Tasks.Task<Quotes> ConnectionAccountsQuotesListAsync(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <returns>Task of QuoteList</returns>
+        System.Threading.Tasks.Task<QuoteList> ConnectionAccountsQuotesListAsync(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get quotes
@@ -147,8 +147,8 @@ namespace TradersPost.Api
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (Quotes)</returns>
-        System.Threading.Tasks.Task<ApiResponse<Quotes>> ConnectionAccountsQuotesListWithHttpInfoAsync(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <returns>Task of ApiResponse (QuoteList)</returns>
+        System.Threading.Tasks.Task<ApiResponse<QuoteList>> ConnectionAccountsQuotesListWithHttpInfoAsync(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
         #endregion Asynchronous Operations
     }
 
@@ -541,10 +541,10 @@ namespace TradersPost.Api
         /// <param name="symbols">The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \&quot;SPY 261120C185\&quot; with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on &#x60;symbols&#x60;.</param>
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <returns>Quotes</returns>
-        public Quotes ConnectionAccountsQuotesList(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default)
+        /// <returns>QuoteList</returns>
+        public QuoteList ConnectionAccountsQuotesList(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default)
         {
-            TradersPost.Client.ApiResponse<Quotes> localVarResponse = ConnectionAccountsQuotesListWithHttpInfo(id, symbols, assetClass, mode);
+            TradersPost.Client.ApiResponse<QuoteList> localVarResponse = ConnectionAccountsQuotesListWithHttpInfo(id, symbols, assetClass, mode);
             return localVarResponse.Data;
         }
 
@@ -556,8 +556,8 @@ namespace TradersPost.Api
         /// <param name="symbols">The symbols to quote: a comma separated list of at most 25, each in any form a signal ticker accepts (AAPL, BRK.B, an OCC option such as \&quot;SPY 261120C185\&quot; with the space written as %20 or +, a crypto pair as BTCUSD, BTC-USD or BTC/USD, a futures contract such as MNQU2025). A symbol that cannot be read, or more than 25, is a 422 on &#x60;symbols&#x60;.</param>
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <returns>ApiResponse of Quotes</returns>
-        public TradersPost.Client.ApiResponse<Quotes> ConnectionAccountsQuotesListWithHttpInfo(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default)
+        /// <returns>ApiResponse of QuoteList</returns>
+        public TradersPost.Client.ApiResponse<QuoteList> ConnectionAccountsQuotesListWithHttpInfo(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default)
         {
             // verify the required parameter 'symbols' is set
             if (symbols == null)
@@ -605,7 +605,7 @@ namespace TradersPost.Api
             }
 
             // make the HTTP request
-            var localVarResponse = this.Client.Get<Quotes>("/v1/connection-accounts/{id}/quotes", localVarRequestOptions, this.Configuration);
+            var localVarResponse = this.Client.Get<QuoteList>("/v1/connection-accounts/{id}/quotes", localVarRequestOptions, this.Configuration);
 
             if (this.ExceptionFactory != null)
             {
@@ -625,10 +625,10 @@ namespace TradersPost.Api
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of Quotes</returns>
-        public async System.Threading.Tasks.Task<Quotes> ConnectionAccountsQuotesListAsync(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
+        /// <returns>Task of QuoteList</returns>
+        public async System.Threading.Tasks.Task<QuoteList> ConnectionAccountsQuotesListAsync(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<Quotes> localVarResponse = await ConnectionAccountsQuotesListWithHttpInfoAsync(id, symbols, assetClass, mode, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<QuoteList> localVarResponse = await ConnectionAccountsQuotesListWithHttpInfoAsync(id, symbols, assetClass, mode, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -641,8 +641,8 @@ namespace TradersPost.Api
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (Quotes)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Quotes>> ConnectionAccountsQuotesListWithHttpInfoAsync(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
+        /// <returns>Task of ApiResponse (QuoteList)</returns>
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<QuoteList>> ConnectionAccountsQuotesListWithHttpInfoAsync(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'symbols' is set
             if (symbols == null)
@@ -693,7 +693,7 @@ namespace TradersPost.Api
 
             // make the HTTP request
 
-            var localVarResponse = await this.AsynchronousClient.GetAsync<Quotes>("/v1/connection-accounts/{id}/quotes", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+            var localVarResponse = await this.AsynchronousClient.GetAsync<QuoteList>("/v1/connection-accounts/{id}/quotes", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
 
             if (this.ExceptionFactory != null)
             {

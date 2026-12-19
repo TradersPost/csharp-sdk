@@ -30,31 +30,31 @@ namespace TradersPost.Model
     /// <summary>
     /// The broker&#39;s own current quotes of many symbols, read live in one call. A symbol the broker has no quote for is listed in &#x60;missing&#x60; and the quotes it did return still come back, in the order asked. A symbol asked twice is quoted once.
     /// </summary>
-    [DataContract(Name = "Quotes")]
-    public partial class Quotes : IValidatableObject
+    [DataContract(Name = "QuoteList")]
+    public partial class QuoteList : IValidatableObject
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="Quotes" /> class.
+        /// Initializes a new instance of the <see cref="QuoteList" /> class.
         /// </summary>
         [JsonConstructorAttribute]
-        protected Quotes() { }
+        protected QuoteList() { }
         /// <summary>
-        /// Initializes a new instance of the <see cref="Quotes" /> class.
+        /// Initializes a new instance of the <see cref="QuoteList" /> class.
         /// </summary>
         /// <param name="data">The quotes the broker returned, in the order the symbols were asked. (required).</param>
         /// <param name="missing">The symbols the broker has no quote for, as TradersPost reads them. (required).</param>
-        public Quotes(List<Quote> data = default, List<string> missing = default)
+        public QuoteList(List<Quote> data = default, List<string> missing = default)
         {
             // to ensure "data" is required (not null)
             if (data == null)
             {
-                throw new ArgumentNullException("data is a required property for Quotes and cannot be null");
+                throw new ArgumentNullException("data is a required property for QuoteList and cannot be null");
             }
             this.Data = data;
             // to ensure "missing" is required (not null)
             if (missing == null)
             {
-                throw new ArgumentNullException("missing is a required property for Quotes and cannot be null");
+                throw new ArgumentNullException("missing is a required property for QuoteList and cannot be null");
             }
             this.Missing = missing;
         }
@@ -80,7 +80,7 @@ namespace TradersPost.Model
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append("class Quotes {\n");
+            sb.Append("class QuoteList {\n");
             sb.Append("  Data: ").Append(Data).Append("\n");
             sb.Append("  Missing: ").Append(Missing).Append("\n");
             sb.Append("}\n");

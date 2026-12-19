@@ -1,13 +1,8 @@
-using TradersPost.Api;
-using TradersPost.Client;
+using TradersPost;
 
-var configuration = new Configuration
-{
-    BasePath = "https://api.traderspost.io",
-    AccessToken = Environment.GetEnvironmentVariable("TRADERSPOST_TOKEN"),
-};
+using var client = new TradersPostClient(Environment.GetEnvironmentVariable("TRADERSPOST_TOKEN")!);
 
-var strategies = new StrategiesApi(configuration).StrategiesList(owned: true);
+var strategies = client.Strategies.List(owned: true);
 
 foreach (var strategy in strategies.Data)
 {

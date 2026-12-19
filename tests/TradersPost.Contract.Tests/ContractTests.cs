@@ -1,14 +1,13 @@
 using System;
 using System.Net.Http;
 using System.Text.Json;
-using TradersPost.Api;
 using TradersPost.Client;
 using TradersPost.Model;
 using Xunit;
 
 namespace TradersPost.Contract.Tests;
 
-// Runs the generated client against the mock TradersPost API (contract/server.js). Set CONTRACT_BASE_URL to its address;
+// Runs the client against the mock TradersPost API (contract/server.js). Set CONTRACT_BASE_URL to its address;
 // without it the tests are skipped, so a plain local test run stays green. CI sets it and fails if it is missing.
 [Collection("contract")]
 public class ContractTests
@@ -23,8 +22,7 @@ public class ContractTests
         return url!.TrimEnd('/');
     }
 
-    private static Configuration Config(string baseUrl, string token) =>
-        new Configuration { BasePath = baseUrl, AccessToken = token };
+    private static TradersPostClient NewClient(string baseUrl, string token) => new TradersPostClient(token, baseUrl);
 
     private static JsonElement Get(string baseUrl, string path)
     {
@@ -38,7 +36,7 @@ public class ContractTests
         var baseUrl = BaseUrl();
         Get(baseUrl, "/__reset");
 
-        var account = new AccountApi(Config(baseUrl, Token)).AccountGet();
+        var account = NewClient(baseUrl, Token).Account.Get();
 
         Assert.Equal("9a4c2e17-3d58-4b60-a1f9-7c0e5d8b3a26", account.Id);
         Assert.Equal("Wage Capital", account.Name);
@@ -57,7 +55,7 @@ public class ContractTests
         var baseUrl = BaseUrl();
         Get(baseUrl, "/__reset");
 
-        var error = Assert.Throws<ApiException>(() => new AccountApi(Config(baseUrl, "wrong-token")).AccountGet());
+        var error = Assert.Throws<ApiException>(() => NewClient(baseUrl, "wrong-token").Account.Get());
 
         Assert.Equal(401, error.ErrorCode);
         var problem = JsonDocument.Parse(error.ErrorContent.ToString()!).RootElement;
@@ -69,10 +67,10 @@ public class ContractTests
     {
         var baseUrl = BaseUrl();
         Get(baseUrl, "/__reset");
-        // The id parameter of the generated method is a Guid, so "strat-1" cannot be used here; the mock accepts any id.
+        // The id parameter of the method is a Guid, so "strat-1" cannot be used here; the mock accepts any id.
         var id = Guid.Parse("5b1f0c3e-6d2a-4e8b-9a47-0c1d2e3f4a5b");
 
-        var outcome = new StrategiesApi(Config(baseUrl, Token)).StrategiesEnable(id, "key-123");
+        var outcome = NewClient(baseUrl, Token).Strategies.Enable(id, "key-123");
 
         var written = outcome.GetStrategiesEnableWritten();
         Assert.False(written.DryRun);
@@ -95,7 +93,7 @@ public class ContractTests
         Get(baseUrl, "/__reset");
         var id = Guid.Parse("5b1f0c3e-6d2a-4e8b-9a47-0c1d2e3f4a5b");
 
-        var outcome = new StrategiesApi(Config(baseUrl, Token)).StrategiesEnable(id, dryRun: true);
+        var outcome = NewClient(baseUrl, Token).Strategies.Enable(id, dryRun: true);
 
         Assert.IsType<StrategiesEnablePreviewed>(outcome.ActualInstance);
         var previewed = outcome.GetStrategiesEnablePreviewed();

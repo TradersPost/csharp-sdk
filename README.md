@@ -1,6 +1,6 @@
 # TradersPost C# SDK
 
-The C# client for the [TradersPost API](https://docs.traderspost.io), generated from the API's OpenAPI description. Use it to
+The C# client for the [TradersPost API](https://docs.traderspost.io). Use it to
 read and change your account, strategies, subscriptions, orders and positions from C# code.
 
 | | |
@@ -29,16 +29,11 @@ cover reading, configuration and paper trading. Keep tokens out of source contro
 ## Quick start
 
 ```csharp
-using TradersPost.Api;
-using TradersPost.Client;
+using TradersPost;
 
-var configuration = new Configuration
-{
-    BasePath = "https://api.traderspost.io",
-    AccessToken = Environment.GetEnvironmentVariable("TRADERSPOST_TOKEN"),
-};
+using var client = new TradersPostClient(Environment.GetEnvironmentVariable("TRADERSPOST_TOKEN")!);
 
-var strategies = new StrategiesApi(configuration).StrategiesList(owned: true);
+var strategies = client.Strategies.List(owned: true);
 
 foreach (var strategy in strategies.Data)
 {
@@ -46,9 +41,27 @@ foreach (var strategy in strategies.Data)
 }
 ```
 
-## Generated client
+## The client
 
-This SDK is the code OpenAPI Generator writes from the API description, as it is: one class or module per tag of the API (`strategies`, `orders`, `connection-accounts`) with one method per operation. It does not retry, paginate or add an `Idempotency-Key` for you: send the header on a write you may repeat (see the API's idempotency rules) and pass `next_cursor` back as `cursor` to read the next page.
+`new TradersPostClient(token)` is the whole entry point (pass a base URL as the second argument to use another server). It sends
+the bearer token and `User-Agent: traderspost-dotnet/<version>` on every request, and it is `IDisposable`: dispose it to release
+its connections. The API's operations are grouped like the API itself, one property per group, and each method has the name the
+`tp` command line gives the operation, with an `Async` twin that takes a `CancellationToken`:
+
+```csharp
+using var client = new TradersPostClient(Environment.GetEnvironmentVariable("TRADERSPOST_TOKEN")!);
+
+var account = client.Account.Get();                          // the account of the token
+var strategies = client.Strategies.List(owned: true);
+var outcome = await client.Strategies.EnableAsync(strategyId, idempotencyKey: "key-123");
+var preview = client.Orders.Create(accountId, order, dryRun: true);
+```
+
+The properties are `Account`, `Brokers`, `ConnectionAccounts`, `Connections`, `Options`, `Orders`, `Positions`, `Quotes`, `Signals`,
+`Strategies`, `Streaming`, `Subscriptions`, `Tickers` and `Trades`. Optional parameters are named and default to nothing. A call
+the API refuses throws `TradersPost.Client.ApiException`: `ErrorCode` is the HTTP status and `ErrorContent` the
+`application/problem+json` body. The client does not retry, paginate or add an `Idempotency-Key` for you: send the header on a
+write you may repeat (see the API's idempotency rules) and pass `next_cursor` back as `cursor` to read the next page.
 
 ## Safe trading
 
