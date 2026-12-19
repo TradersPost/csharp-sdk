@@ -40,7 +40,7 @@ namespace TradersPost.Api
         /// <param name="expirationType">Only expirations of this type, judged by calendar: zero_dte expires today; daily is Monday to Thursday; weekly is a Friday that is not the monthly; monthly is the third Friday of the month; end_of_month is the last trading day of a month that does not end a quarter; quarterly is the last trading day of March, June, September or December; leaps expires a year or more from today. Left out, every type (zero_dte, daily, weekly, monthly, end_of_month, quarterly, leaps). A broker that cannot narrow by type returns every date. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>OptionExpirations</returns>
-        OptionExpirations ConnectionAccountsOptionsExpirationsList(Guid id, string symbol, ExpirationType? expirationType = default, TradingMode? mode = default);
+        OptionExpirations ListConnectionAccountOptionExpirations(Guid id, string symbol, ExpirationType? expirationType = default, TradingMode? mode = default);
 
         /// <summary>
         /// List the option expirations of an underlying
@@ -54,7 +54,7 @@ namespace TradersPost.Api
         /// <param name="expirationType">Only expirations of this type, judged by calendar: zero_dte expires today; daily is Monday to Thursday; weekly is a Friday that is not the monthly; monthly is the third Friday of the month; end_of_month is the last trading day of a month that does not end a quarter; quarterly is the last trading day of March, June, September or December; leaps expires a year or more from today. Left out, every type (zero_dte, daily, weekly, monthly, end_of_month, quarterly, leaps). A broker that cannot narrow by type returns every date. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>ApiResponse of OptionExpirations</returns>
-        ApiResponse<OptionExpirations> ConnectionAccountsOptionsExpirationsListWithHttpInfo(Guid id, string symbol, ExpirationType? expirationType = default, TradingMode? mode = default);
+        ApiResponse<OptionExpirations> ListConnectionAccountOptionExpirationsWithHttpInfo(Guid id, string symbol, ExpirationType? expirationType = default, TradingMode? mode = default);
         /// <summary>
         /// List the option strikes of an expiration
         /// </summary>
@@ -70,7 +70,7 @@ namespace TradersPost.Api
         /// <param name="expirationType">Only expirations of this type, judged by calendar: zero_dte expires today; daily is Monday to Thursday; weekly is a Friday that is not the monthly; monthly is the third Friday of the month; end_of_month is the last trading day of a month that does not end a quarter; quarterly is the last trading day of March, June, September or December; leaps expires a year or more from today. Left out, every type (zero_dte, daily, weekly, monthly, end_of_month, quarterly, leaps). A broker that cannot narrow by type returns every date. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>OptionStrikes</returns>
-        OptionStrikes ConnectionAccountsOptionsStrikesList(Guid id, string symbol, string expirationDate, OptionType? optionType = default, int? strikeCount = default, ExpirationType? expirationType = default, TradingMode? mode = default);
+        OptionStrikes ListConnectionAccountOptionStrikes(Guid id, string symbol, string expirationDate, OptionType? optionType = default, int? strikeCount = default, ExpirationType? expirationType = default, TradingMode? mode = default);
 
         /// <summary>
         /// List the option strikes of an expiration
@@ -87,7 +87,7 @@ namespace TradersPost.Api
         /// <param name="expirationType">Only expirations of this type, judged by calendar: zero_dte expires today; daily is Monday to Thursday; weekly is a Friday that is not the monthly; monthly is the third Friday of the month; end_of_month is the last trading day of a month that does not end a quarter; quarterly is the last trading day of March, June, September or December; leaps expires a year or more from today. Left out, every type (zero_dte, daily, weekly, monthly, end_of_month, quarterly, leaps). A broker that cannot narrow by type returns every date. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>ApiResponse of OptionStrikes</returns>
-        ApiResponse<OptionStrikes> ConnectionAccountsOptionsStrikesListWithHttpInfo(Guid id, string symbol, string expirationDate, OptionType? optionType = default, int? strikeCount = default, ExpirationType? expirationType = default, TradingMode? mode = default);
+        ApiResponse<OptionStrikes> ListConnectionAccountOptionStrikesWithHttpInfo(Guid id, string symbol, string expirationDate, OptionType? optionType = default, int? strikeCount = default, ExpirationType? expirationType = default, TradingMode? mode = default);
         #endregion Synchronous Operations
     }
 
@@ -110,7 +110,7 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of OptionExpirations</returns>
-        System.Threading.Tasks.Task<OptionExpirations> ConnectionAccountsOptionsExpirationsListAsync(Guid id, string symbol, ExpirationType? expirationType = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<OptionExpirations> ListConnectionAccountOptionExpirationsAsync(Guid id, string symbol, ExpirationType? expirationType = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// List the option expirations of an underlying
@@ -125,7 +125,7 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (OptionExpirations)</returns>
-        System.Threading.Tasks.Task<ApiResponse<OptionExpirations>> ConnectionAccountsOptionsExpirationsListWithHttpInfoAsync(Guid id, string symbol, ExpirationType? expirationType = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<OptionExpirations>> ListConnectionAccountOptionExpirationsWithHttpInfoAsync(Guid id, string symbol, ExpirationType? expirationType = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// List the option strikes of an expiration
         /// </summary>
@@ -142,7 +142,7 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of OptionStrikes</returns>
-        System.Threading.Tasks.Task<OptionStrikes> ConnectionAccountsOptionsStrikesListAsync(Guid id, string symbol, string expirationDate, OptionType? optionType = default, int? strikeCount = default, ExpirationType? expirationType = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<OptionStrikes> ListConnectionAccountOptionStrikesAsync(Guid id, string symbol, string expirationDate, OptionType? optionType = default, int? strikeCount = default, ExpirationType? expirationType = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// List the option strikes of an expiration
@@ -160,7 +160,7 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (OptionStrikes)</returns>
-        System.Threading.Tasks.Task<ApiResponse<OptionStrikes>> ConnectionAccountsOptionsStrikesListWithHttpInfoAsync(Guid id, string symbol, string expirationDate, OptionType? optionType = default, int? strikeCount = default, ExpirationType? expirationType = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<OptionStrikes>> ListConnectionAccountOptionStrikesWithHttpInfoAsync(Guid id, string symbol, string expirationDate, OptionType? optionType = default, int? strikeCount = default, ExpirationType? expirationType = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
         #endregion Asynchronous Operations
     }
 
@@ -383,9 +383,9 @@ namespace TradersPost.Api
         /// <param name="expirationType">Only expirations of this type, judged by calendar: zero_dte expires today; daily is Monday to Thursday; weekly is a Friday that is not the monthly; monthly is the third Friday of the month; end_of_month is the last trading day of a month that does not end a quarter; quarterly is the last trading day of March, June, September or December; leaps expires a year or more from today. Left out, every type (zero_dte, daily, weekly, monthly, end_of_month, quarterly, leaps). A broker that cannot narrow by type returns every date. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>OptionExpirations</returns>
-        public OptionExpirations ConnectionAccountsOptionsExpirationsList(Guid id, string symbol, ExpirationType? expirationType = default, TradingMode? mode = default)
+        public OptionExpirations ListConnectionAccountOptionExpirations(Guid id, string symbol, ExpirationType? expirationType = default, TradingMode? mode = default)
         {
-            TradersPost.Client.ApiResponse<OptionExpirations> localVarResponse = ConnectionAccountsOptionsExpirationsListWithHttpInfo(id, symbol, expirationType, mode);
+            TradersPost.Client.ApiResponse<OptionExpirations> localVarResponse = ListConnectionAccountOptionExpirationsWithHttpInfo(id, symbol, expirationType, mode);
             return localVarResponse.Data;
         }
 
@@ -398,11 +398,11 @@ namespace TradersPost.Api
         /// <param name="expirationType">Only expirations of this type, judged by calendar: zero_dte expires today; daily is Monday to Thursday; weekly is a Friday that is not the monthly; monthly is the third Friday of the month; end_of_month is the last trading day of a month that does not end a quarter; quarterly is the last trading day of March, June, September or December; leaps expires a year or more from today. Left out, every type (zero_dte, daily, weekly, monthly, end_of_month, quarterly, leaps). A broker that cannot narrow by type returns every date. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>ApiResponse of OptionExpirations</returns>
-        public TradersPost.Client.ApiResponse<OptionExpirations> ConnectionAccountsOptionsExpirationsListWithHttpInfo(Guid id, string symbol, ExpirationType? expirationType = default, TradingMode? mode = default)
+        public TradersPost.Client.ApiResponse<OptionExpirations> ListConnectionAccountOptionExpirationsWithHttpInfo(Guid id, string symbol, ExpirationType? expirationType = default, TradingMode? mode = default)
         {
             // verify the required parameter 'symbol' is set
             if (symbol == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling OptionsApi->ConnectionAccountsOptionsExpirationsList");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling OptionsApi->ListConnectionAccountOptionExpirations");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -450,7 +450,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsOptionsExpirationsList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListConnectionAccountOptionExpirations", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -467,9 +467,9 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of OptionExpirations</returns>
-        public async System.Threading.Tasks.Task<OptionExpirations> ConnectionAccountsOptionsExpirationsListAsync(Guid id, string symbol, ExpirationType? expirationType = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<OptionExpirations> ListConnectionAccountOptionExpirationsAsync(Guid id, string symbol, ExpirationType? expirationType = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<OptionExpirations> localVarResponse = await ConnectionAccountsOptionsExpirationsListWithHttpInfoAsync(id, symbol, expirationType, mode, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<OptionExpirations> localVarResponse = await ListConnectionAccountOptionExpirationsWithHttpInfoAsync(id, symbol, expirationType, mode, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -483,11 +483,11 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (OptionExpirations)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<OptionExpirations>> ConnectionAccountsOptionsExpirationsListWithHttpInfoAsync(Guid id, string symbol, ExpirationType? expirationType = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<OptionExpirations>> ListConnectionAccountOptionExpirationsWithHttpInfoAsync(Guid id, string symbol, ExpirationType? expirationType = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'symbol' is set
             if (symbol == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling OptionsApi->ConnectionAccountsOptionsExpirationsList");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling OptionsApi->ListConnectionAccountOptionExpirations");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -538,7 +538,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsOptionsExpirationsList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListConnectionAccountOptionExpirations", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -557,9 +557,9 @@ namespace TradersPost.Api
         /// <param name="expirationType">Only expirations of this type, judged by calendar: zero_dte expires today; daily is Monday to Thursday; weekly is a Friday that is not the monthly; monthly is the third Friday of the month; end_of_month is the last trading day of a month that does not end a quarter; quarterly is the last trading day of March, June, September or December; leaps expires a year or more from today. Left out, every type (zero_dte, daily, weekly, monthly, end_of_month, quarterly, leaps). A broker that cannot narrow by type returns every date. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>OptionStrikes</returns>
-        public OptionStrikes ConnectionAccountsOptionsStrikesList(Guid id, string symbol, string expirationDate, OptionType? optionType = default, int? strikeCount = default, ExpirationType? expirationType = default, TradingMode? mode = default)
+        public OptionStrikes ListConnectionAccountOptionStrikes(Guid id, string symbol, string expirationDate, OptionType? optionType = default, int? strikeCount = default, ExpirationType? expirationType = default, TradingMode? mode = default)
         {
-            TradersPost.Client.ApiResponse<OptionStrikes> localVarResponse = ConnectionAccountsOptionsStrikesListWithHttpInfo(id, symbol, expirationDate, optionType, strikeCount, expirationType, mode);
+            TradersPost.Client.ApiResponse<OptionStrikes> localVarResponse = ListConnectionAccountOptionStrikesWithHttpInfo(id, symbol, expirationDate, optionType, strikeCount, expirationType, mode);
             return localVarResponse.Data;
         }
 
@@ -575,15 +575,15 @@ namespace TradersPost.Api
         /// <param name="expirationType">Only expirations of this type, judged by calendar: zero_dte expires today; daily is Monday to Thursday; weekly is a Friday that is not the monthly; monthly is the third Friday of the month; end_of_month is the last trading day of a month that does not end a quarter; quarterly is the last trading day of March, June, September or December; leaps expires a year or more from today. Left out, every type (zero_dte, daily, weekly, monthly, end_of_month, quarterly, leaps). A broker that cannot narrow by type returns every date. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>ApiResponse of OptionStrikes</returns>
-        public TradersPost.Client.ApiResponse<OptionStrikes> ConnectionAccountsOptionsStrikesListWithHttpInfo(Guid id, string symbol, string expirationDate, OptionType? optionType = default, int? strikeCount = default, ExpirationType? expirationType = default, TradingMode? mode = default)
+        public TradersPost.Client.ApiResponse<OptionStrikes> ListConnectionAccountOptionStrikesWithHttpInfo(Guid id, string symbol, string expirationDate, OptionType? optionType = default, int? strikeCount = default, ExpirationType? expirationType = default, TradingMode? mode = default)
         {
             // verify the required parameter 'symbol' is set
             if (symbol == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling OptionsApi->ConnectionAccountsOptionsStrikesList");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling OptionsApi->ListConnectionAccountOptionStrikes");
 
             // verify the required parameter 'expirationDate' is set
             if (expirationDate == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'expirationDate' when calling OptionsApi->ConnectionAccountsOptionsStrikesList");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'expirationDate' when calling OptionsApi->ListConnectionAccountOptionStrikes");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -640,7 +640,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsOptionsStrikesList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListConnectionAccountOptionStrikes", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -660,9 +660,9 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of OptionStrikes</returns>
-        public async System.Threading.Tasks.Task<OptionStrikes> ConnectionAccountsOptionsStrikesListAsync(Guid id, string symbol, string expirationDate, OptionType? optionType = default, int? strikeCount = default, ExpirationType? expirationType = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<OptionStrikes> ListConnectionAccountOptionStrikesAsync(Guid id, string symbol, string expirationDate, OptionType? optionType = default, int? strikeCount = default, ExpirationType? expirationType = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<OptionStrikes> localVarResponse = await ConnectionAccountsOptionsStrikesListWithHttpInfoAsync(id, symbol, expirationDate, optionType, strikeCount, expirationType, mode, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<OptionStrikes> localVarResponse = await ListConnectionAccountOptionStrikesWithHttpInfoAsync(id, symbol, expirationDate, optionType, strikeCount, expirationType, mode, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -679,15 +679,15 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (OptionStrikes)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<OptionStrikes>> ConnectionAccountsOptionsStrikesListWithHttpInfoAsync(Guid id, string symbol, string expirationDate, OptionType? optionType = default, int? strikeCount = default, ExpirationType? expirationType = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<OptionStrikes>> ListConnectionAccountOptionStrikesWithHttpInfoAsync(Guid id, string symbol, string expirationDate, OptionType? optionType = default, int? strikeCount = default, ExpirationType? expirationType = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'symbol' is set
             if (symbol == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling OptionsApi->ConnectionAccountsOptionsStrikesList");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling OptionsApi->ListConnectionAccountOptionStrikes");
 
             // verify the required parameter 'expirationDate' is set
             if (expirationDate == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'expirationDate' when calling OptionsApi->ConnectionAccountsOptionsStrikesList");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'expirationDate' when calling OptionsApi->ListConnectionAccountOptionStrikes");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -747,7 +747,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsOptionsStrikesList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListConnectionAccountOptionStrikes", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 

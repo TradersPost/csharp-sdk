@@ -29,29 +29,6 @@ namespace TradersPost.Api
     {
         #region Synchronous Operations
         /// <summary>
-        /// Get the broker account
-        /// </summary>
-        /// <remarks>
-        /// The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <returns>BrokerAccount</returns>
-        BrokerAccount ConnectionAccountsBrokerAccountGet(Guid id, TradingMode? mode = default);
-
-        /// <summary>
-        /// Get the broker account
-        /// </summary>
-        /// <remarks>
-        /// The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <returns>ApiResponse of BrokerAccount</returns>
-        ApiResponse<BrokerAccount> ConnectionAccountsBrokerAccountGetWithHttpInfo(Guid id, TradingMode? mode = default);
-        /// <summary>
         /// Delete a connection account
         /// </summary>
         /// <remarks>
@@ -63,7 +40,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsDeleteOutcome</returns>
-        ConnectionAccountsDeleteOutcome ConnectionAccountsDelete(Guid id, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default);
+        ConnectionAccountsDeleteOutcome DeleteConnectionAccount(Guid id, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Delete a connection account
@@ -77,7 +54,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionAccountsDeleteOutcome</returns>
-        ApiResponse<ConnectionAccountsDeleteOutcome> ConnectionAccountsDeleteWithHttpInfo(Guid id, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<ConnectionAccountsDeleteOutcome> DeleteConnectionAccountWithHttpInfo(Guid id, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Delete several connection accounts
         /// </summary>
@@ -89,7 +66,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsDeleteManyOutcome</returns>
-        ConnectionAccountsDeleteManyOutcome ConnectionAccountsDeleteMany(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ConnectionAccountsDeleteManyOutcome DeleteConnectionAccounts(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Delete several connection accounts
@@ -102,7 +79,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionAccountsDeleteManyOutcome</returns>
-        ApiResponse<ConnectionAccountsDeleteManyOutcome> ConnectionAccountsDeleteManyWithHttpInfo(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<ConnectionAccountsDeleteManyOutcome> DeleteConnectionAccountsWithHttpInfo(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Disable a connection account
         /// </summary>
@@ -115,7 +92,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="connectionAccountModeBodyInput"> (optional)</param>
         /// <returns>ConnectionAccountsDisableOutcome</returns>
-        ConnectionAccountsDisableOutcome ConnectionAccountsDisable(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default);
+        ConnectionAccountsDisableOutcome DisableConnectionAccount(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default);
 
         /// <summary>
         /// Disable a connection account
@@ -129,7 +106,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="connectionAccountModeBodyInput"> (optional)</param>
         /// <returns>ApiResponse of ConnectionAccountsDisableOutcome</returns>
-        ApiResponse<ConnectionAccountsDisableOutcome> ConnectionAccountsDisableWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default);
+        ApiResponse<ConnectionAccountsDisableOutcome> DisableConnectionAccountWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default);
         /// <summary>
         /// Disable several connection accounts
         /// </summary>
@@ -141,7 +118,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsDisableManyOutcome</returns>
-        ConnectionAccountsDisableManyOutcome ConnectionAccountsDisableMany(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ConnectionAccountsDisableManyOutcome DisableConnectionAccounts(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Disable several connection accounts
@@ -154,7 +131,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionAccountsDisableManyOutcome</returns>
-        ApiResponse<ConnectionAccountsDisableManyOutcome> ConnectionAccountsDisableManyWithHttpInfo(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<ConnectionAccountsDisableManyOutcome> DisableConnectionAccountsWithHttpInfo(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Enable a connection account
         /// </summary>
@@ -167,7 +144,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="connectionAccountModeBodyInput"> (optional)</param>
         /// <returns>ConnectionAccountsEnableOutcome</returns>
-        ConnectionAccountsEnableOutcome ConnectionAccountsEnable(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default);
+        ConnectionAccountsEnableOutcome EnableConnectionAccount(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default);
 
         /// <summary>
         /// Enable a connection account
@@ -181,7 +158,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="connectionAccountModeBodyInput"> (optional)</param>
         /// <returns>ApiResponse of ConnectionAccountsEnableOutcome</returns>
-        ApiResponse<ConnectionAccountsEnableOutcome> ConnectionAccountsEnableWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default);
+        ApiResponse<ConnectionAccountsEnableOutcome> EnableConnectionAccountWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default);
         /// <summary>
         /// Enable several connection accounts
         /// </summary>
@@ -193,7 +170,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsEnableManyOutcome</returns>
-        ConnectionAccountsEnableManyOutcome ConnectionAccountsEnableMany(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ConnectionAccountsEnableManyOutcome EnableConnectionAccounts(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Enable several connection accounts
@@ -206,7 +183,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionAccountsEnableManyOutcome</returns>
-        ApiResponse<ConnectionAccountsEnableManyOutcome> ConnectionAccountsEnableManyWithHttpInfo(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<ConnectionAccountsEnableManyOutcome> EnableConnectionAccountsWithHttpInfo(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Get a connection account
         /// </summary>
@@ -217,7 +194,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the connection account.</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>ConnectionAccount</returns>
-        ConnectionAccount ConnectionAccountsGet(Guid id, TradingMode? mode = default);
+        ConnectionAccount GetConnectionAccount(Guid id, TradingMode? mode = default);
 
         /// <summary>
         /// Get a connection account
@@ -229,7 +206,30 @@ namespace TradersPost.Api
         /// <param name="id">The id of the connection account.</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>ApiResponse of ConnectionAccount</returns>
-        ApiResponse<ConnectionAccount> ConnectionAccountsGetWithHttpInfo(Guid id, TradingMode? mode = default);
+        ApiResponse<ConnectionAccount> GetConnectionAccountWithHttpInfo(Guid id, TradingMode? mode = default);
+        /// <summary>
+        /// Get the broker account
+        /// </summary>
+        /// <remarks>
+        /// The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <returns>BrokerAccount</returns>
+        BrokerAccount GetConnectionAccountBrokerAccount(Guid id, TradingMode? mode = default);
+
+        /// <summary>
+        /// Get the broker account
+        /// </summary>
+        /// <remarks>
+        /// The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <returns>ApiResponse of BrokerAccount</returns>
+        ApiResponse<BrokerAccount> GetConnectionAccountBrokerAccountWithHttpInfo(Guid id, TradingMode? mode = default);
         /// <summary>
         /// List connection accounts
         /// </summary>
@@ -244,7 +244,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ConnectionAccountList</returns>
-        ConnectionAccountList ConnectionAccountsList(Guid? connectionId = default, TradingMode? mode = default, string? name = default, string? broker = default, int? limit = default, string? cursor = default);
+        ConnectionAccountList ListConnectionAccounts(Guid? connectionId = default, TradingMode? mode = default, string? name = default, string? broker = default, int? limit = default, string? cursor = default);
 
         /// <summary>
         /// List connection accounts
@@ -260,7 +260,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of ConnectionAccountList</returns>
-        ApiResponse<ConnectionAccountList> ConnectionAccountsListWithHttpInfo(Guid? connectionId = default, TradingMode? mode = default, string? name = default, string? broker = default, int? limit = default, string? cursor = default);
+        ApiResponse<ConnectionAccountList> ListConnectionAccountsWithHttpInfo(Guid? connectionId = default, TradingMode? mode = default, string? name = default, string? broker = default, int? limit = default, string? cursor = default);
         /// <summary>
         /// Lock the entries of a connection account
         /// </summary>
@@ -273,7 +273,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="lockConnectionInput"> (optional)</param>
         /// <returns>ConnectionAccountsLockOutcome</returns>
-        ConnectionAccountsLockOutcome ConnectionAccountsLock(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default);
+        ConnectionAccountsLockOutcome LockConnectionAccount(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default);
 
         /// <summary>
         /// Lock the entries of a connection account
@@ -287,7 +287,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="lockConnectionInput"> (optional)</param>
         /// <returns>ApiResponse of ConnectionAccountsLockOutcome</returns>
-        ApiResponse<ConnectionAccountsLockOutcome> ConnectionAccountsLockWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default);
+        ApiResponse<ConnectionAccountsLockOutcome> LockConnectionAccountWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default);
         /// <summary>
         /// Lock the entries of several connection accounts
         /// </summary>
@@ -299,7 +299,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsLockManyOutcome</returns>
-        ConnectionAccountsLockManyOutcome ConnectionAccountsLockMany(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ConnectionAccountsLockManyOutcome LockConnectionAccounts(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Lock the entries of several connection accounts
@@ -312,7 +312,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionAccountsLockManyOutcome</returns>
-        ApiResponse<ConnectionAccountsLockManyOutcome> ConnectionAccountsLockManyWithHttpInfo(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<ConnectionAccountsLockManyOutcome> LockConnectionAccountsWithHttpInfo(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Reset a TradersPost paper account
         /// </summary>
@@ -325,7 +325,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsResetOutcome</returns>
-        ConnectionAccountsResetOutcome ConnectionAccountsReset(Guid id, ResetConnectionAccountInput resetConnectionAccountInput, string? idempotencyKey = default, bool? dryRun = default);
+        ConnectionAccountsResetOutcome ResetConnectionAccount(Guid id, ResetConnectionAccountInput resetConnectionAccountInput, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Reset a TradersPost paper account
@@ -339,7 +339,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionAccountsResetOutcome</returns>
-        ApiResponse<ConnectionAccountsResetOutcome> ConnectionAccountsResetWithHttpInfo(Guid id, ResetConnectionAccountInput resetConnectionAccountInput, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<ConnectionAccountsResetOutcome> ResetConnectionAccountWithHttpInfo(Guid id, ResetConnectionAccountInput resetConnectionAccountInput, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Verify a connection account
         /// </summary>
@@ -351,7 +351,7 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="probe">True (the default) opens a session at the broker and reads the account, which counts against the broker read rate limit. False only reports the saved health of the connection. (optional)</param>
         /// <returns>ConnectionVerification</returns>
-        ConnectionVerification ConnectionAccountsVerify(Guid id, TradingMode? mode = default, bool? probe = default);
+        ConnectionVerification VerifyConnectionAccount(Guid id, TradingMode? mode = default, bool? probe = default);
 
         /// <summary>
         /// Verify a connection account
@@ -364,7 +364,7 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="probe">True (the default) opens a session at the broker and reads the account, which counts against the broker read rate limit. False only reports the saved health of the connection. (optional)</param>
         /// <returns>ApiResponse of ConnectionVerification</returns>
-        ApiResponse<ConnectionVerification> ConnectionAccountsVerifyWithHttpInfo(Guid id, TradingMode? mode = default, bool? probe = default);
+        ApiResponse<ConnectionVerification> VerifyConnectionAccountWithHttpInfo(Guid id, TradingMode? mode = default, bool? probe = default);
         #endregion Synchronous Operations
     }
 
@@ -374,31 +374,6 @@ namespace TradersPost.Api
     public interface IConnectionAccountsApiAsync : IApiAccessor
     {
         #region Asynchronous Operations
-        /// <summary>
-        /// Get the broker account
-        /// </summary>
-        /// <remarks>
-        /// The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of BrokerAccount</returns>
-        System.Threading.Tasks.Task<BrokerAccount> ConnectionAccountsBrokerAccountGetAsync(Guid id, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Get the broker account
-        /// </summary>
-        /// <remarks>
-        /// The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (BrokerAccount)</returns>
-        System.Threading.Tasks.Task<ApiResponse<BrokerAccount>> ConnectionAccountsBrokerAccountGetWithHttpInfoAsync(Guid id, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Delete a connection account
         /// </summary>
@@ -412,7 +387,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsDeleteOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionAccountsDeleteOutcome> ConnectionAccountsDeleteAsync(Guid id, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionAccountsDeleteOutcome> DeleteConnectionAccountAsync(Guid id, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Delete a connection account
@@ -427,7 +402,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsDeleteOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsDeleteOutcome>> ConnectionAccountsDeleteWithHttpInfoAsync(Guid id, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsDeleteOutcome>> DeleteConnectionAccountWithHttpInfoAsync(Guid id, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Delete several connection accounts
         /// </summary>
@@ -440,7 +415,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsDeleteManyOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionAccountsDeleteManyOutcome> ConnectionAccountsDeleteManyAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionAccountsDeleteManyOutcome> DeleteConnectionAccountsAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Delete several connection accounts
@@ -454,7 +429,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsDeleteManyOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsDeleteManyOutcome>> ConnectionAccountsDeleteManyWithHttpInfoAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsDeleteManyOutcome>> DeleteConnectionAccountsWithHttpInfoAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Disable a connection account
         /// </summary>
@@ -468,7 +443,7 @@ namespace TradersPost.Api
         /// <param name="connectionAccountModeBodyInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsDisableOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionAccountsDisableOutcome> ConnectionAccountsDisableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionAccountsDisableOutcome> DisableConnectionAccountAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Disable a connection account
@@ -483,7 +458,7 @@ namespace TradersPost.Api
         /// <param name="connectionAccountModeBodyInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsDisableOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsDisableOutcome>> ConnectionAccountsDisableWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsDisableOutcome>> DisableConnectionAccountWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Disable several connection accounts
         /// </summary>
@@ -496,7 +471,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsDisableManyOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionAccountsDisableManyOutcome> ConnectionAccountsDisableManyAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionAccountsDisableManyOutcome> DisableConnectionAccountsAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Disable several connection accounts
@@ -510,7 +485,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsDisableManyOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsDisableManyOutcome>> ConnectionAccountsDisableManyWithHttpInfoAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsDisableManyOutcome>> DisableConnectionAccountsWithHttpInfoAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Enable a connection account
         /// </summary>
@@ -524,7 +499,7 @@ namespace TradersPost.Api
         /// <param name="connectionAccountModeBodyInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsEnableOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionAccountsEnableOutcome> ConnectionAccountsEnableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionAccountsEnableOutcome> EnableConnectionAccountAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Enable a connection account
@@ -539,7 +514,7 @@ namespace TradersPost.Api
         /// <param name="connectionAccountModeBodyInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsEnableOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsEnableOutcome>> ConnectionAccountsEnableWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsEnableOutcome>> EnableConnectionAccountWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Enable several connection accounts
         /// </summary>
@@ -552,7 +527,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsEnableManyOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionAccountsEnableManyOutcome> ConnectionAccountsEnableManyAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionAccountsEnableManyOutcome> EnableConnectionAccountsAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Enable several connection accounts
@@ -566,7 +541,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsEnableManyOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsEnableManyOutcome>> ConnectionAccountsEnableManyWithHttpInfoAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsEnableManyOutcome>> EnableConnectionAccountsWithHttpInfoAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Get a connection account
         /// </summary>
@@ -578,7 +553,7 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccount</returns>
-        System.Threading.Tasks.Task<ConnectionAccount> ConnectionAccountsGetAsync(Guid id, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionAccount> GetConnectionAccountAsync(Guid id, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get a connection account
@@ -591,7 +566,32 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccount)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionAccount>> ConnectionAccountsGetWithHttpInfoAsync(Guid id, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionAccount>> GetConnectionAccountWithHttpInfoAsync(Guid id, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Get the broker account
+        /// </summary>
+        /// <remarks>
+        /// The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of BrokerAccount</returns>
+        System.Threading.Tasks.Task<BrokerAccount> GetConnectionAccountBrokerAccountAsync(Guid id, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get the broker account
+        /// </summary>
+        /// <remarks>
+        /// The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (BrokerAccount)</returns>
+        System.Threading.Tasks.Task<ApiResponse<BrokerAccount>> GetConnectionAccountBrokerAccountWithHttpInfoAsync(Guid id, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// List connection accounts
         /// </summary>
@@ -607,7 +607,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountList</returns>
-        System.Threading.Tasks.Task<ConnectionAccountList> ConnectionAccountsListAsync(Guid? connectionId = default, TradingMode? mode = default, string? name = default, string? broker = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionAccountList> ListConnectionAccountsAsync(Guid? connectionId = default, TradingMode? mode = default, string? name = default, string? broker = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// List connection accounts
@@ -624,7 +624,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountList)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountList>> ConnectionAccountsListWithHttpInfoAsync(Guid? connectionId = default, TradingMode? mode = default, string? name = default, string? broker = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountList>> ListConnectionAccountsWithHttpInfoAsync(Guid? connectionId = default, TradingMode? mode = default, string? name = default, string? broker = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Lock the entries of a connection account
         /// </summary>
@@ -638,7 +638,7 @@ namespace TradersPost.Api
         /// <param name="lockConnectionInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsLockOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionAccountsLockOutcome> ConnectionAccountsLockAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionAccountsLockOutcome> LockConnectionAccountAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Lock the entries of a connection account
@@ -653,7 +653,7 @@ namespace TradersPost.Api
         /// <param name="lockConnectionInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsLockOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsLockOutcome>> ConnectionAccountsLockWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsLockOutcome>> LockConnectionAccountWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Lock the entries of several connection accounts
         /// </summary>
@@ -666,7 +666,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsLockManyOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionAccountsLockManyOutcome> ConnectionAccountsLockManyAsync(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionAccountsLockManyOutcome> LockConnectionAccountsAsync(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Lock the entries of several connection accounts
@@ -680,7 +680,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsLockManyOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsLockManyOutcome>> ConnectionAccountsLockManyWithHttpInfoAsync(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsLockManyOutcome>> LockConnectionAccountsWithHttpInfoAsync(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Reset a TradersPost paper account
         /// </summary>
@@ -694,7 +694,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsResetOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionAccountsResetOutcome> ConnectionAccountsResetAsync(Guid id, ResetConnectionAccountInput resetConnectionAccountInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionAccountsResetOutcome> ResetConnectionAccountAsync(Guid id, ResetConnectionAccountInput resetConnectionAccountInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Reset a TradersPost paper account
@@ -709,7 +709,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsResetOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsResetOutcome>> ConnectionAccountsResetWithHttpInfoAsync(Guid id, ResetConnectionAccountInput resetConnectionAccountInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsResetOutcome>> ResetConnectionAccountWithHttpInfoAsync(Guid id, ResetConnectionAccountInput resetConnectionAccountInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Verify a connection account
         /// </summary>
@@ -722,7 +722,7 @@ namespace TradersPost.Api
         /// <param name="probe">True (the default) opens a session at the broker and reads the account, which counts against the broker read rate limit. False only reports the saved health of the connection. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionVerification</returns>
-        System.Threading.Tasks.Task<ConnectionVerification> ConnectionAccountsVerifyAsync(Guid id, TradingMode? mode = default, bool? probe = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionVerification> VerifyConnectionAccountAsync(Guid id, TradingMode? mode = default, bool? probe = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Verify a connection account
@@ -736,7 +736,7 @@ namespace TradersPost.Api
         /// <param name="probe">True (the default) opens a session at the broker and reads the account, which counts against the broker read rate limit. False only reports the saved health of the connection. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionVerification)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionVerification>> ConnectionAccountsVerifyWithHttpInfoAsync(Guid id, TradingMode? mode = default, bool? probe = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionVerification>> VerifyConnectionAccountWithHttpInfoAsync(Guid id, TradingMode? mode = default, bool? probe = default, System.Threading.CancellationToken cancellationToken = default);
         #endregion Asynchronous Operations
     }
 
@@ -951,151 +951,6 @@ namespace TradersPost.Api
         }
 
         /// <summary>
-        /// Get the broker account The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <returns>BrokerAccount</returns>
-        public BrokerAccount ConnectionAccountsBrokerAccountGet(Guid id, TradingMode? mode = default)
-        {
-            TradersPost.Client.ApiResponse<BrokerAccount> localVarResponse = ConnectionAccountsBrokerAccountGetWithHttpInfo(id, mode);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Get the broker account The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <returns>ApiResponse of BrokerAccount</returns>
-        public TradersPost.Client.ApiResponse<BrokerAccount> ConnectionAccountsBrokerAccountGetWithHttpInfo(Guid id, TradingMode? mode = default)
-        {
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-            if (mode != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "mode", mode));
-            }
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-            var localVarResponse = this.Client.Get<BrokerAccount>("/v1/connection-accounts/{id}/broker-account", localVarRequestOptions, this.Configuration);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsBrokerAccountGet", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Get the broker account The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of BrokerAccount</returns>
-        public async System.Threading.Tasks.Task<BrokerAccount> ConnectionAccountsBrokerAccountGetAsync(Guid id, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            TradersPost.Client.ApiResponse<BrokerAccount> localVarResponse = await ConnectionAccountsBrokerAccountGetWithHttpInfoAsync(id, mode, cancellationToken).ConfigureAwait(false);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Get the broker account The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (BrokerAccount)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<BrokerAccount>> ConnectionAccountsBrokerAccountGetWithHttpInfoAsync(Guid id, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-            if (mode != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "mode", mode));
-            }
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-
-            var localVarResponse = await this.AsynchronousClient.GetAsync<BrokerAccount>("/v1/connection-accounts/{id}/broker-account", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsBrokerAccountGet", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
         /// Delete a connection account Deletes the connection account, and with it the connection record behind it. Send &#x60;mode&#x60; (paper or live) as a query parameter only for an id of a legacy connection that has both. An account with an entry lock cannot be deleted. This cannot be undone. Deleting one mode of an account whose connection record still holds both modes (a legacy record) deletes the whole record, so the account of the other mode goes too, so it needs the trading write scope of every mode the record holds. It needs &#x60;write:config&#x60; and the trading write scope (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;) of each side it would stop, as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
         /// </summary>
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
@@ -1104,9 +959,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsDeleteOutcome</returns>
-        public ConnectionAccountsDeleteOutcome ConnectionAccountsDelete(Guid id, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default)
+        public ConnectionAccountsDeleteOutcome DeleteConnectionAccount(Guid id, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsDeleteOutcome> localVarResponse = ConnectionAccountsDeleteWithHttpInfo(id, mode, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<ConnectionAccountsDeleteOutcome> localVarResponse = DeleteConnectionAccountWithHttpInfo(id, mode, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1119,7 +974,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionAccountsDeleteOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionAccountsDeleteOutcome> ConnectionAccountsDeleteWithHttpInfo(Guid id, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<ConnectionAccountsDeleteOutcome> DeleteConnectionAccountWithHttpInfo(Guid id, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1170,7 +1025,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsDelete", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DeleteConnectionAccount", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1187,9 +1042,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsDeleteOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionAccountsDeleteOutcome> ConnectionAccountsDeleteAsync(Guid id, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionAccountsDeleteOutcome> DeleteConnectionAccountAsync(Guid id, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsDeleteOutcome> localVarResponse = await ConnectionAccountsDeleteWithHttpInfoAsync(id, mode, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionAccountsDeleteOutcome> localVarResponse = await DeleteConnectionAccountWithHttpInfoAsync(id, mode, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1203,7 +1058,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsDeleteOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsDeleteOutcome>> ConnectionAccountsDeleteWithHttpInfoAsync(Guid id, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsDeleteOutcome>> DeleteConnectionAccountWithHttpInfoAsync(Guid id, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1257,7 +1112,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsDelete", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DeleteConnectionAccount", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1272,9 +1127,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsDeleteManyOutcome</returns>
-        public ConnectionAccountsDeleteManyOutcome ConnectionAccountsDeleteMany(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public ConnectionAccountsDeleteManyOutcome DeleteConnectionAccounts(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsDeleteManyOutcome> localVarResponse = ConnectionAccountsDeleteManyWithHttpInfo(connectionAccountsInput, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<ConnectionAccountsDeleteManyOutcome> localVarResponse = DeleteConnectionAccountsWithHttpInfo(connectionAccountsInput, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1286,11 +1141,11 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionAccountsDeleteManyOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionAccountsDeleteManyOutcome> ConnectionAccountsDeleteManyWithHttpInfo(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<ConnectionAccountsDeleteManyOutcome> DeleteConnectionAccountsWithHttpInfo(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
             // verify the required parameter 'connectionAccountsInput' is set
             if (connectionAccountsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'connectionAccountsInput' when calling ConnectionAccountsApi->ConnectionAccountsDeleteMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'connectionAccountsInput' when calling ConnectionAccountsApi->DeleteConnectionAccounts");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1338,7 +1193,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsDeleteMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DeleteConnectionAccounts", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1354,9 +1209,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsDeleteManyOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionAccountsDeleteManyOutcome> ConnectionAccountsDeleteManyAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionAccountsDeleteManyOutcome> DeleteConnectionAccountsAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsDeleteManyOutcome> localVarResponse = await ConnectionAccountsDeleteManyWithHttpInfoAsync(connectionAccountsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionAccountsDeleteManyOutcome> localVarResponse = await DeleteConnectionAccountsWithHttpInfoAsync(connectionAccountsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1369,11 +1224,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsDeleteManyOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsDeleteManyOutcome>> ConnectionAccountsDeleteManyWithHttpInfoAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsDeleteManyOutcome>> DeleteConnectionAccountsWithHttpInfoAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'connectionAccountsInput' is set
             if (connectionAccountsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'connectionAccountsInput' when calling ConnectionAccountsApi->ConnectionAccountsDeleteMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'connectionAccountsInput' when calling ConnectionAccountsApi->DeleteConnectionAccounts");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1424,7 +1279,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsDeleteMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DeleteConnectionAccounts", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1440,9 +1295,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="connectionAccountModeBodyInput"> (optional)</param>
         /// <returns>ConnectionAccountsDisableOutcome</returns>
-        public ConnectionAccountsDisableOutcome ConnectionAccountsDisable(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default)
+        public ConnectionAccountsDisableOutcome DisableConnectionAccount(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsDisableOutcome> localVarResponse = ConnectionAccountsDisableWithHttpInfo(id, idempotencyKey, dryRun, connectionAccountModeBodyInput);
+            TradersPost.Client.ApiResponse<ConnectionAccountsDisableOutcome> localVarResponse = DisableConnectionAccountWithHttpInfo(id, idempotencyKey, dryRun, connectionAccountModeBodyInput);
             return localVarResponse.Data;
         }
 
@@ -1455,7 +1310,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="connectionAccountModeBodyInput"> (optional)</param>
         /// <returns>ApiResponse of ConnectionAccountsDisableOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionAccountsDisableOutcome> ConnectionAccountsDisableWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default)
+        public TradersPost.Client.ApiResponse<ConnectionAccountsDisableOutcome> DisableConnectionAccountWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1504,7 +1359,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsDisable", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DisableConnectionAccount", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1521,9 +1376,9 @@ namespace TradersPost.Api
         /// <param name="connectionAccountModeBodyInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsDisableOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionAccountsDisableOutcome> ConnectionAccountsDisableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionAccountsDisableOutcome> DisableConnectionAccountAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsDisableOutcome> localVarResponse = await ConnectionAccountsDisableWithHttpInfoAsync(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionAccountsDisableOutcome> localVarResponse = await DisableConnectionAccountWithHttpInfoAsync(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1537,7 +1392,7 @@ namespace TradersPost.Api
         /// <param name="connectionAccountModeBodyInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsDisableOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsDisableOutcome>> ConnectionAccountsDisableWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsDisableOutcome>> DisableConnectionAccountWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1589,7 +1444,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsDisable", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DisableConnectionAccount", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1604,9 +1459,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsDisableManyOutcome</returns>
-        public ConnectionAccountsDisableManyOutcome ConnectionAccountsDisableMany(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public ConnectionAccountsDisableManyOutcome DisableConnectionAccounts(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsDisableManyOutcome> localVarResponse = ConnectionAccountsDisableManyWithHttpInfo(connectionAccountsInput, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<ConnectionAccountsDisableManyOutcome> localVarResponse = DisableConnectionAccountsWithHttpInfo(connectionAccountsInput, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1618,11 +1473,11 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionAccountsDisableManyOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionAccountsDisableManyOutcome> ConnectionAccountsDisableManyWithHttpInfo(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<ConnectionAccountsDisableManyOutcome> DisableConnectionAccountsWithHttpInfo(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
             // verify the required parameter 'connectionAccountsInput' is set
             if (connectionAccountsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'connectionAccountsInput' when calling ConnectionAccountsApi->ConnectionAccountsDisableMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'connectionAccountsInput' when calling ConnectionAccountsApi->DisableConnectionAccounts");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1670,7 +1525,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsDisableMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DisableConnectionAccounts", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1686,9 +1541,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsDisableManyOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionAccountsDisableManyOutcome> ConnectionAccountsDisableManyAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionAccountsDisableManyOutcome> DisableConnectionAccountsAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsDisableManyOutcome> localVarResponse = await ConnectionAccountsDisableManyWithHttpInfoAsync(connectionAccountsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionAccountsDisableManyOutcome> localVarResponse = await DisableConnectionAccountsWithHttpInfoAsync(connectionAccountsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1701,11 +1556,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsDisableManyOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsDisableManyOutcome>> ConnectionAccountsDisableManyWithHttpInfoAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsDisableManyOutcome>> DisableConnectionAccountsWithHttpInfoAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'connectionAccountsInput' is set
             if (connectionAccountsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'connectionAccountsInput' when calling ConnectionAccountsApi->ConnectionAccountsDisableMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'connectionAccountsInput' when calling ConnectionAccountsApi->DisableConnectionAccounts");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1756,7 +1611,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsDisableMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DisableConnectionAccounts", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1772,9 +1627,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="connectionAccountModeBodyInput"> (optional)</param>
         /// <returns>ConnectionAccountsEnableOutcome</returns>
-        public ConnectionAccountsEnableOutcome ConnectionAccountsEnable(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default)
+        public ConnectionAccountsEnableOutcome EnableConnectionAccount(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsEnableOutcome> localVarResponse = ConnectionAccountsEnableWithHttpInfo(id, idempotencyKey, dryRun, connectionAccountModeBodyInput);
+            TradersPost.Client.ApiResponse<ConnectionAccountsEnableOutcome> localVarResponse = EnableConnectionAccountWithHttpInfo(id, idempotencyKey, dryRun, connectionAccountModeBodyInput);
             return localVarResponse.Data;
         }
 
@@ -1787,7 +1642,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="connectionAccountModeBodyInput"> (optional)</param>
         /// <returns>ApiResponse of ConnectionAccountsEnableOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionAccountsEnableOutcome> ConnectionAccountsEnableWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default)
+        public TradersPost.Client.ApiResponse<ConnectionAccountsEnableOutcome> EnableConnectionAccountWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1836,7 +1691,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsEnable", localVarResponse);
+                Exception _exception = this.ExceptionFactory("EnableConnectionAccount", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1853,9 +1708,9 @@ namespace TradersPost.Api
         /// <param name="connectionAccountModeBodyInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsEnableOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionAccountsEnableOutcome> ConnectionAccountsEnableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionAccountsEnableOutcome> EnableConnectionAccountAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsEnableOutcome> localVarResponse = await ConnectionAccountsEnableWithHttpInfoAsync(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionAccountsEnableOutcome> localVarResponse = await EnableConnectionAccountWithHttpInfoAsync(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1869,7 +1724,7 @@ namespace TradersPost.Api
         /// <param name="connectionAccountModeBodyInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsEnableOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsEnableOutcome>> ConnectionAccountsEnableWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsEnableOutcome>> EnableConnectionAccountWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1921,7 +1776,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsEnable", localVarResponse);
+                Exception _exception = this.ExceptionFactory("EnableConnectionAccount", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1936,9 +1791,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsEnableManyOutcome</returns>
-        public ConnectionAccountsEnableManyOutcome ConnectionAccountsEnableMany(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public ConnectionAccountsEnableManyOutcome EnableConnectionAccounts(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsEnableManyOutcome> localVarResponse = ConnectionAccountsEnableManyWithHttpInfo(connectionAccountsInput, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<ConnectionAccountsEnableManyOutcome> localVarResponse = EnableConnectionAccountsWithHttpInfo(connectionAccountsInput, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1950,11 +1805,11 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionAccountsEnableManyOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionAccountsEnableManyOutcome> ConnectionAccountsEnableManyWithHttpInfo(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<ConnectionAccountsEnableManyOutcome> EnableConnectionAccountsWithHttpInfo(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
             // verify the required parameter 'connectionAccountsInput' is set
             if (connectionAccountsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'connectionAccountsInput' when calling ConnectionAccountsApi->ConnectionAccountsEnableMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'connectionAccountsInput' when calling ConnectionAccountsApi->EnableConnectionAccounts");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -2002,7 +1857,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsEnableMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("EnableConnectionAccounts", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2018,9 +1873,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsEnableManyOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionAccountsEnableManyOutcome> ConnectionAccountsEnableManyAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionAccountsEnableManyOutcome> EnableConnectionAccountsAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsEnableManyOutcome> localVarResponse = await ConnectionAccountsEnableManyWithHttpInfoAsync(connectionAccountsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionAccountsEnableManyOutcome> localVarResponse = await EnableConnectionAccountsWithHttpInfoAsync(connectionAccountsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -2033,11 +1888,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsEnableManyOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsEnableManyOutcome>> ConnectionAccountsEnableManyWithHttpInfoAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsEnableManyOutcome>> EnableConnectionAccountsWithHttpInfoAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'connectionAccountsInput' is set
             if (connectionAccountsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'connectionAccountsInput' when calling ConnectionAccountsApi->ConnectionAccountsEnableMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'connectionAccountsInput' when calling ConnectionAccountsApi->EnableConnectionAccounts");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -2088,7 +1943,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsEnableMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("EnableConnectionAccounts", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2102,9 +1957,9 @@ namespace TradersPost.Api
         /// <param name="id">The id of the connection account.</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>ConnectionAccount</returns>
-        public ConnectionAccount ConnectionAccountsGet(Guid id, TradingMode? mode = default)
+        public ConnectionAccount GetConnectionAccount(Guid id, TradingMode? mode = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccount> localVarResponse = ConnectionAccountsGetWithHttpInfo(id, mode);
+            TradersPost.Client.ApiResponse<ConnectionAccount> localVarResponse = GetConnectionAccountWithHttpInfo(id, mode);
             return localVarResponse.Data;
         }
 
@@ -2115,7 +1970,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the connection account.</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>ApiResponse of ConnectionAccount</returns>
-        public TradersPost.Client.ApiResponse<ConnectionAccount> ConnectionAccountsGetWithHttpInfo(Guid id, TradingMode? mode = default)
+        public TradersPost.Client.ApiResponse<ConnectionAccount> GetConnectionAccountWithHttpInfo(Guid id, TradingMode? mode = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -2158,7 +2013,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetConnectionAccount", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2173,9 +2028,9 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccount</returns>
-        public async System.Threading.Tasks.Task<ConnectionAccount> ConnectionAccountsGetAsync(Guid id, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionAccount> GetConnectionAccountAsync(Guid id, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccount> localVarResponse = await ConnectionAccountsGetWithHttpInfoAsync(id, mode, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionAccount> localVarResponse = await GetConnectionAccountWithHttpInfoAsync(id, mode, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -2187,7 +2042,7 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccount)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccount>> ConnectionAccountsGetWithHttpInfoAsync(Guid id, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccount>> GetConnectionAccountWithHttpInfoAsync(Guid id, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -2233,7 +2088,152 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetConnectionAccount", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Get the broker account The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <returns>BrokerAccount</returns>
+        public BrokerAccount GetConnectionAccountBrokerAccount(Guid id, TradingMode? mode = default)
+        {
+            TradersPost.Client.ApiResponse<BrokerAccount> localVarResponse = GetConnectionAccountBrokerAccountWithHttpInfo(id, mode);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Get the broker account The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <returns>ApiResponse of BrokerAccount</returns>
+        public TradersPost.Client.ApiResponse<BrokerAccount> GetConnectionAccountBrokerAccountWithHttpInfo(Guid id, TradingMode? mode = default)
+        {
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+            if (mode != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "mode", mode));
+            }
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Get<BrokerAccount>("/v1/connection-accounts/{id}/broker-account", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("GetConnectionAccountBrokerAccount", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Get the broker account The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of BrokerAccount</returns>
+        public async System.Threading.Tasks.Task<BrokerAccount> GetConnectionAccountBrokerAccountAsync(Guid id, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            TradersPost.Client.ApiResponse<BrokerAccount> localVarResponse = await GetConnectionAccountBrokerAccountWithHttpInfoAsync(id, mode, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Get the broker account The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (BrokerAccount)</returns>
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<BrokerAccount>> GetConnectionAccountBrokerAccountWithHttpInfoAsync(Guid id, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+            if (mode != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "mode", mode));
+            }
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.GetAsync<BrokerAccount>("/v1/connection-accounts/{id}/broker-account", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("GetConnectionAccountBrokerAccount", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2251,9 +2251,9 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ConnectionAccountList</returns>
-        public ConnectionAccountList ConnectionAccountsList(Guid? connectionId = default, TradingMode? mode = default, string? name = default, string? broker = default, int? limit = default, string? cursor = default)
+        public ConnectionAccountList ListConnectionAccounts(Guid? connectionId = default, TradingMode? mode = default, string? name = default, string? broker = default, int? limit = default, string? cursor = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountList> localVarResponse = ConnectionAccountsListWithHttpInfo(connectionId, mode, name, broker, limit, cursor);
+            TradersPost.Client.ApiResponse<ConnectionAccountList> localVarResponse = ListConnectionAccountsWithHttpInfo(connectionId, mode, name, broker, limit, cursor);
             return localVarResponse.Data;
         }
 
@@ -2268,7 +2268,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of ConnectionAccountList</returns>
-        public TradersPost.Client.ApiResponse<ConnectionAccountList> ConnectionAccountsListWithHttpInfo(Guid? connectionId = default, TradingMode? mode = default, string? name = default, string? broker = default, int? limit = default, string? cursor = default)
+        public TradersPost.Client.ApiResponse<ConnectionAccountList> ListConnectionAccountsWithHttpInfo(Guid? connectionId = default, TradingMode? mode = default, string? name = default, string? broker = default, int? limit = default, string? cursor = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -2330,7 +2330,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListConnectionAccounts", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2349,9 +2349,9 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountList</returns>
-        public async System.Threading.Tasks.Task<ConnectionAccountList> ConnectionAccountsListAsync(Guid? connectionId = default, TradingMode? mode = default, string? name = default, string? broker = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionAccountList> ListConnectionAccountsAsync(Guid? connectionId = default, TradingMode? mode = default, string? name = default, string? broker = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountList> localVarResponse = await ConnectionAccountsListWithHttpInfoAsync(connectionId, mode, name, broker, limit, cursor, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionAccountList> localVarResponse = await ListConnectionAccountsWithHttpInfoAsync(connectionId, mode, name, broker, limit, cursor, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -2367,7 +2367,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountList)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountList>> ConnectionAccountsListWithHttpInfoAsync(Guid? connectionId = default, TradingMode? mode = default, string? name = default, string? broker = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountList>> ListConnectionAccountsWithHttpInfoAsync(Guid? connectionId = default, TradingMode? mode = default, string? name = default, string? broker = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -2432,7 +2432,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListConnectionAccounts", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2448,9 +2448,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="lockConnectionInput"> (optional)</param>
         /// <returns>ConnectionAccountsLockOutcome</returns>
-        public ConnectionAccountsLockOutcome ConnectionAccountsLock(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default)
+        public ConnectionAccountsLockOutcome LockConnectionAccount(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsLockOutcome> localVarResponse = ConnectionAccountsLockWithHttpInfo(id, idempotencyKey, dryRun, lockConnectionInput);
+            TradersPost.Client.ApiResponse<ConnectionAccountsLockOutcome> localVarResponse = LockConnectionAccountWithHttpInfo(id, idempotencyKey, dryRun, lockConnectionInput);
             return localVarResponse.Data;
         }
 
@@ -2463,7 +2463,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="lockConnectionInput"> (optional)</param>
         /// <returns>ApiResponse of ConnectionAccountsLockOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionAccountsLockOutcome> ConnectionAccountsLockWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default)
+        public TradersPost.Client.ApiResponse<ConnectionAccountsLockOutcome> LockConnectionAccountWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -2512,7 +2512,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsLock", localVarResponse);
+                Exception _exception = this.ExceptionFactory("LockConnectionAccount", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2529,9 +2529,9 @@ namespace TradersPost.Api
         /// <param name="lockConnectionInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsLockOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionAccountsLockOutcome> ConnectionAccountsLockAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionAccountsLockOutcome> LockConnectionAccountAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsLockOutcome> localVarResponse = await ConnectionAccountsLockWithHttpInfoAsync(id, idempotencyKey, dryRun, lockConnectionInput, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionAccountsLockOutcome> localVarResponse = await LockConnectionAccountWithHttpInfoAsync(id, idempotencyKey, dryRun, lockConnectionInput, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -2545,7 +2545,7 @@ namespace TradersPost.Api
         /// <param name="lockConnectionInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsLockOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsLockOutcome>> ConnectionAccountsLockWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsLockOutcome>> LockConnectionAccountWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -2597,7 +2597,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsLock", localVarResponse);
+                Exception _exception = this.ExceptionFactory("LockConnectionAccount", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2612,9 +2612,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsLockManyOutcome</returns>
-        public ConnectionAccountsLockManyOutcome ConnectionAccountsLockMany(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public ConnectionAccountsLockManyOutcome LockConnectionAccounts(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsLockManyOutcome> localVarResponse = ConnectionAccountsLockManyWithHttpInfo(lockConnectionsInput, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<ConnectionAccountsLockManyOutcome> localVarResponse = LockConnectionAccountsWithHttpInfo(lockConnectionsInput, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -2626,11 +2626,11 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionAccountsLockManyOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionAccountsLockManyOutcome> ConnectionAccountsLockManyWithHttpInfo(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<ConnectionAccountsLockManyOutcome> LockConnectionAccountsWithHttpInfo(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
             // verify the required parameter 'lockConnectionsInput' is set
             if (lockConnectionsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'lockConnectionsInput' when calling ConnectionAccountsApi->ConnectionAccountsLockMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'lockConnectionsInput' when calling ConnectionAccountsApi->LockConnectionAccounts");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -2678,7 +2678,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsLockMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("LockConnectionAccounts", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2694,9 +2694,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsLockManyOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionAccountsLockManyOutcome> ConnectionAccountsLockManyAsync(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionAccountsLockManyOutcome> LockConnectionAccountsAsync(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsLockManyOutcome> localVarResponse = await ConnectionAccountsLockManyWithHttpInfoAsync(lockConnectionsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionAccountsLockManyOutcome> localVarResponse = await LockConnectionAccountsWithHttpInfoAsync(lockConnectionsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -2709,11 +2709,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsLockManyOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsLockManyOutcome>> ConnectionAccountsLockManyWithHttpInfoAsync(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsLockManyOutcome>> LockConnectionAccountsWithHttpInfoAsync(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'lockConnectionsInput' is set
             if (lockConnectionsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'lockConnectionsInput' when calling ConnectionAccountsApi->ConnectionAccountsLockMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'lockConnectionsInput' when calling ConnectionAccountsApi->LockConnectionAccounts");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -2764,7 +2764,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsLockMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("LockConnectionAccounts", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2780,9 +2780,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsResetOutcome</returns>
-        public ConnectionAccountsResetOutcome ConnectionAccountsReset(Guid id, ResetConnectionAccountInput resetConnectionAccountInput, string? idempotencyKey = default, bool? dryRun = default)
+        public ConnectionAccountsResetOutcome ResetConnectionAccount(Guid id, ResetConnectionAccountInput resetConnectionAccountInput, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsResetOutcome> localVarResponse = ConnectionAccountsResetWithHttpInfo(id, resetConnectionAccountInput, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<ConnectionAccountsResetOutcome> localVarResponse = ResetConnectionAccountWithHttpInfo(id, resetConnectionAccountInput, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -2795,11 +2795,11 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionAccountsResetOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionAccountsResetOutcome> ConnectionAccountsResetWithHttpInfo(Guid id, ResetConnectionAccountInput resetConnectionAccountInput, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<ConnectionAccountsResetOutcome> ResetConnectionAccountWithHttpInfo(Guid id, ResetConnectionAccountInput resetConnectionAccountInput, string? idempotencyKey = default, bool? dryRun = default)
         {
             // verify the required parameter 'resetConnectionAccountInput' is set
             if (resetConnectionAccountInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'resetConnectionAccountInput' when calling ConnectionAccountsApi->ConnectionAccountsReset");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'resetConnectionAccountInput' when calling ConnectionAccountsApi->ResetConnectionAccount");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -2848,7 +2848,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsReset", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ResetConnectionAccount", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2865,9 +2865,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsResetOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionAccountsResetOutcome> ConnectionAccountsResetAsync(Guid id, ResetConnectionAccountInput resetConnectionAccountInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionAccountsResetOutcome> ResetConnectionAccountAsync(Guid id, ResetConnectionAccountInput resetConnectionAccountInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsResetOutcome> localVarResponse = await ConnectionAccountsResetWithHttpInfoAsync(id, resetConnectionAccountInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionAccountsResetOutcome> localVarResponse = await ResetConnectionAccountWithHttpInfoAsync(id, resetConnectionAccountInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -2881,11 +2881,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsResetOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsResetOutcome>> ConnectionAccountsResetWithHttpInfoAsync(Guid id, ResetConnectionAccountInput resetConnectionAccountInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsResetOutcome>> ResetConnectionAccountWithHttpInfoAsync(Guid id, ResetConnectionAccountInput resetConnectionAccountInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'resetConnectionAccountInput' is set
             if (resetConnectionAccountInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'resetConnectionAccountInput' when calling ConnectionAccountsApi->ConnectionAccountsReset");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'resetConnectionAccountInput' when calling ConnectionAccountsApi->ResetConnectionAccount");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -2937,7 +2937,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsReset", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ResetConnectionAccount", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2952,9 +2952,9 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="probe">True (the default) opens a session at the broker and reads the account, which counts against the broker read rate limit. False only reports the saved health of the connection. (optional)</param>
         /// <returns>ConnectionVerification</returns>
-        public ConnectionVerification ConnectionAccountsVerify(Guid id, TradingMode? mode = default, bool? probe = default)
+        public ConnectionVerification VerifyConnectionAccount(Guid id, TradingMode? mode = default, bool? probe = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionVerification> localVarResponse = ConnectionAccountsVerifyWithHttpInfo(id, mode, probe);
+            TradersPost.Client.ApiResponse<ConnectionVerification> localVarResponse = VerifyConnectionAccountWithHttpInfo(id, mode, probe);
             return localVarResponse.Data;
         }
 
@@ -2966,7 +2966,7 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="probe">True (the default) opens a session at the broker and reads the account, which counts against the broker read rate limit. False only reports the saved health of the connection. (optional)</param>
         /// <returns>ApiResponse of ConnectionVerification</returns>
-        public TradersPost.Client.ApiResponse<ConnectionVerification> ConnectionAccountsVerifyWithHttpInfo(Guid id, TradingMode? mode = default, bool? probe = default)
+        public TradersPost.Client.ApiResponse<ConnectionVerification> VerifyConnectionAccountWithHttpInfo(Guid id, TradingMode? mode = default, bool? probe = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -3013,7 +3013,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsVerify", localVarResponse);
+                Exception _exception = this.ExceptionFactory("VerifyConnectionAccount", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -3029,9 +3029,9 @@ namespace TradersPost.Api
         /// <param name="probe">True (the default) opens a session at the broker and reads the account, which counts against the broker read rate limit. False only reports the saved health of the connection. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionVerification</returns>
-        public async System.Threading.Tasks.Task<ConnectionVerification> ConnectionAccountsVerifyAsync(Guid id, TradingMode? mode = default, bool? probe = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionVerification> VerifyConnectionAccountAsync(Guid id, TradingMode? mode = default, bool? probe = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionVerification> localVarResponse = await ConnectionAccountsVerifyWithHttpInfoAsync(id, mode, probe, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionVerification> localVarResponse = await VerifyConnectionAccountWithHttpInfoAsync(id, mode, probe, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -3044,7 +3044,7 @@ namespace TradersPost.Api
         /// <param name="probe">True (the default) opens a session at the broker and reads the account, which counts against the broker read rate limit. False only reports the saved health of the connection. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionVerification)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionVerification>> ConnectionAccountsVerifyWithHttpInfoAsync(Guid id, TradingMode? mode = default, bool? probe = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionVerification>> VerifyConnectionAccountWithHttpInfoAsync(Guid id, TradingMode? mode = default, bool? probe = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -3094,7 +3094,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsVerify", localVarResponse);
+                Exception _exception = this.ExceptionFactory("VerifyConnectionAccount", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 

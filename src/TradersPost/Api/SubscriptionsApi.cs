@@ -29,6 +29,50 @@ namespace TradersPost.Api
     {
         #region Synchronous Operations
         /// <summary>
+        /// Check a subscription before it goes live
+        /// </summary>
+        /// <remarks>
+        /// The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the subscription.</param>
+        /// <param name="checkLiveReadinessInput"> (optional)</param>
+        /// <returns>LiveReadiness</returns>
+        LiveReadiness CheckSubscriptionLiveReadiness(Guid id, CheckLiveReadinessInput? checkLiveReadinessInput = default);
+
+        /// <summary>
+        /// Check a subscription before it goes live
+        /// </summary>
+        /// <remarks>
+        /// The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the subscription.</param>
+        /// <param name="checkLiveReadinessInput"> (optional)</param>
+        /// <returns>ApiResponse of LiveReadiness</returns>
+        ApiResponse<LiveReadiness> CheckSubscriptionLiveReadinessWithHttpInfo(Guid id, CheckLiveReadinessInput? checkLiveReadinessInput = default);
+        /// <summary>
+        /// Check the futures contracts of the subscriptions
+        /// </summary>
+        /// <remarks>
+        /// Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="subscriptionId">Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)</param>
+        /// <returns>TickerRolloverCheck</returns>
+        TickerRolloverCheck CheckSubscriptionTickerRollover(Guid? subscriptionId = default);
+
+        /// <summary>
+        /// Check the futures contracts of the subscriptions
+        /// </summary>
+        /// <remarks>
+        /// Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="subscriptionId">Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)</param>
+        /// <returns>ApiResponse of TickerRolloverCheck</returns>
+        ApiResponse<TickerRolloverCheck> CheckSubscriptionTickerRolloverWithHttpInfo(Guid? subscriptionId = default);
+        /// <summary>
         /// Create a subscription
         /// </summary>
         /// <remarks>
@@ -39,7 +83,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsCreatePreviewed</returns>
-        SubscriptionsCreatePreviewed SubscriptionsCreate(CreateSubscriptionInput createSubscriptionInput, string? idempotencyKey = default, bool? dryRun = default);
+        SubscriptionsCreatePreviewed CreateSubscription(CreateSubscriptionInput createSubscriptionInput, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Create a subscription
@@ -52,7 +96,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of SubscriptionsCreatePreviewed</returns>
-        ApiResponse<SubscriptionsCreatePreviewed> SubscriptionsCreateWithHttpInfo(CreateSubscriptionInput createSubscriptionInput, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<SubscriptionsCreatePreviewed> CreateSubscriptionWithHttpInfo(CreateSubscriptionInput createSubscriptionInput, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Delete a subscription
         /// </summary>
@@ -64,7 +108,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsDeleteOutcome</returns>
-        SubscriptionsDeleteOutcome SubscriptionsDelete(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        SubscriptionsDeleteOutcome DeleteSubscription(Guid id, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Delete a subscription
@@ -77,7 +121,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of SubscriptionsDeleteOutcome</returns>
-        ApiResponse<SubscriptionsDeleteOutcome> SubscriptionsDeleteWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<SubscriptionsDeleteOutcome> DeleteSubscriptionWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Delete several subscriptions
         /// </summary>
@@ -89,7 +133,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsDeleteManyOutcome</returns>
-        SubscriptionsDeleteManyOutcome SubscriptionsDeleteMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+        SubscriptionsDeleteManyOutcome DeleteSubscriptions(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Delete several subscriptions
@@ -102,7 +146,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of SubscriptionsDeleteManyOutcome</returns>
-        ApiResponse<SubscriptionsDeleteManyOutcome> SubscriptionsDeleteManyWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<SubscriptionsDeleteManyOutcome> DeleteSubscriptionsWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Disable a subscription
         /// </summary>
@@ -114,7 +158,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsDisableOutcome</returns>
-        SubscriptionsDisableOutcome SubscriptionsDisable(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        SubscriptionsDisableOutcome DisableSubscription(Guid id, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Disable a subscription
@@ -127,7 +171,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of SubscriptionsDisableOutcome</returns>
-        ApiResponse<SubscriptionsDisableOutcome> SubscriptionsDisableWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<SubscriptionsDisableOutcome> DisableSubscriptionWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Disable several subscriptions
         /// </summary>
@@ -139,7 +183,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsDisableManyOutcome</returns>
-        SubscriptionsDisableManyOutcome SubscriptionsDisableMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+        SubscriptionsDisableManyOutcome DisableSubscriptions(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Disable several subscriptions
@@ -152,7 +196,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of SubscriptionsDisableManyOutcome</returns>
-        ApiResponse<SubscriptionsDisableManyOutcome> SubscriptionsDisableManyWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<SubscriptionsDisableManyOutcome> DisableSubscriptionsWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Enable a subscription
         /// </summary>
@@ -164,7 +208,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsEnableOutcome</returns>
-        SubscriptionsEnableOutcome SubscriptionsEnable(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        SubscriptionsEnableOutcome EnableSubscription(Guid id, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Enable a subscription
@@ -177,7 +221,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of SubscriptionsEnableOutcome</returns>
-        ApiResponse<SubscriptionsEnableOutcome> SubscriptionsEnableWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<SubscriptionsEnableOutcome> EnableSubscriptionWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Enable several subscriptions
         /// </summary>
@@ -189,7 +233,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsEnableManyOutcome</returns>
-        SubscriptionsEnableManyOutcome SubscriptionsEnableMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+        SubscriptionsEnableManyOutcome EnableSubscriptions(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Enable several subscriptions
@@ -202,7 +246,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of SubscriptionsEnableManyOutcome</returns>
-        ApiResponse<SubscriptionsEnableManyOutcome> SubscriptionsEnableManyWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<SubscriptionsEnableManyOutcome> EnableSubscriptionsWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Get a subscription
         /// </summary>
@@ -212,7 +256,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the subscription.</param>
         /// <returns>Subscription</returns>
-        Subscription SubscriptionsGet(Guid id);
+        Subscription GetSubscription(Guid id);
 
         /// <summary>
         /// Get a subscription
@@ -223,7 +267,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the subscription.</param>
         /// <returns>ApiResponse of Subscription</returns>
-        ApiResponse<Subscription> SubscriptionsGetWithHttpInfo(Guid id);
+        ApiResponse<Subscription> GetSubscriptionWithHttpInfo(Guid id);
         /// <summary>
         /// List subscriptions
         /// </summary>
@@ -245,7 +289,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>SubscriptionList</returns>
-        SubscriptionList SubscriptionsList(string? name = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, string? symbol = default, bool? owned = default, TickerAssetClass? assetClass = default, bool? allowAnyTicker = default, bool? enabled = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default);
+        SubscriptionList ListSubscriptions(string? name = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, string? symbol = default, bool? owned = default, TickerAssetClass? assetClass = default, bool? allowAnyTicker = default, bool? enabled = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default);
 
         /// <summary>
         /// List subscriptions
@@ -268,51 +312,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of SubscriptionList</returns>
-        ApiResponse<SubscriptionList> SubscriptionsListWithHttpInfo(string? name = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, string? symbol = default, bool? owned = default, TickerAssetClass? assetClass = default, bool? allowAnyTicker = default, bool? enabled = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default);
-        /// <summary>
-        /// Check a subscription before it goes live
-        /// </summary>
-        /// <remarks>
-        /// The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the subscription.</param>
-        /// <param name="checkLiveReadinessInput"> (optional)</param>
-        /// <returns>LiveReadiness</returns>
-        LiveReadiness SubscriptionsLiveReadinessCheck(Guid id, CheckLiveReadinessInput? checkLiveReadinessInput = default);
-
-        /// <summary>
-        /// Check a subscription before it goes live
-        /// </summary>
-        /// <remarks>
-        /// The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the subscription.</param>
-        /// <param name="checkLiveReadinessInput"> (optional)</param>
-        /// <returns>ApiResponse of LiveReadiness</returns>
-        ApiResponse<LiveReadiness> SubscriptionsLiveReadinessCheckWithHttpInfo(Guid id, CheckLiveReadinessInput? checkLiveReadinessInput = default);
-        /// <summary>
-        /// Check the futures contracts of the subscriptions
-        /// </summary>
-        /// <remarks>
-        /// Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="subscriptionId">Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)</param>
-        /// <returns>TickerRolloverCheck</returns>
-        TickerRolloverCheck SubscriptionsTickerRolloverCheck(Guid? subscriptionId = default);
-
-        /// <summary>
-        /// Check the futures contracts of the subscriptions
-        /// </summary>
-        /// <remarks>
-        /// Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="subscriptionId">Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)</param>
-        /// <returns>ApiResponse of TickerRolloverCheck</returns>
-        ApiResponse<TickerRolloverCheck> SubscriptionsTickerRolloverCheckWithHttpInfo(Guid? subscriptionId = default);
+        ApiResponse<SubscriptionList> ListSubscriptionsWithHttpInfo(string? name = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, string? symbol = default, bool? owned = default, TickerAssetClass? assetClass = default, bool? allowAnyTicker = default, bool? enabled = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default);
         /// <summary>
         /// Update a subscription
         /// </summary>
@@ -325,7 +325,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="updateSubscriptionInput"> (optional)</param>
         /// <returns>SubscriptionsUpdateOutcome</returns>
-        SubscriptionsUpdateOutcome SubscriptionsUpdate(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateSubscriptionInput? updateSubscriptionInput = default);
+        SubscriptionsUpdateOutcome UpdateSubscription(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateSubscriptionInput? updateSubscriptionInput = default);
 
         /// <summary>
         /// Update a subscription
@@ -339,7 +339,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="updateSubscriptionInput"> (optional)</param>
         /// <returns>ApiResponse of SubscriptionsUpdateOutcome</returns>
-        ApiResponse<SubscriptionsUpdateOutcome> SubscriptionsUpdateWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateSubscriptionInput? updateSubscriptionInput = default);
+        ApiResponse<SubscriptionsUpdateOutcome> UpdateSubscriptionWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateSubscriptionInput? updateSubscriptionInput = default);
         #endregion Synchronous Operations
     }
 
@@ -349,6 +349,54 @@ namespace TradersPost.Api
     public interface ISubscriptionsApiAsync : IApiAccessor
     {
         #region Asynchronous Operations
+        /// <summary>
+        /// Check a subscription before it goes live
+        /// </summary>
+        /// <remarks>
+        /// The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the subscription.</param>
+        /// <param name="checkLiveReadinessInput"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of LiveReadiness</returns>
+        System.Threading.Tasks.Task<LiveReadiness> CheckSubscriptionLiveReadinessAsync(Guid id, CheckLiveReadinessInput? checkLiveReadinessInput = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Check a subscription before it goes live
+        /// </summary>
+        /// <remarks>
+        /// The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the subscription.</param>
+        /// <param name="checkLiveReadinessInput"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (LiveReadiness)</returns>
+        System.Threading.Tasks.Task<ApiResponse<LiveReadiness>> CheckSubscriptionLiveReadinessWithHttpInfoAsync(Guid id, CheckLiveReadinessInput? checkLiveReadinessInput = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Check the futures contracts of the subscriptions
+        /// </summary>
+        /// <remarks>
+        /// Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="subscriptionId">Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of TickerRolloverCheck</returns>
+        System.Threading.Tasks.Task<TickerRolloverCheck> CheckSubscriptionTickerRolloverAsync(Guid? subscriptionId = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Check the futures contracts of the subscriptions
+        /// </summary>
+        /// <remarks>
+        /// Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="subscriptionId">Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (TickerRolloverCheck)</returns>
+        System.Threading.Tasks.Task<ApiResponse<TickerRolloverCheck>> CheckSubscriptionTickerRolloverWithHttpInfoAsync(Guid? subscriptionId = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Create a subscription
         /// </summary>
@@ -361,7 +409,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsCreatePreviewed</returns>
-        System.Threading.Tasks.Task<SubscriptionsCreatePreviewed> SubscriptionsCreateAsync(CreateSubscriptionInput createSubscriptionInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<SubscriptionsCreatePreviewed> CreateSubscriptionAsync(CreateSubscriptionInput createSubscriptionInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Create a subscription
@@ -375,7 +423,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SubscriptionsCreatePreviewed)</returns>
-        System.Threading.Tasks.Task<ApiResponse<SubscriptionsCreatePreviewed>> SubscriptionsCreateWithHttpInfoAsync(CreateSubscriptionInput createSubscriptionInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<SubscriptionsCreatePreviewed>> CreateSubscriptionWithHttpInfoAsync(CreateSubscriptionInput createSubscriptionInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Delete a subscription
         /// </summary>
@@ -388,7 +436,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsDeleteOutcome</returns>
-        System.Threading.Tasks.Task<SubscriptionsDeleteOutcome> SubscriptionsDeleteAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<SubscriptionsDeleteOutcome> DeleteSubscriptionAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Delete a subscription
@@ -402,7 +450,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SubscriptionsDeleteOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<SubscriptionsDeleteOutcome>> SubscriptionsDeleteWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<SubscriptionsDeleteOutcome>> DeleteSubscriptionWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Delete several subscriptions
         /// </summary>
@@ -415,7 +463,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsDeleteManyOutcome</returns>
-        System.Threading.Tasks.Task<SubscriptionsDeleteManyOutcome> SubscriptionsDeleteManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<SubscriptionsDeleteManyOutcome> DeleteSubscriptionsAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Delete several subscriptions
@@ -429,7 +477,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SubscriptionsDeleteManyOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<SubscriptionsDeleteManyOutcome>> SubscriptionsDeleteManyWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<SubscriptionsDeleteManyOutcome>> DeleteSubscriptionsWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Disable a subscription
         /// </summary>
@@ -442,7 +490,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsDisableOutcome</returns>
-        System.Threading.Tasks.Task<SubscriptionsDisableOutcome> SubscriptionsDisableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<SubscriptionsDisableOutcome> DisableSubscriptionAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Disable a subscription
@@ -456,7 +504,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SubscriptionsDisableOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<SubscriptionsDisableOutcome>> SubscriptionsDisableWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<SubscriptionsDisableOutcome>> DisableSubscriptionWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Disable several subscriptions
         /// </summary>
@@ -469,7 +517,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsDisableManyOutcome</returns>
-        System.Threading.Tasks.Task<SubscriptionsDisableManyOutcome> SubscriptionsDisableManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<SubscriptionsDisableManyOutcome> DisableSubscriptionsAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Disable several subscriptions
@@ -483,7 +531,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SubscriptionsDisableManyOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<SubscriptionsDisableManyOutcome>> SubscriptionsDisableManyWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<SubscriptionsDisableManyOutcome>> DisableSubscriptionsWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Enable a subscription
         /// </summary>
@@ -496,7 +544,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsEnableOutcome</returns>
-        System.Threading.Tasks.Task<SubscriptionsEnableOutcome> SubscriptionsEnableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<SubscriptionsEnableOutcome> EnableSubscriptionAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Enable a subscription
@@ -510,7 +558,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SubscriptionsEnableOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<SubscriptionsEnableOutcome>> SubscriptionsEnableWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<SubscriptionsEnableOutcome>> EnableSubscriptionWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Enable several subscriptions
         /// </summary>
@@ -523,7 +571,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsEnableManyOutcome</returns>
-        System.Threading.Tasks.Task<SubscriptionsEnableManyOutcome> SubscriptionsEnableManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<SubscriptionsEnableManyOutcome> EnableSubscriptionsAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Enable several subscriptions
@@ -537,7 +585,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SubscriptionsEnableManyOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<SubscriptionsEnableManyOutcome>> SubscriptionsEnableManyWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<SubscriptionsEnableManyOutcome>> EnableSubscriptionsWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Get a subscription
         /// </summary>
@@ -548,7 +596,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the subscription.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Subscription</returns>
-        System.Threading.Tasks.Task<Subscription> SubscriptionsGetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<Subscription> GetSubscriptionAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get a subscription
@@ -560,7 +608,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the subscription.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Subscription)</returns>
-        System.Threading.Tasks.Task<ApiResponse<Subscription>> SubscriptionsGetWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<Subscription>> GetSubscriptionWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// List subscriptions
         /// </summary>
@@ -583,7 +631,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionList</returns>
-        System.Threading.Tasks.Task<SubscriptionList> SubscriptionsListAsync(string? name = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, string? symbol = default, bool? owned = default, TickerAssetClass? assetClass = default, bool? allowAnyTicker = default, bool? enabled = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<SubscriptionList> ListSubscriptionsAsync(string? name = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, string? symbol = default, bool? owned = default, TickerAssetClass? assetClass = default, bool? allowAnyTicker = default, bool? enabled = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// List subscriptions
@@ -607,55 +655,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SubscriptionList)</returns>
-        System.Threading.Tasks.Task<ApiResponse<SubscriptionList>> SubscriptionsListWithHttpInfoAsync(string? name = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, string? symbol = default, bool? owned = default, TickerAssetClass? assetClass = default, bool? allowAnyTicker = default, bool? enabled = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
-        /// <summary>
-        /// Check a subscription before it goes live
-        /// </summary>
-        /// <remarks>
-        /// The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the subscription.</param>
-        /// <param name="checkLiveReadinessInput"> (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of LiveReadiness</returns>
-        System.Threading.Tasks.Task<LiveReadiness> SubscriptionsLiveReadinessCheckAsync(Guid id, CheckLiveReadinessInput? checkLiveReadinessInput = default, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Check a subscription before it goes live
-        /// </summary>
-        /// <remarks>
-        /// The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the subscription.</param>
-        /// <param name="checkLiveReadinessInput"> (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (LiveReadiness)</returns>
-        System.Threading.Tasks.Task<ApiResponse<LiveReadiness>> SubscriptionsLiveReadinessCheckWithHttpInfoAsync(Guid id, CheckLiveReadinessInput? checkLiveReadinessInput = default, System.Threading.CancellationToken cancellationToken = default);
-        /// <summary>
-        /// Check the futures contracts of the subscriptions
-        /// </summary>
-        /// <remarks>
-        /// Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="subscriptionId">Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of TickerRolloverCheck</returns>
-        System.Threading.Tasks.Task<TickerRolloverCheck> SubscriptionsTickerRolloverCheckAsync(Guid? subscriptionId = default, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Check the futures contracts of the subscriptions
-        /// </summary>
-        /// <remarks>
-        /// Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="subscriptionId">Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (TickerRolloverCheck)</returns>
-        System.Threading.Tasks.Task<ApiResponse<TickerRolloverCheck>> SubscriptionsTickerRolloverCheckWithHttpInfoAsync(Guid? subscriptionId = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<SubscriptionList>> ListSubscriptionsWithHttpInfoAsync(string? name = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, string? symbol = default, bool? owned = default, TickerAssetClass? assetClass = default, bool? allowAnyTicker = default, bool? enabled = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Update a subscription
         /// </summary>
@@ -669,7 +669,7 @@ namespace TradersPost.Api
         /// <param name="updateSubscriptionInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsUpdateOutcome</returns>
-        System.Threading.Tasks.Task<SubscriptionsUpdateOutcome> SubscriptionsUpdateAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateSubscriptionInput? updateSubscriptionInput = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<SubscriptionsUpdateOutcome> UpdateSubscriptionAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateSubscriptionInput? updateSubscriptionInput = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Update a subscription
@@ -684,7 +684,7 @@ namespace TradersPost.Api
         /// <param name="updateSubscriptionInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SubscriptionsUpdateOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<SubscriptionsUpdateOutcome>> SubscriptionsUpdateWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateSubscriptionInput? updateSubscriptionInput = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<SubscriptionsUpdateOutcome>> UpdateSubscriptionWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateSubscriptionInput? updateSubscriptionInput = default, System.Threading.CancellationToken cancellationToken = default);
         #endregion Asynchronous Operations
     }
 
@@ -899,6 +899,286 @@ namespace TradersPost.Api
         }
 
         /// <summary>
+        /// Check a subscription before it goes live The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the subscription.</param>
+        /// <param name="checkLiveReadinessInput"> (optional)</param>
+        /// <returns>LiveReadiness</returns>
+        public LiveReadiness CheckSubscriptionLiveReadiness(Guid id, CheckLiveReadinessInput? checkLiveReadinessInput = default)
+        {
+            TradersPost.Client.ApiResponse<LiveReadiness> localVarResponse = CheckSubscriptionLiveReadinessWithHttpInfo(id, checkLiveReadinessInput);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Check a subscription before it goes live The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the subscription.</param>
+        /// <param name="checkLiveReadinessInput"> (optional)</param>
+        /// <returns>ApiResponse of LiveReadiness</returns>
+        public TradersPost.Client.ApiResponse<LiveReadiness> CheckSubscriptionLiveReadinessWithHttpInfo(Guid id, CheckLiveReadinessInput? checkLiveReadinessInput = default)
+        {
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+            localVarRequestOptions.Data = checkLiveReadinessInput;
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Post<LiveReadiness>("/v1/subscriptions/{id}/live-readiness", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("CheckSubscriptionLiveReadiness", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Check a subscription before it goes live The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the subscription.</param>
+        /// <param name="checkLiveReadinessInput"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of LiveReadiness</returns>
+        public async System.Threading.Tasks.Task<LiveReadiness> CheckSubscriptionLiveReadinessAsync(Guid id, CheckLiveReadinessInput? checkLiveReadinessInput = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            TradersPost.Client.ApiResponse<LiveReadiness> localVarResponse = await CheckSubscriptionLiveReadinessWithHttpInfoAsync(id, checkLiveReadinessInput, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Check a subscription before it goes live The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the subscription.</param>
+        /// <param name="checkLiveReadinessInput"> (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (LiveReadiness)</returns>
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<LiveReadiness>> CheckSubscriptionLiveReadinessWithHttpInfoAsync(Guid id, CheckLiveReadinessInput? checkLiveReadinessInput = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+            localVarRequestOptions.Data = checkLiveReadinessInput;
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.PostAsync<LiveReadiness>("/v1/subscriptions/{id}/live-readiness", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("CheckSubscriptionLiveReadiness", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Check the futures contracts of the subscriptions Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="subscriptionId">Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)</param>
+        /// <returns>TickerRolloverCheck</returns>
+        public TickerRolloverCheck CheckSubscriptionTickerRollover(Guid? subscriptionId = default)
+        {
+            TradersPost.Client.ApiResponse<TickerRolloverCheck> localVarResponse = CheckSubscriptionTickerRolloverWithHttpInfo(subscriptionId);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Check the futures contracts of the subscriptions Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="subscriptionId">Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)</param>
+        /// <returns>ApiResponse of TickerRolloverCheck</returns>
+        public TradersPost.Client.ApiResponse<TickerRolloverCheck> CheckSubscriptionTickerRolloverWithHttpInfo(Guid? subscriptionId = default)
+        {
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (subscriptionId != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "subscription_id", subscriptionId));
+            }
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Get<TickerRolloverCheck>("/v1/subscriptions/ticker-rollover", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("CheckSubscriptionTickerRollover", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Check the futures contracts of the subscriptions Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="subscriptionId">Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of TickerRolloverCheck</returns>
+        public async System.Threading.Tasks.Task<TickerRolloverCheck> CheckSubscriptionTickerRolloverAsync(Guid? subscriptionId = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            TradersPost.Client.ApiResponse<TickerRolloverCheck> localVarResponse = await CheckSubscriptionTickerRolloverWithHttpInfoAsync(subscriptionId, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Check the futures contracts of the subscriptions Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="subscriptionId">Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (TickerRolloverCheck)</returns>
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<TickerRolloverCheck>> CheckSubscriptionTickerRolloverWithHttpInfoAsync(Guid? subscriptionId = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (subscriptionId != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "subscription_id", subscriptionId));
+            }
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.GetAsync<TickerRolloverCheck>("/v1/subscriptions/ticker-rollover", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("CheckSubscriptionTickerRollover", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
         /// Create a subscription Connects a strategy to a broker account: one of your own, or one of another account that you may subscribe to (list those with &#x60;GET /v1/strategies?owned&#x3D;false&#x60;: the owner made it subscribable, and it is public, unlisted (reached by its id) or shared with you). Any other strategy is &#x60;strategy_unavailable&#x60;. Another account&#39;s strategy needs a broker that allows subscribing to other accounts&#39; strategies, and the subscription is still yours: its settings, the broker account it trades through and whether it is on are yours to change, and it is turned off if the owner removes your access or stops sharing the strategy. A live subscription also needs the write:trading:live scope, and a paper subscription that submits its own orders the write:trading:paper scope. Send &#x60;enabled&#x60; as false to create it disabled. With &#x60;dry_run&#x3D;true&#x60; nothing is saved and the answer is not the subscription: it is &#x60;would_create&#x60;, with the strategy_id, connection_account_id, mode and enabled as read, the settings as sent in &#x60;fields&#x60;, and &#x60;dropped_exit_legs&#x60;; there is no id and no trade_configuration. When the broker cannot attach the strategy&#39;s exit orders to entry orders the subscription is created without them and &#x60;dropped_exit_legs&#x60; says which. There is no check against a duplicate: a create that runs twice makes two subscriptions, and each signal then trades twice. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the subscriptions first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
         /// </summary>
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
@@ -906,9 +1186,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsCreatePreviewed</returns>
-        public SubscriptionsCreatePreviewed SubscriptionsCreate(CreateSubscriptionInput createSubscriptionInput, string? idempotencyKey = default, bool? dryRun = default)
+        public SubscriptionsCreatePreviewed CreateSubscription(CreateSubscriptionInput createSubscriptionInput, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<SubscriptionsCreatePreviewed> localVarResponse = SubscriptionsCreateWithHttpInfo(createSubscriptionInput, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<SubscriptionsCreatePreviewed> localVarResponse = CreateSubscriptionWithHttpInfo(createSubscriptionInput, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -920,11 +1200,11 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of SubscriptionsCreatePreviewed</returns>
-        public TradersPost.Client.ApiResponse<SubscriptionsCreatePreviewed> SubscriptionsCreateWithHttpInfo(CreateSubscriptionInput createSubscriptionInput, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<SubscriptionsCreatePreviewed> CreateSubscriptionWithHttpInfo(CreateSubscriptionInput createSubscriptionInput, string? idempotencyKey = default, bool? dryRun = default)
         {
             // verify the required parameter 'createSubscriptionInput' is set
             if (createSubscriptionInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'createSubscriptionInput' when calling SubscriptionsApi->SubscriptionsCreate");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'createSubscriptionInput' when calling SubscriptionsApi->CreateSubscription");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -972,7 +1252,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsCreate", localVarResponse);
+                Exception _exception = this.ExceptionFactory("CreateSubscription", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -988,9 +1268,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsCreatePreviewed</returns>
-        public async System.Threading.Tasks.Task<SubscriptionsCreatePreviewed> SubscriptionsCreateAsync(CreateSubscriptionInput createSubscriptionInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<SubscriptionsCreatePreviewed> CreateSubscriptionAsync(CreateSubscriptionInput createSubscriptionInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<SubscriptionsCreatePreviewed> localVarResponse = await SubscriptionsCreateWithHttpInfoAsync(createSubscriptionInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<SubscriptionsCreatePreviewed> localVarResponse = await CreateSubscriptionWithHttpInfoAsync(createSubscriptionInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1003,11 +1283,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SubscriptionsCreatePreviewed)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SubscriptionsCreatePreviewed>> SubscriptionsCreateWithHttpInfoAsync(CreateSubscriptionInput createSubscriptionInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SubscriptionsCreatePreviewed>> CreateSubscriptionWithHttpInfoAsync(CreateSubscriptionInput createSubscriptionInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'createSubscriptionInput' is set
             if (createSubscriptionInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'createSubscriptionInput' when calling SubscriptionsApi->SubscriptionsCreate");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'createSubscriptionInput' when calling SubscriptionsApi->CreateSubscription");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1058,7 +1338,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsCreate", localVarResponse);
+                Exception _exception = this.ExceptionFactory("CreateSubscription", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1073,9 +1353,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsDeleteOutcome</returns>
-        public SubscriptionsDeleteOutcome SubscriptionsDelete(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public SubscriptionsDeleteOutcome DeleteSubscription(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<SubscriptionsDeleteOutcome> localVarResponse = SubscriptionsDeleteWithHttpInfo(id, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<SubscriptionsDeleteOutcome> localVarResponse = DeleteSubscriptionWithHttpInfo(id, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1087,7 +1367,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of SubscriptionsDeleteOutcome</returns>
-        public TradersPost.Client.ApiResponse<SubscriptionsDeleteOutcome> SubscriptionsDeleteWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<SubscriptionsDeleteOutcome> DeleteSubscriptionWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1134,7 +1414,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsDelete", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DeleteSubscription", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1150,9 +1430,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsDeleteOutcome</returns>
-        public async System.Threading.Tasks.Task<SubscriptionsDeleteOutcome> SubscriptionsDeleteAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<SubscriptionsDeleteOutcome> DeleteSubscriptionAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<SubscriptionsDeleteOutcome> localVarResponse = await SubscriptionsDeleteWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<SubscriptionsDeleteOutcome> localVarResponse = await DeleteSubscriptionWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1165,7 +1445,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SubscriptionsDeleteOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SubscriptionsDeleteOutcome>> SubscriptionsDeleteWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SubscriptionsDeleteOutcome>> DeleteSubscriptionWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1215,7 +1495,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsDelete", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DeleteSubscription", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1230,9 +1510,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsDeleteManyOutcome</returns>
-        public SubscriptionsDeleteManyOutcome SubscriptionsDeleteMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public SubscriptionsDeleteManyOutcome DeleteSubscriptions(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<SubscriptionsDeleteManyOutcome> localVarResponse = SubscriptionsDeleteManyWithHttpInfo(idsInput, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<SubscriptionsDeleteManyOutcome> localVarResponse = DeleteSubscriptionsWithHttpInfo(idsInput, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1244,11 +1524,11 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of SubscriptionsDeleteManyOutcome</returns>
-        public TradersPost.Client.ApiResponse<SubscriptionsDeleteManyOutcome> SubscriptionsDeleteManyWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<SubscriptionsDeleteManyOutcome> DeleteSubscriptionsWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
             // verify the required parameter 'idsInput' is set
             if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling SubscriptionsApi->SubscriptionsDeleteMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling SubscriptionsApi->DeleteSubscriptions");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1296,7 +1576,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsDeleteMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DeleteSubscriptions", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1312,9 +1592,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsDeleteManyOutcome</returns>
-        public async System.Threading.Tasks.Task<SubscriptionsDeleteManyOutcome> SubscriptionsDeleteManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<SubscriptionsDeleteManyOutcome> DeleteSubscriptionsAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<SubscriptionsDeleteManyOutcome> localVarResponse = await SubscriptionsDeleteManyWithHttpInfoAsync(idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<SubscriptionsDeleteManyOutcome> localVarResponse = await DeleteSubscriptionsWithHttpInfoAsync(idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1327,11 +1607,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SubscriptionsDeleteManyOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SubscriptionsDeleteManyOutcome>> SubscriptionsDeleteManyWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SubscriptionsDeleteManyOutcome>> DeleteSubscriptionsWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'idsInput' is set
             if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling SubscriptionsApi->SubscriptionsDeleteMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling SubscriptionsApi->DeleteSubscriptions");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1382,7 +1662,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsDeleteMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DeleteSubscriptions", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1397,9 +1677,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsDisableOutcome</returns>
-        public SubscriptionsDisableOutcome SubscriptionsDisable(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public SubscriptionsDisableOutcome DisableSubscription(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<SubscriptionsDisableOutcome> localVarResponse = SubscriptionsDisableWithHttpInfo(id, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<SubscriptionsDisableOutcome> localVarResponse = DisableSubscriptionWithHttpInfo(id, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1411,7 +1691,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of SubscriptionsDisableOutcome</returns>
-        public TradersPost.Client.ApiResponse<SubscriptionsDisableOutcome> SubscriptionsDisableWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<SubscriptionsDisableOutcome> DisableSubscriptionWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1458,7 +1738,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsDisable", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DisableSubscription", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1474,9 +1754,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsDisableOutcome</returns>
-        public async System.Threading.Tasks.Task<SubscriptionsDisableOutcome> SubscriptionsDisableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<SubscriptionsDisableOutcome> DisableSubscriptionAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<SubscriptionsDisableOutcome> localVarResponse = await SubscriptionsDisableWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<SubscriptionsDisableOutcome> localVarResponse = await DisableSubscriptionWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1489,7 +1769,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SubscriptionsDisableOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SubscriptionsDisableOutcome>> SubscriptionsDisableWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SubscriptionsDisableOutcome>> DisableSubscriptionWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1539,7 +1819,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsDisable", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DisableSubscription", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1554,9 +1834,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsDisableManyOutcome</returns>
-        public SubscriptionsDisableManyOutcome SubscriptionsDisableMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public SubscriptionsDisableManyOutcome DisableSubscriptions(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<SubscriptionsDisableManyOutcome> localVarResponse = SubscriptionsDisableManyWithHttpInfo(idsInput, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<SubscriptionsDisableManyOutcome> localVarResponse = DisableSubscriptionsWithHttpInfo(idsInput, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1568,11 +1848,11 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of SubscriptionsDisableManyOutcome</returns>
-        public TradersPost.Client.ApiResponse<SubscriptionsDisableManyOutcome> SubscriptionsDisableManyWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<SubscriptionsDisableManyOutcome> DisableSubscriptionsWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
             // verify the required parameter 'idsInput' is set
             if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling SubscriptionsApi->SubscriptionsDisableMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling SubscriptionsApi->DisableSubscriptions");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1620,7 +1900,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsDisableMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DisableSubscriptions", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1636,9 +1916,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsDisableManyOutcome</returns>
-        public async System.Threading.Tasks.Task<SubscriptionsDisableManyOutcome> SubscriptionsDisableManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<SubscriptionsDisableManyOutcome> DisableSubscriptionsAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<SubscriptionsDisableManyOutcome> localVarResponse = await SubscriptionsDisableManyWithHttpInfoAsync(idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<SubscriptionsDisableManyOutcome> localVarResponse = await DisableSubscriptionsWithHttpInfoAsync(idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1651,11 +1931,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SubscriptionsDisableManyOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SubscriptionsDisableManyOutcome>> SubscriptionsDisableManyWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SubscriptionsDisableManyOutcome>> DisableSubscriptionsWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'idsInput' is set
             if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling SubscriptionsApi->SubscriptionsDisableMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling SubscriptionsApi->DisableSubscriptions");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1706,7 +1986,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsDisableMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DisableSubscriptions", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1721,9 +2001,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsEnableOutcome</returns>
-        public SubscriptionsEnableOutcome SubscriptionsEnable(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public SubscriptionsEnableOutcome EnableSubscription(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<SubscriptionsEnableOutcome> localVarResponse = SubscriptionsEnableWithHttpInfo(id, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<SubscriptionsEnableOutcome> localVarResponse = EnableSubscriptionWithHttpInfo(id, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1735,7 +2015,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of SubscriptionsEnableOutcome</returns>
-        public TradersPost.Client.ApiResponse<SubscriptionsEnableOutcome> SubscriptionsEnableWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<SubscriptionsEnableOutcome> EnableSubscriptionWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1782,7 +2062,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsEnable", localVarResponse);
+                Exception _exception = this.ExceptionFactory("EnableSubscription", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1798,9 +2078,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsEnableOutcome</returns>
-        public async System.Threading.Tasks.Task<SubscriptionsEnableOutcome> SubscriptionsEnableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<SubscriptionsEnableOutcome> EnableSubscriptionAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<SubscriptionsEnableOutcome> localVarResponse = await SubscriptionsEnableWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<SubscriptionsEnableOutcome> localVarResponse = await EnableSubscriptionWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1813,7 +2093,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SubscriptionsEnableOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SubscriptionsEnableOutcome>> SubscriptionsEnableWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SubscriptionsEnableOutcome>> EnableSubscriptionWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1863,7 +2143,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsEnable", localVarResponse);
+                Exception _exception = this.ExceptionFactory("EnableSubscription", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1878,9 +2158,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsEnableManyOutcome</returns>
-        public SubscriptionsEnableManyOutcome SubscriptionsEnableMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public SubscriptionsEnableManyOutcome EnableSubscriptions(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<SubscriptionsEnableManyOutcome> localVarResponse = SubscriptionsEnableManyWithHttpInfo(idsInput, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<SubscriptionsEnableManyOutcome> localVarResponse = EnableSubscriptionsWithHttpInfo(idsInput, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1892,11 +2172,11 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of SubscriptionsEnableManyOutcome</returns>
-        public TradersPost.Client.ApiResponse<SubscriptionsEnableManyOutcome> SubscriptionsEnableManyWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<SubscriptionsEnableManyOutcome> EnableSubscriptionsWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
             // verify the required parameter 'idsInput' is set
             if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling SubscriptionsApi->SubscriptionsEnableMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling SubscriptionsApi->EnableSubscriptions");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1944,7 +2224,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsEnableMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("EnableSubscriptions", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1960,9 +2240,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsEnableManyOutcome</returns>
-        public async System.Threading.Tasks.Task<SubscriptionsEnableManyOutcome> SubscriptionsEnableManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<SubscriptionsEnableManyOutcome> EnableSubscriptionsAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<SubscriptionsEnableManyOutcome> localVarResponse = await SubscriptionsEnableManyWithHttpInfoAsync(idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<SubscriptionsEnableManyOutcome> localVarResponse = await EnableSubscriptionsWithHttpInfoAsync(idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1975,11 +2255,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SubscriptionsEnableManyOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SubscriptionsEnableManyOutcome>> SubscriptionsEnableManyWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SubscriptionsEnableManyOutcome>> EnableSubscriptionsWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'idsInput' is set
             if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling SubscriptionsApi->SubscriptionsEnableMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling SubscriptionsApi->EnableSubscriptions");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -2030,7 +2310,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsEnableMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("EnableSubscriptions", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2043,9 +2323,9 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the subscription.</param>
         /// <returns>Subscription</returns>
-        public Subscription SubscriptionsGet(Guid id)
+        public Subscription GetSubscription(Guid id)
         {
-            TradersPost.Client.ApiResponse<Subscription> localVarResponse = SubscriptionsGetWithHttpInfo(id);
+            TradersPost.Client.ApiResponse<Subscription> localVarResponse = GetSubscriptionWithHttpInfo(id);
             return localVarResponse.Data;
         }
 
@@ -2055,7 +2335,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the subscription.</param>
         /// <returns>ApiResponse of Subscription</returns>
-        public TradersPost.Client.ApiResponse<Subscription> SubscriptionsGetWithHttpInfo(Guid id)
+        public TradersPost.Client.ApiResponse<Subscription> GetSubscriptionWithHttpInfo(Guid id)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -2094,7 +2374,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetSubscription", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2108,9 +2388,9 @@ namespace TradersPost.Api
         /// <param name="id">The id of the subscription.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Subscription</returns>
-        public async System.Threading.Tasks.Task<Subscription> SubscriptionsGetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<Subscription> GetSubscriptionAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<Subscription> localVarResponse = await SubscriptionsGetWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<Subscription> localVarResponse = await GetSubscriptionWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -2121,7 +2401,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the subscription.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Subscription)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Subscription>> SubscriptionsGetWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Subscription>> GetSubscriptionWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -2163,7 +2443,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetSubscription", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2188,9 +2468,9 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>SubscriptionList</returns>
-        public SubscriptionList SubscriptionsList(string? name = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, string? symbol = default, bool? owned = default, TickerAssetClass? assetClass = default, bool? allowAnyTicker = default, bool? enabled = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default)
+        public SubscriptionList ListSubscriptions(string? name = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, string? symbol = default, bool? owned = default, TickerAssetClass? assetClass = default, bool? allowAnyTicker = default, bool? enabled = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default)
         {
-            TradersPost.Client.ApiResponse<SubscriptionList> localVarResponse = SubscriptionsListWithHttpInfo(name, connectionAccountId, mode, strategyId, symbol, owned, assetClass, allowAnyTicker, enabled, orderBy, fields, limit, cursor);
+            TradersPost.Client.ApiResponse<SubscriptionList> localVarResponse = ListSubscriptionsWithHttpInfo(name, connectionAccountId, mode, strategyId, symbol, owned, assetClass, allowAnyTicker, enabled, orderBy, fields, limit, cursor);
             return localVarResponse.Data;
         }
 
@@ -2212,7 +2492,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of SubscriptionList</returns>
-        public TradersPost.Client.ApiResponse<SubscriptionList> SubscriptionsListWithHttpInfo(string? name = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, string? symbol = default, bool? owned = default, TickerAssetClass? assetClass = default, bool? allowAnyTicker = default, bool? enabled = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default)
+        public TradersPost.Client.ApiResponse<SubscriptionList> ListSubscriptionsWithHttpInfo(string? name = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, string? symbol = default, bool? owned = default, TickerAssetClass? assetClass = default, bool? allowAnyTicker = default, bool? enabled = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -2302,7 +2582,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListSubscriptions", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2328,9 +2608,9 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionList</returns>
-        public async System.Threading.Tasks.Task<SubscriptionList> SubscriptionsListAsync(string? name = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, string? symbol = default, bool? owned = default, TickerAssetClass? assetClass = default, bool? allowAnyTicker = default, bool? enabled = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<SubscriptionList> ListSubscriptionsAsync(string? name = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, string? symbol = default, bool? owned = default, TickerAssetClass? assetClass = default, bool? allowAnyTicker = default, bool? enabled = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<SubscriptionList> localVarResponse = await SubscriptionsListWithHttpInfoAsync(name, connectionAccountId, mode, strategyId, symbol, owned, assetClass, allowAnyTicker, enabled, orderBy, fields, limit, cursor, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<SubscriptionList> localVarResponse = await ListSubscriptionsWithHttpInfoAsync(name, connectionAccountId, mode, strategyId, symbol, owned, assetClass, allowAnyTicker, enabled, orderBy, fields, limit, cursor, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -2353,7 +2633,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SubscriptionList)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SubscriptionList>> SubscriptionsListWithHttpInfoAsync(string? name = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, string? symbol = default, bool? owned = default, TickerAssetClass? assetClass = default, bool? allowAnyTicker = default, bool? enabled = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SubscriptionList>> ListSubscriptionsWithHttpInfoAsync(string? name = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, string? symbol = default, bool? owned = default, TickerAssetClass? assetClass = default, bool? allowAnyTicker = default, bool? enabled = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -2446,287 +2726,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsList", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Check a subscription before it goes live The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the subscription.</param>
-        /// <param name="checkLiveReadinessInput"> (optional)</param>
-        /// <returns>LiveReadiness</returns>
-        public LiveReadiness SubscriptionsLiveReadinessCheck(Guid id, CheckLiveReadinessInput? checkLiveReadinessInput = default)
-        {
-            TradersPost.Client.ApiResponse<LiveReadiness> localVarResponse = SubscriptionsLiveReadinessCheckWithHttpInfo(id, checkLiveReadinessInput);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Check a subscription before it goes live The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the subscription.</param>
-        /// <param name="checkLiveReadinessInput"> (optional)</param>
-        /// <returns>ApiResponse of LiveReadiness</returns>
-        public TradersPost.Client.ApiResponse<LiveReadiness> SubscriptionsLiveReadinessCheckWithHttpInfo(Guid id, CheckLiveReadinessInput? checkLiveReadinessInput = default)
-        {
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-                "application/json"
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-            localVarRequestOptions.Data = checkLiveReadinessInput;
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-            var localVarResponse = this.Client.Post<LiveReadiness>("/v1/subscriptions/{id}/live-readiness", localVarRequestOptions, this.Configuration);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("SubscriptionsLiveReadinessCheck", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Check a subscription before it goes live The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the subscription.</param>
-        /// <param name="checkLiveReadinessInput"> (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of LiveReadiness</returns>
-        public async System.Threading.Tasks.Task<LiveReadiness> SubscriptionsLiveReadinessCheckAsync(Guid id, CheckLiveReadinessInput? checkLiveReadinessInput = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            TradersPost.Client.ApiResponse<LiveReadiness> localVarResponse = await SubscriptionsLiveReadinessCheckWithHttpInfoAsync(id, checkLiveReadinessInput, cancellationToken).ConfigureAwait(false);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Check a subscription before it goes live The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the subscription.</param>
-        /// <param name="checkLiveReadinessInput"> (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (LiveReadiness)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<LiveReadiness>> SubscriptionsLiveReadinessCheckWithHttpInfoAsync(Guid id, CheckLiveReadinessInput? checkLiveReadinessInput = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-                "application/json"
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-            localVarRequestOptions.Data = checkLiveReadinessInput;
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-
-            var localVarResponse = await this.AsynchronousClient.PostAsync<LiveReadiness>("/v1/subscriptions/{id}/live-readiness", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("SubscriptionsLiveReadinessCheck", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Check the futures contracts of the subscriptions Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="subscriptionId">Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)</param>
-        /// <returns>TickerRolloverCheck</returns>
-        public TickerRolloverCheck SubscriptionsTickerRolloverCheck(Guid? subscriptionId = default)
-        {
-            TradersPost.Client.ApiResponse<TickerRolloverCheck> localVarResponse = SubscriptionsTickerRolloverCheckWithHttpInfo(subscriptionId);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Check the futures contracts of the subscriptions Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="subscriptionId">Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)</param>
-        /// <returns>ApiResponse of TickerRolloverCheck</returns>
-        public TradersPost.Client.ApiResponse<TickerRolloverCheck> SubscriptionsTickerRolloverCheckWithHttpInfo(Guid? subscriptionId = default)
-        {
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            if (subscriptionId != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "subscription_id", subscriptionId));
-            }
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-            var localVarResponse = this.Client.Get<TickerRolloverCheck>("/v1/subscriptions/ticker-rollover", localVarRequestOptions, this.Configuration);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("SubscriptionsTickerRolloverCheck", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Check the futures contracts of the subscriptions Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="subscriptionId">Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of TickerRolloverCheck</returns>
-        public async System.Threading.Tasks.Task<TickerRolloverCheck> SubscriptionsTickerRolloverCheckAsync(Guid? subscriptionId = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            TradersPost.Client.ApiResponse<TickerRolloverCheck> localVarResponse = await SubscriptionsTickerRolloverCheckWithHttpInfoAsync(subscriptionId, cancellationToken).ConfigureAwait(false);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Check the futures contracts of the subscriptions Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="subscriptionId">Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (TickerRolloverCheck)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<TickerRolloverCheck>> SubscriptionsTickerRolloverCheckWithHttpInfoAsync(Guid? subscriptionId = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            if (subscriptionId != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "subscription_id", subscriptionId));
-            }
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-
-            var localVarResponse = await this.AsynchronousClient.GetAsync<TickerRolloverCheck>("/v1/subscriptions/ticker-rollover", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("SubscriptionsTickerRolloverCheck", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListSubscriptions", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2742,9 +2742,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="updateSubscriptionInput"> (optional)</param>
         /// <returns>SubscriptionsUpdateOutcome</returns>
-        public SubscriptionsUpdateOutcome SubscriptionsUpdate(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateSubscriptionInput? updateSubscriptionInput = default)
+        public SubscriptionsUpdateOutcome UpdateSubscription(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateSubscriptionInput? updateSubscriptionInput = default)
         {
-            TradersPost.Client.ApiResponse<SubscriptionsUpdateOutcome> localVarResponse = SubscriptionsUpdateWithHttpInfo(id, idempotencyKey, dryRun, updateSubscriptionInput);
+            TradersPost.Client.ApiResponse<SubscriptionsUpdateOutcome> localVarResponse = UpdateSubscriptionWithHttpInfo(id, idempotencyKey, dryRun, updateSubscriptionInput);
             return localVarResponse.Data;
         }
 
@@ -2757,7 +2757,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="updateSubscriptionInput"> (optional)</param>
         /// <returns>ApiResponse of SubscriptionsUpdateOutcome</returns>
-        public TradersPost.Client.ApiResponse<SubscriptionsUpdateOutcome> SubscriptionsUpdateWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateSubscriptionInput? updateSubscriptionInput = default)
+        public TradersPost.Client.ApiResponse<SubscriptionsUpdateOutcome> UpdateSubscriptionWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateSubscriptionInput? updateSubscriptionInput = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -2806,7 +2806,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsUpdate", localVarResponse);
+                Exception _exception = this.ExceptionFactory("UpdateSubscription", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2823,9 +2823,9 @@ namespace TradersPost.Api
         /// <param name="updateSubscriptionInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsUpdateOutcome</returns>
-        public async System.Threading.Tasks.Task<SubscriptionsUpdateOutcome> SubscriptionsUpdateAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateSubscriptionInput? updateSubscriptionInput = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<SubscriptionsUpdateOutcome> UpdateSubscriptionAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateSubscriptionInput? updateSubscriptionInput = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<SubscriptionsUpdateOutcome> localVarResponse = await SubscriptionsUpdateWithHttpInfoAsync(id, idempotencyKey, dryRun, updateSubscriptionInput, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<SubscriptionsUpdateOutcome> localVarResponse = await UpdateSubscriptionWithHttpInfoAsync(id, idempotencyKey, dryRun, updateSubscriptionInput, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -2839,7 +2839,7 @@ namespace TradersPost.Api
         /// <param name="updateSubscriptionInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SubscriptionsUpdateOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SubscriptionsUpdateOutcome>> SubscriptionsUpdateWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateSubscriptionInput? updateSubscriptionInput = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SubscriptionsUpdateOutcome>> UpdateSubscriptionWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateSubscriptionInput? updateSubscriptionInput = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -2891,7 +2891,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SubscriptionsUpdate", localVarResponse);
+                Exception _exception = this.ExceptionFactory("UpdateSubscription", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 

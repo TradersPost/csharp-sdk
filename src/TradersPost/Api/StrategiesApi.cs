@@ -29,6 +29,81 @@ namespace TradersPost.Api
     {
         #region Synchronous Operations
         /// <summary>
+        /// Create a strategy
+        /// </summary>
+        /// <remarks>
+        /// Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="createStrategyInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>StrategiesCreatePreviewed</returns>
+        StrategiesCreatePreviewed CreateStrategy(CreateStrategyInput createStrategyInput, string? idempotencyKey = default, bool? dryRun = default);
+
+        /// <summary>
+        /// Create a strategy
+        /// </summary>
+        /// <remarks>
+        /// Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="createStrategyInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of StrategiesCreatePreviewed</returns>
+        ApiResponse<StrategiesCreatePreviewed> CreateStrategyWithHttpInfo(CreateStrategyInput createStrategyInput, string? idempotencyKey = default, bool? dryRun = default);
+        /// <summary>
+        /// Delete several strategies
+        /// </summary>
+        /// <remarks>
+        /// Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>StrategiesDeleteManyOutcome</returns>
+        StrategiesDeleteManyOutcome DeleteStrategies(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+
+        /// <summary>
+        /// Delete several strategies
+        /// </summary>
+        /// <remarks>
+        /// Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of StrategiesDeleteManyOutcome</returns>
+        ApiResponse<StrategiesDeleteManyOutcome> DeleteStrategiesWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+        /// <summary>
+        /// Delete a strategy
+        /// </summary>
+        /// <remarks>
+        /// Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>StrategiesDeleteOutcome</returns>
+        StrategiesDeleteOutcome DeleteStrategy(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+
+        /// <summary>
+        /// Delete a strategy
+        /// </summary>
+        /// <remarks>
+        /// Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of StrategiesDeleteOutcome</returns>
+        ApiResponse<StrategiesDeleteOutcome> DeleteStrategyWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        /// <summary>
         /// Remove access to a strategy
         /// </summary>
         /// <remarks>
@@ -40,7 +115,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>StrategiesAccessDeleteManyOutcome</returns>
-        StrategiesAccessDeleteManyOutcome StrategiesAccessDeleteMany(Guid id, IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+        StrategiesAccessDeleteManyOutcome DeleteStrategyAccesses(Guid id, IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Remove access to a strategy
@@ -54,7 +129,149 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of StrategiesAccessDeleteManyOutcome</returns>
-        ApiResponse<StrategiesAccessDeleteManyOutcome> StrategiesAccessDeleteManyWithHttpInfo(Guid id, IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<StrategiesAccessDeleteManyOutcome> DeleteStrategyAccessesWithHttpInfo(Guid id, IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+        /// <summary>
+        /// Disable several strategies
+        /// </summary>
+        /// <remarks>
+        /// Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>StrategiesDisableManyOutcome</returns>
+        StrategiesDisableManyOutcome DisableStrategies(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+
+        /// <summary>
+        /// Disable several strategies
+        /// </summary>
+        /// <remarks>
+        /// Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of StrategiesDisableManyOutcome</returns>
+        ApiResponse<StrategiesDisableManyOutcome> DisableStrategiesWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+        /// <summary>
+        /// Disable a strategy
+        /// </summary>
+        /// <remarks>
+        /// Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>StrategiesDisableOutcome</returns>
+        StrategiesDisableOutcome DisableStrategy(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+
+        /// <summary>
+        /// Disable a strategy
+        /// </summary>
+        /// <remarks>
+        /// Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of StrategiesDisableOutcome</returns>
+        ApiResponse<StrategiesDisableOutcome> DisableStrategyWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        /// <summary>
+        /// Enable several strategies
+        /// </summary>
+        /// <remarks>
+        /// Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>StrategiesEnableManyOutcome</returns>
+        StrategiesEnableManyOutcome EnableStrategies(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+
+        /// <summary>
+        /// Enable several strategies
+        /// </summary>
+        /// <remarks>
+        /// Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of StrategiesEnableManyOutcome</returns>
+        ApiResponse<StrategiesEnableManyOutcome> EnableStrategiesWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+        /// <summary>
+        /// Enable a strategy
+        /// </summary>
+        /// <remarks>
+        /// Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>StrategiesEnableOutcome</returns>
+        StrategiesEnableOutcome EnableStrategy(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+
+        /// <summary>
+        /// Enable a strategy
+        /// </summary>
+        /// <remarks>
+        /// Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of StrategiesEnableOutcome</returns>
+        ApiResponse<StrategiesEnableOutcome> EnableStrategyWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        /// <summary>
+        /// Get a strategy
+        /// </summary>
+        /// <remarks>
+        /// One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <returns>Strategy</returns>
+        Strategy GetStrategy(Guid id);
+
+        /// <summary>
+        /// Get a strategy
+        /// </summary>
+        /// <remarks>
+        /// One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <returns>ApiResponse of Strategy</returns>
+        ApiResponse<Strategy> GetStrategyWithHttpInfo(Guid id);
+        /// <summary>
+        /// Get a strategy webhook address
+        /// </summary>
+        /// <remarks>
+        /// The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <returns>WebhookUrl</returns>
+        WebhookUrl GetStrategyWebhook(Guid id);
+
+        /// <summary>
+        /// Get a strategy webhook address
+        /// </summary>
+        /// <remarks>
+        /// The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <returns>ApiResponse of WebhookUrl</returns>
+        ApiResponse<WebhookUrl> GetStrategyWebhookWithHttpInfo(Guid id);
         /// <summary>
         /// Give accounts access to a strategy
         /// </summary>
@@ -67,7 +284,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>StrategiesAccessGrantOutcome</returns>
-        StrategiesAccessGrantOutcome StrategiesAccessGrant(Guid id, GrantStrategyAccessInput grantStrategyAccessInput, string? idempotencyKey = default, bool? dryRun = default);
+        StrategiesAccessGrantOutcome GrantStrategyAccess(Guid id, GrantStrategyAccessInput grantStrategyAccessInput, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Give accounts access to a strategy
@@ -81,228 +298,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of StrategiesAccessGrantOutcome</returns>
-        ApiResponse<StrategiesAccessGrantOutcome> StrategiesAccessGrantWithHttpInfo(Guid id, GrantStrategyAccessInput grantStrategyAccessInput, string? idempotencyKey = default, bool? dryRun = default);
-        /// <summary>
-        /// List the accounts that have access to a strategy
-        /// </summary>
-        /// <remarks>
-        /// The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
-        /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
-        /// <returns>StrategyAccessList</returns>
-        StrategyAccessList StrategiesAccessList(Guid id, int? limit = default, string? cursor = default);
-
-        /// <summary>
-        /// List the accounts that have access to a strategy
-        /// </summary>
-        /// <remarks>
-        /// The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
-        /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
-        /// <returns>ApiResponse of StrategyAccessList</returns>
-        ApiResponse<StrategyAccessList> StrategiesAccessListWithHttpInfo(Guid id, int? limit = default, string? cursor = default);
-        /// <summary>
-        /// Create a strategy
-        /// </summary>
-        /// <remarks>
-        /// Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="createStrategyInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>StrategiesCreatePreviewed</returns>
-        StrategiesCreatePreviewed StrategiesCreate(CreateStrategyInput createStrategyInput, string? idempotencyKey = default, bool? dryRun = default);
-
-        /// <summary>
-        /// Create a strategy
-        /// </summary>
-        /// <remarks>
-        /// Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="createStrategyInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of StrategiesCreatePreviewed</returns>
-        ApiResponse<StrategiesCreatePreviewed> StrategiesCreateWithHttpInfo(CreateStrategyInput createStrategyInput, string? idempotencyKey = default, bool? dryRun = default);
-        /// <summary>
-        /// Delete a strategy
-        /// </summary>
-        /// <remarks>
-        /// Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>StrategiesDeleteOutcome</returns>
-        StrategiesDeleteOutcome StrategiesDelete(Guid id, string? idempotencyKey = default, bool? dryRun = default);
-
-        /// <summary>
-        /// Delete a strategy
-        /// </summary>
-        /// <remarks>
-        /// Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of StrategiesDeleteOutcome</returns>
-        ApiResponse<StrategiesDeleteOutcome> StrategiesDeleteWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
-        /// <summary>
-        /// Delete several strategies
-        /// </summary>
-        /// <remarks>
-        /// Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>StrategiesDeleteManyOutcome</returns>
-        StrategiesDeleteManyOutcome StrategiesDeleteMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
-
-        /// <summary>
-        /// Delete several strategies
-        /// </summary>
-        /// <remarks>
-        /// Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of StrategiesDeleteManyOutcome</returns>
-        ApiResponse<StrategiesDeleteManyOutcome> StrategiesDeleteManyWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
-        /// <summary>
-        /// Disable a strategy
-        /// </summary>
-        /// <remarks>
-        /// Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>StrategiesDisableOutcome</returns>
-        StrategiesDisableOutcome StrategiesDisable(Guid id, string? idempotencyKey = default, bool? dryRun = default);
-
-        /// <summary>
-        /// Disable a strategy
-        /// </summary>
-        /// <remarks>
-        /// Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of StrategiesDisableOutcome</returns>
-        ApiResponse<StrategiesDisableOutcome> StrategiesDisableWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
-        /// <summary>
-        /// Disable several strategies
-        /// </summary>
-        /// <remarks>
-        /// Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>StrategiesDisableManyOutcome</returns>
-        StrategiesDisableManyOutcome StrategiesDisableMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
-
-        /// <summary>
-        /// Disable several strategies
-        /// </summary>
-        /// <remarks>
-        /// Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of StrategiesDisableManyOutcome</returns>
-        ApiResponse<StrategiesDisableManyOutcome> StrategiesDisableManyWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
-        /// <summary>
-        /// Enable a strategy
-        /// </summary>
-        /// <remarks>
-        /// Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>StrategiesEnableOutcome</returns>
-        StrategiesEnableOutcome StrategiesEnable(Guid id, string? idempotencyKey = default, bool? dryRun = default);
-
-        /// <summary>
-        /// Enable a strategy
-        /// </summary>
-        /// <remarks>
-        /// Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of StrategiesEnableOutcome</returns>
-        ApiResponse<StrategiesEnableOutcome> StrategiesEnableWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
-        /// <summary>
-        /// Enable several strategies
-        /// </summary>
-        /// <remarks>
-        /// Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>StrategiesEnableManyOutcome</returns>
-        StrategiesEnableManyOutcome StrategiesEnableMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
-
-        /// <summary>
-        /// Enable several strategies
-        /// </summary>
-        /// <remarks>
-        /// Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of StrategiesEnableManyOutcome</returns>
-        ApiResponse<StrategiesEnableManyOutcome> StrategiesEnableManyWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
-        /// <summary>
-        /// Get a strategy
-        /// </summary>
-        /// <remarks>
-        /// One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <returns>Strategy</returns>
-        Strategy StrategiesGet(Guid id);
-
-        /// <summary>
-        /// Get a strategy
-        /// </summary>
-        /// <remarks>
-        /// One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <returns>ApiResponse of Strategy</returns>
-        ApiResponse<Strategy> StrategiesGetWithHttpInfo(Guid id);
+        ApiResponse<StrategiesAccessGrantOutcome> GrantStrategyAccessWithHttpInfo(Guid id, GrantStrategyAccessInput grantStrategyAccessInput, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// List strategies
         /// </summary>
@@ -323,7 +319,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>StrategyList</returns>
-        StrategyList StrategiesList(bool? owned = default, string? name = default, string? symbol = default, Guid? webhookId = default, bool? allowAnyTicker = default, TickerAssetClass? assetClass = default, bool? enabled = default, string? visibility = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default);
+        StrategyList ListStrategies(bool? owned = default, string? name = default, string? symbol = default, Guid? webhookId = default, bool? allowAnyTicker = default, TickerAssetClass? assetClass = default, bool? enabled = default, string? visibility = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default);
 
         /// <summary>
         /// List strategies
@@ -345,7 +341,57 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of StrategyList</returns>
-        ApiResponse<StrategyList> StrategiesListWithHttpInfo(bool? owned = default, string? name = default, string? symbol = default, Guid? webhookId = default, bool? allowAnyTicker = default, TickerAssetClass? assetClass = default, bool? enabled = default, string? visibility = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default);
+        ApiResponse<StrategyList> ListStrategiesWithHttpInfo(bool? owned = default, string? name = default, string? symbol = default, Guid? webhookId = default, bool? allowAnyTicker = default, TickerAssetClass? assetClass = default, bool? enabled = default, string? visibility = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default);
+        /// <summary>
+        /// List the accounts that have access to a strategy
+        /// </summary>
+        /// <remarks>
+        /// The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
+        /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
+        /// <returns>StrategyAccessList</returns>
+        StrategyAccessList ListStrategyAccess(Guid id, int? limit = default, string? cursor = default);
+
+        /// <summary>
+        /// List the accounts that have access to a strategy
+        /// </summary>
+        /// <remarks>
+        /// The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
+        /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
+        /// <returns>ApiResponse of StrategyAccessList</returns>
+        ApiResponse<StrategyAccessList> ListStrategyAccessWithHttpInfo(Guid id, int? limit = default, string? cursor = default);
+        /// <summary>
+        /// Rotate a strategy webhook address
+        /// </summary>
+        /// <remarks>
+        /// Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>StrategiesWebhookRotateOutcome</returns>
+        StrategiesWebhookRotateOutcome RotateStrategyWebhook(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+
+        /// <summary>
+        /// Rotate a strategy webhook address
+        /// </summary>
+        /// <remarks>
+        /// Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of StrategiesWebhookRotateOutcome</returns>
+        ApiResponse<StrategiesWebhookRotateOutcome> RotateStrategyWebhookWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Update a strategy
         /// </summary>
@@ -358,7 +404,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="updateStrategyInput"> (optional)</param>
         /// <returns>StrategiesUpdateOutcome</returns>
-        StrategiesUpdateOutcome StrategiesUpdate(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateStrategyInput? updateStrategyInput = default);
+        StrategiesUpdateOutcome UpdateStrategy(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateStrategyInput? updateStrategyInput = default);
 
         /// <summary>
         /// Update a strategy
@@ -372,53 +418,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="updateStrategyInput"> (optional)</param>
         /// <returns>ApiResponse of StrategiesUpdateOutcome</returns>
-        ApiResponse<StrategiesUpdateOutcome> StrategiesUpdateWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateStrategyInput? updateStrategyInput = default);
-        /// <summary>
-        /// Get a strategy webhook address
-        /// </summary>
-        /// <remarks>
-        /// The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <returns>WebhookUrl</returns>
-        WebhookUrl StrategiesWebhookGet(Guid id);
-
-        /// <summary>
-        /// Get a strategy webhook address
-        /// </summary>
-        /// <remarks>
-        /// The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <returns>ApiResponse of WebhookUrl</returns>
-        ApiResponse<WebhookUrl> StrategiesWebhookGetWithHttpInfo(Guid id);
-        /// <summary>
-        /// Rotate a strategy webhook address
-        /// </summary>
-        /// <remarks>
-        /// Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>StrategiesWebhookRotateOutcome</returns>
-        StrategiesWebhookRotateOutcome StrategiesWebhookRotate(Guid id, string? idempotencyKey = default, bool? dryRun = default);
-
-        /// <summary>
-        /// Rotate a strategy webhook address
-        /// </summary>
-        /// <remarks>
-        /// Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of StrategiesWebhookRotateOutcome</returns>
-        ApiResponse<StrategiesWebhookRotateOutcome> StrategiesWebhookRotateWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<StrategiesUpdateOutcome> UpdateStrategyWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateStrategyInput? updateStrategyInput = default);
         #endregion Synchronous Operations
     }
 
@@ -428,6 +428,87 @@ namespace TradersPost.Api
     public interface IStrategiesApiAsync : IApiAccessor
     {
         #region Asynchronous Operations
+        /// <summary>
+        /// Create a strategy
+        /// </summary>
+        /// <remarks>
+        /// Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="createStrategyInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of StrategiesCreatePreviewed</returns>
+        System.Threading.Tasks.Task<StrategiesCreatePreviewed> CreateStrategyAsync(CreateStrategyInput createStrategyInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Create a strategy
+        /// </summary>
+        /// <remarks>
+        /// Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="createStrategyInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (StrategiesCreatePreviewed)</returns>
+        System.Threading.Tasks.Task<ApiResponse<StrategiesCreatePreviewed>> CreateStrategyWithHttpInfoAsync(CreateStrategyInput createStrategyInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Delete several strategies
+        /// </summary>
+        /// <remarks>
+        /// Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of StrategiesDeleteManyOutcome</returns>
+        System.Threading.Tasks.Task<StrategiesDeleteManyOutcome> DeleteStrategiesAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Delete several strategies
+        /// </summary>
+        /// <remarks>
+        /// Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (StrategiesDeleteManyOutcome)</returns>
+        System.Threading.Tasks.Task<ApiResponse<StrategiesDeleteManyOutcome>> DeleteStrategiesWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Delete a strategy
+        /// </summary>
+        /// <remarks>
+        /// Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of StrategiesDeleteOutcome</returns>
+        System.Threading.Tasks.Task<StrategiesDeleteOutcome> DeleteStrategyAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Delete a strategy
+        /// </summary>
+        /// <remarks>
+        /// Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (StrategiesDeleteOutcome)</returns>
+        System.Threading.Tasks.Task<ApiResponse<StrategiesDeleteOutcome>> DeleteStrategyWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Remove access to a strategy
         /// </summary>
@@ -441,7 +522,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategiesAccessDeleteManyOutcome</returns>
-        System.Threading.Tasks.Task<StrategiesAccessDeleteManyOutcome> StrategiesAccessDeleteManyAsync(Guid id, IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<StrategiesAccessDeleteManyOutcome> DeleteStrategyAccessesAsync(Guid id, IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Remove access to a strategy
@@ -456,7 +537,161 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (StrategiesAccessDeleteManyOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<StrategiesAccessDeleteManyOutcome>> StrategiesAccessDeleteManyWithHttpInfoAsync(Guid id, IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<StrategiesAccessDeleteManyOutcome>> DeleteStrategyAccessesWithHttpInfoAsync(Guid id, IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Disable several strategies
+        /// </summary>
+        /// <remarks>
+        /// Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of StrategiesDisableManyOutcome</returns>
+        System.Threading.Tasks.Task<StrategiesDisableManyOutcome> DisableStrategiesAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Disable several strategies
+        /// </summary>
+        /// <remarks>
+        /// Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (StrategiesDisableManyOutcome)</returns>
+        System.Threading.Tasks.Task<ApiResponse<StrategiesDisableManyOutcome>> DisableStrategiesWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Disable a strategy
+        /// </summary>
+        /// <remarks>
+        /// Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of StrategiesDisableOutcome</returns>
+        System.Threading.Tasks.Task<StrategiesDisableOutcome> DisableStrategyAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Disable a strategy
+        /// </summary>
+        /// <remarks>
+        /// Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (StrategiesDisableOutcome)</returns>
+        System.Threading.Tasks.Task<ApiResponse<StrategiesDisableOutcome>> DisableStrategyWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Enable several strategies
+        /// </summary>
+        /// <remarks>
+        /// Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of StrategiesEnableManyOutcome</returns>
+        System.Threading.Tasks.Task<StrategiesEnableManyOutcome> EnableStrategiesAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Enable several strategies
+        /// </summary>
+        /// <remarks>
+        /// Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (StrategiesEnableManyOutcome)</returns>
+        System.Threading.Tasks.Task<ApiResponse<StrategiesEnableManyOutcome>> EnableStrategiesWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Enable a strategy
+        /// </summary>
+        /// <remarks>
+        /// Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of StrategiesEnableOutcome</returns>
+        System.Threading.Tasks.Task<StrategiesEnableOutcome> EnableStrategyAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Enable a strategy
+        /// </summary>
+        /// <remarks>
+        /// Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (StrategiesEnableOutcome)</returns>
+        System.Threading.Tasks.Task<ApiResponse<StrategiesEnableOutcome>> EnableStrategyWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Get a strategy
+        /// </summary>
+        /// <remarks>
+        /// One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of Strategy</returns>
+        System.Threading.Tasks.Task<Strategy> GetStrategyAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get a strategy
+        /// </summary>
+        /// <remarks>
+        /// One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (Strategy)</returns>
+        System.Threading.Tasks.Task<ApiResponse<Strategy>> GetStrategyWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Get a strategy webhook address
+        /// </summary>
+        /// <remarks>
+        /// The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of WebhookUrl</returns>
+        System.Threading.Tasks.Task<WebhookUrl> GetStrategyWebhookAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get a strategy webhook address
+        /// </summary>
+        /// <remarks>
+        /// The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (WebhookUrl)</returns>
+        System.Threading.Tasks.Task<ApiResponse<WebhookUrl>> GetStrategyWebhookWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Give accounts access to a strategy
         /// </summary>
@@ -470,7 +705,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategiesAccessGrantOutcome</returns>
-        System.Threading.Tasks.Task<StrategiesAccessGrantOutcome> StrategiesAccessGrantAsync(Guid id, GrantStrategyAccessInput grantStrategyAccessInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<StrategiesAccessGrantOutcome> GrantStrategyAccessAsync(Guid id, GrantStrategyAccessInput grantStrategyAccessInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Give accounts access to a strategy
@@ -485,246 +720,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (StrategiesAccessGrantOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<StrategiesAccessGrantOutcome>> StrategiesAccessGrantWithHttpInfoAsync(Guid id, GrantStrategyAccessInput grantStrategyAccessInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
-        /// <summary>
-        /// List the accounts that have access to a strategy
-        /// </summary>
-        /// <remarks>
-        /// The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
-        /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of StrategyAccessList</returns>
-        System.Threading.Tasks.Task<StrategyAccessList> StrategiesAccessListAsync(Guid id, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// List the accounts that have access to a strategy
-        /// </summary>
-        /// <remarks>
-        /// The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
-        /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (StrategyAccessList)</returns>
-        System.Threading.Tasks.Task<ApiResponse<StrategyAccessList>> StrategiesAccessListWithHttpInfoAsync(Guid id, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
-        /// <summary>
-        /// Create a strategy
-        /// </summary>
-        /// <remarks>
-        /// Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="createStrategyInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of StrategiesCreatePreviewed</returns>
-        System.Threading.Tasks.Task<StrategiesCreatePreviewed> StrategiesCreateAsync(CreateStrategyInput createStrategyInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Create a strategy
-        /// </summary>
-        /// <remarks>
-        /// Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="createStrategyInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (StrategiesCreatePreviewed)</returns>
-        System.Threading.Tasks.Task<ApiResponse<StrategiesCreatePreviewed>> StrategiesCreateWithHttpInfoAsync(CreateStrategyInput createStrategyInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
-        /// <summary>
-        /// Delete a strategy
-        /// </summary>
-        /// <remarks>
-        /// Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of StrategiesDeleteOutcome</returns>
-        System.Threading.Tasks.Task<StrategiesDeleteOutcome> StrategiesDeleteAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Delete a strategy
-        /// </summary>
-        /// <remarks>
-        /// Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (StrategiesDeleteOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<StrategiesDeleteOutcome>> StrategiesDeleteWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
-        /// <summary>
-        /// Delete several strategies
-        /// </summary>
-        /// <remarks>
-        /// Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of StrategiesDeleteManyOutcome</returns>
-        System.Threading.Tasks.Task<StrategiesDeleteManyOutcome> StrategiesDeleteManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Delete several strategies
-        /// </summary>
-        /// <remarks>
-        /// Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (StrategiesDeleteManyOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<StrategiesDeleteManyOutcome>> StrategiesDeleteManyWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
-        /// <summary>
-        /// Disable a strategy
-        /// </summary>
-        /// <remarks>
-        /// Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of StrategiesDisableOutcome</returns>
-        System.Threading.Tasks.Task<StrategiesDisableOutcome> StrategiesDisableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Disable a strategy
-        /// </summary>
-        /// <remarks>
-        /// Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (StrategiesDisableOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<StrategiesDisableOutcome>> StrategiesDisableWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
-        /// <summary>
-        /// Disable several strategies
-        /// </summary>
-        /// <remarks>
-        /// Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of StrategiesDisableManyOutcome</returns>
-        System.Threading.Tasks.Task<StrategiesDisableManyOutcome> StrategiesDisableManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Disable several strategies
-        /// </summary>
-        /// <remarks>
-        /// Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (StrategiesDisableManyOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<StrategiesDisableManyOutcome>> StrategiesDisableManyWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
-        /// <summary>
-        /// Enable a strategy
-        /// </summary>
-        /// <remarks>
-        /// Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of StrategiesEnableOutcome</returns>
-        System.Threading.Tasks.Task<StrategiesEnableOutcome> StrategiesEnableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Enable a strategy
-        /// </summary>
-        /// <remarks>
-        /// Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (StrategiesEnableOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<StrategiesEnableOutcome>> StrategiesEnableWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
-        /// <summary>
-        /// Enable several strategies
-        /// </summary>
-        /// <remarks>
-        /// Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of StrategiesEnableManyOutcome</returns>
-        System.Threading.Tasks.Task<StrategiesEnableManyOutcome> StrategiesEnableManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Enable several strategies
-        /// </summary>
-        /// <remarks>
-        /// Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (StrategiesEnableManyOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<StrategiesEnableManyOutcome>> StrategiesEnableManyWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
-        /// <summary>
-        /// Get a strategy
-        /// </summary>
-        /// <remarks>
-        /// One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of Strategy</returns>
-        System.Threading.Tasks.Task<Strategy> StrategiesGetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Get a strategy
-        /// </summary>
-        /// <remarks>
-        /// One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (Strategy)</returns>
-        System.Threading.Tasks.Task<ApiResponse<Strategy>> StrategiesGetWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<StrategiesAccessGrantOutcome>> GrantStrategyAccessWithHttpInfoAsync(Guid id, GrantStrategyAccessInput grantStrategyAccessInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// List strategies
         /// </summary>
@@ -746,7 +742,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategyList</returns>
-        System.Threading.Tasks.Task<StrategyList> StrategiesListAsync(bool? owned = default, string? name = default, string? symbol = default, Guid? webhookId = default, bool? allowAnyTicker = default, TickerAssetClass? assetClass = default, bool? enabled = default, string? visibility = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<StrategyList> ListStrategiesAsync(bool? owned = default, string? name = default, string? symbol = default, Guid? webhookId = default, bool? allowAnyTicker = default, TickerAssetClass? assetClass = default, bool? enabled = default, string? visibility = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// List strategies
@@ -769,7 +765,61 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (StrategyList)</returns>
-        System.Threading.Tasks.Task<ApiResponse<StrategyList>> StrategiesListWithHttpInfoAsync(bool? owned = default, string? name = default, string? symbol = default, Guid? webhookId = default, bool? allowAnyTicker = default, TickerAssetClass? assetClass = default, bool? enabled = default, string? visibility = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<StrategyList>> ListStrategiesWithHttpInfoAsync(bool? owned = default, string? name = default, string? symbol = default, Guid? webhookId = default, bool? allowAnyTicker = default, TickerAssetClass? assetClass = default, bool? enabled = default, string? visibility = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// List the accounts that have access to a strategy
+        /// </summary>
+        /// <remarks>
+        /// The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
+        /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of StrategyAccessList</returns>
+        System.Threading.Tasks.Task<StrategyAccessList> ListStrategyAccessAsync(Guid id, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// List the accounts that have access to a strategy
+        /// </summary>
+        /// <remarks>
+        /// The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
+        /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (StrategyAccessList)</returns>
+        System.Threading.Tasks.Task<ApiResponse<StrategyAccessList>> ListStrategyAccessWithHttpInfoAsync(Guid id, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Rotate a strategy webhook address
+        /// </summary>
+        /// <remarks>
+        /// Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of StrategiesWebhookRotateOutcome</returns>
+        System.Threading.Tasks.Task<StrategiesWebhookRotateOutcome> RotateStrategyWebhookAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Rotate a strategy webhook address
+        /// </summary>
+        /// <remarks>
+        /// Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (StrategiesWebhookRotateOutcome)</returns>
+        System.Threading.Tasks.Task<ApiResponse<StrategiesWebhookRotateOutcome>> RotateStrategyWebhookWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Update a strategy
         /// </summary>
@@ -783,7 +833,7 @@ namespace TradersPost.Api
         /// <param name="updateStrategyInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategiesUpdateOutcome</returns>
-        System.Threading.Tasks.Task<StrategiesUpdateOutcome> StrategiesUpdateAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateStrategyInput? updateStrategyInput = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<StrategiesUpdateOutcome> UpdateStrategyAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateStrategyInput? updateStrategyInput = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Update a strategy
@@ -798,57 +848,7 @@ namespace TradersPost.Api
         /// <param name="updateStrategyInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (StrategiesUpdateOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<StrategiesUpdateOutcome>> StrategiesUpdateWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateStrategyInput? updateStrategyInput = default, System.Threading.CancellationToken cancellationToken = default);
-        /// <summary>
-        /// Get a strategy webhook address
-        /// </summary>
-        /// <remarks>
-        /// The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of WebhookUrl</returns>
-        System.Threading.Tasks.Task<WebhookUrl> StrategiesWebhookGetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Get a strategy webhook address
-        /// </summary>
-        /// <remarks>
-        /// The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (WebhookUrl)</returns>
-        System.Threading.Tasks.Task<ApiResponse<WebhookUrl>> StrategiesWebhookGetWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
-        /// <summary>
-        /// Rotate a strategy webhook address
-        /// </summary>
-        /// <remarks>
-        /// Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of StrategiesWebhookRotateOutcome</returns>
-        System.Threading.Tasks.Task<StrategiesWebhookRotateOutcome> StrategiesWebhookRotateAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Rotate a strategy webhook address
-        /// </summary>
-        /// <remarks>
-        /// Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (StrategiesWebhookRotateOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<StrategiesWebhookRotateOutcome>> StrategiesWebhookRotateWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<StrategiesUpdateOutcome>> UpdateStrategyWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateStrategyInput? updateStrategyInput = default, System.Threading.CancellationToken cancellationToken = default);
         #endregion Asynchronous Operations
     }
 
@@ -1063,6 +1063,497 @@ namespace TradersPost.Api
         }
 
         /// <summary>
+        /// Create a strategy Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="createStrategyInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>StrategiesCreatePreviewed</returns>
+        public StrategiesCreatePreviewed CreateStrategy(CreateStrategyInput createStrategyInput, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            TradersPost.Client.ApiResponse<StrategiesCreatePreviewed> localVarResponse = CreateStrategyWithHttpInfo(createStrategyInput, idempotencyKey, dryRun);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Create a strategy Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="createStrategyInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of StrategiesCreatePreviewed</returns>
+        public TradersPost.Client.ApiResponse<StrategiesCreatePreviewed> CreateStrategyWithHttpInfo(CreateStrategyInput createStrategyInput, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            // verify the required parameter 'createStrategyInput' is set
+            if (createStrategyInput == null)
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'createStrategyInput' when calling StrategiesApi->CreateStrategy");
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+            localVarRequestOptions.Data = createStrategyInput;
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Post<StrategiesCreatePreviewed>("/v1/strategies", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("CreateStrategy", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Create a strategy Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="createStrategyInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of StrategiesCreatePreviewed</returns>
+        public async System.Threading.Tasks.Task<StrategiesCreatePreviewed> CreateStrategyAsync(CreateStrategyInput createStrategyInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            TradersPost.Client.ApiResponse<StrategiesCreatePreviewed> localVarResponse = await CreateStrategyWithHttpInfoAsync(createStrategyInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Create a strategy Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="createStrategyInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (StrategiesCreatePreviewed)</returns>
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesCreatePreviewed>> CreateStrategyWithHttpInfoAsync(CreateStrategyInput createStrategyInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            // verify the required parameter 'createStrategyInput' is set
+            if (createStrategyInput == null)
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'createStrategyInput' when calling StrategiesApi->CreateStrategy");
+
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+            localVarRequestOptions.Data = createStrategyInput;
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.PostAsync<StrategiesCreatePreviewed>("/v1/strategies", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("CreateStrategy", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Delete several strategies Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>StrategiesDeleteManyOutcome</returns>
+        public StrategiesDeleteManyOutcome DeleteStrategies(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            TradersPost.Client.ApiResponse<StrategiesDeleteManyOutcome> localVarResponse = DeleteStrategiesWithHttpInfo(idsInput, idempotencyKey, dryRun);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Delete several strategies Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of StrategiesDeleteManyOutcome</returns>
+        public TradersPost.Client.ApiResponse<StrategiesDeleteManyOutcome> DeleteStrategiesWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            // verify the required parameter 'idsInput' is set
+            if (idsInput == null)
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling StrategiesApi->DeleteStrategies");
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+            localVarRequestOptions.Data = idsInput;
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Post<StrategiesDeleteManyOutcome>("/v1/strategies/delete", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DeleteStrategies", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Delete several strategies Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of StrategiesDeleteManyOutcome</returns>
+        public async System.Threading.Tasks.Task<StrategiesDeleteManyOutcome> DeleteStrategiesAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            TradersPost.Client.ApiResponse<StrategiesDeleteManyOutcome> localVarResponse = await DeleteStrategiesWithHttpInfoAsync(idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Delete several strategies Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (StrategiesDeleteManyOutcome)</returns>
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesDeleteManyOutcome>> DeleteStrategiesWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            // verify the required parameter 'idsInput' is set
+            if (idsInput == null)
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling StrategiesApi->DeleteStrategies");
+
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+            localVarRequestOptions.Data = idsInput;
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.PostAsync<StrategiesDeleteManyOutcome>("/v1/strategies/delete", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DeleteStrategies", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Delete a strategy Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>StrategiesDeleteOutcome</returns>
+        public StrategiesDeleteOutcome DeleteStrategy(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            TradersPost.Client.ApiResponse<StrategiesDeleteOutcome> localVarResponse = DeleteStrategyWithHttpInfo(id, idempotencyKey, dryRun);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Delete a strategy Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of StrategiesDeleteOutcome</returns>
+        public TradersPost.Client.ApiResponse<StrategiesDeleteOutcome> DeleteStrategyWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Delete<StrategiesDeleteOutcome>("/v1/strategies/{id}", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DeleteStrategy", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Delete a strategy Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of StrategiesDeleteOutcome</returns>
+        public async System.Threading.Tasks.Task<StrategiesDeleteOutcome> DeleteStrategyAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            TradersPost.Client.ApiResponse<StrategiesDeleteOutcome> localVarResponse = await DeleteStrategyWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Delete a strategy Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (StrategiesDeleteOutcome)</returns>
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesDeleteOutcome>> DeleteStrategyWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.DeleteAsync<StrategiesDeleteOutcome>("/v1/strategies/{id}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DeleteStrategy", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
         /// Remove access to a strategy Removes up to 100 grants of access to the strategy, named by the ids &#x60;GET /v1/strategies/{id}/access&#x60; returns. The subscriptions those accounts have turned on to the strategy are turned off and each account is told; a dry run counts them. Removing access is always allowed. Ids that are not a grant of this strategy are reported in &#x60;not_found&#x60; and the others are removed; when none is, the call is a 404.  Needs the &#x60;write:config&#x60; scope.
         /// </summary>
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
@@ -1071,9 +1562,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>StrategiesAccessDeleteManyOutcome</returns>
-        public StrategiesAccessDeleteManyOutcome StrategiesAccessDeleteMany(Guid id, IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public StrategiesAccessDeleteManyOutcome DeleteStrategyAccesses(Guid id, IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<StrategiesAccessDeleteManyOutcome> localVarResponse = StrategiesAccessDeleteManyWithHttpInfo(id, idsInput, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<StrategiesAccessDeleteManyOutcome> localVarResponse = DeleteStrategyAccessesWithHttpInfo(id, idsInput, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1086,11 +1577,11 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of StrategiesAccessDeleteManyOutcome</returns>
-        public TradersPost.Client.ApiResponse<StrategiesAccessDeleteManyOutcome> StrategiesAccessDeleteManyWithHttpInfo(Guid id, IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<StrategiesAccessDeleteManyOutcome> DeleteStrategyAccessesWithHttpInfo(Guid id, IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
             // verify the required parameter 'idsInput' is set
             if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling StrategiesApi->StrategiesAccessDeleteMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling StrategiesApi->DeleteStrategyAccesses");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1139,7 +1630,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("StrategiesAccessDeleteMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DeleteStrategyAccesses", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1156,9 +1647,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategiesAccessDeleteManyOutcome</returns>
-        public async System.Threading.Tasks.Task<StrategiesAccessDeleteManyOutcome> StrategiesAccessDeleteManyAsync(Guid id, IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<StrategiesAccessDeleteManyOutcome> DeleteStrategyAccessesAsync(Guid id, IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<StrategiesAccessDeleteManyOutcome> localVarResponse = await StrategiesAccessDeleteManyWithHttpInfoAsync(id, idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<StrategiesAccessDeleteManyOutcome> localVarResponse = await DeleteStrategyAccessesWithHttpInfoAsync(id, idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1172,11 +1663,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (StrategiesAccessDeleteManyOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesAccessDeleteManyOutcome>> StrategiesAccessDeleteManyWithHttpInfoAsync(Guid id, IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesAccessDeleteManyOutcome>> DeleteStrategyAccessesWithHttpInfoAsync(Guid id, IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'idsInput' is set
             if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling StrategiesApi->StrategiesAccessDeleteMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling StrategiesApi->DeleteStrategyAccesses");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1228,7 +1719,921 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("StrategiesAccessDeleteMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DeleteStrategyAccesses", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Disable several strategies Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>StrategiesDisableManyOutcome</returns>
+        public StrategiesDisableManyOutcome DisableStrategies(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            TradersPost.Client.ApiResponse<StrategiesDisableManyOutcome> localVarResponse = DisableStrategiesWithHttpInfo(idsInput, idempotencyKey, dryRun);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Disable several strategies Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of StrategiesDisableManyOutcome</returns>
+        public TradersPost.Client.ApiResponse<StrategiesDisableManyOutcome> DisableStrategiesWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            // verify the required parameter 'idsInput' is set
+            if (idsInput == null)
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling StrategiesApi->DisableStrategies");
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+            localVarRequestOptions.Data = idsInput;
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Post<StrategiesDisableManyOutcome>("/v1/strategies/disable", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DisableStrategies", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Disable several strategies Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of StrategiesDisableManyOutcome</returns>
+        public async System.Threading.Tasks.Task<StrategiesDisableManyOutcome> DisableStrategiesAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            TradersPost.Client.ApiResponse<StrategiesDisableManyOutcome> localVarResponse = await DisableStrategiesWithHttpInfoAsync(idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Disable several strategies Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (StrategiesDisableManyOutcome)</returns>
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesDisableManyOutcome>> DisableStrategiesWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            // verify the required parameter 'idsInput' is set
+            if (idsInput == null)
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling StrategiesApi->DisableStrategies");
+
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+            localVarRequestOptions.Data = idsInput;
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.PostAsync<StrategiesDisableManyOutcome>("/v1/strategies/disable", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DisableStrategies", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Disable a strategy Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>StrategiesDisableOutcome</returns>
+        public StrategiesDisableOutcome DisableStrategy(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            TradersPost.Client.ApiResponse<StrategiesDisableOutcome> localVarResponse = DisableStrategyWithHttpInfo(id, idempotencyKey, dryRun);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Disable a strategy Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of StrategiesDisableOutcome</returns>
+        public TradersPost.Client.ApiResponse<StrategiesDisableOutcome> DisableStrategyWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Post<StrategiesDisableOutcome>("/v1/strategies/{id}/disable", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DisableStrategy", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Disable a strategy Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of StrategiesDisableOutcome</returns>
+        public async System.Threading.Tasks.Task<StrategiesDisableOutcome> DisableStrategyAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            TradersPost.Client.ApiResponse<StrategiesDisableOutcome> localVarResponse = await DisableStrategyWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Disable a strategy Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (StrategiesDisableOutcome)</returns>
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesDisableOutcome>> DisableStrategyWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.PostAsync<StrategiesDisableOutcome>("/v1/strategies/{id}/disable", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("DisableStrategy", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Enable several strategies Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>StrategiesEnableManyOutcome</returns>
+        public StrategiesEnableManyOutcome EnableStrategies(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            TradersPost.Client.ApiResponse<StrategiesEnableManyOutcome> localVarResponse = EnableStrategiesWithHttpInfo(idsInput, idempotencyKey, dryRun);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Enable several strategies Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of StrategiesEnableManyOutcome</returns>
+        public TradersPost.Client.ApiResponse<StrategiesEnableManyOutcome> EnableStrategiesWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            // verify the required parameter 'idsInput' is set
+            if (idsInput == null)
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling StrategiesApi->EnableStrategies");
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+            localVarRequestOptions.Data = idsInput;
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Post<StrategiesEnableManyOutcome>("/v1/strategies/enable", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("EnableStrategies", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Enable several strategies Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of StrategiesEnableManyOutcome</returns>
+        public async System.Threading.Tasks.Task<StrategiesEnableManyOutcome> EnableStrategiesAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            TradersPost.Client.ApiResponse<StrategiesEnableManyOutcome> localVarResponse = await EnableStrategiesWithHttpInfoAsync(idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Enable several strategies Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="idsInput"></param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (StrategiesEnableManyOutcome)</returns>
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesEnableManyOutcome>> EnableStrategiesWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            // verify the required parameter 'idsInput' is set
+            if (idsInput == null)
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling StrategiesApi->EnableStrategies");
+
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+                "application/json"
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+            localVarRequestOptions.Data = idsInput;
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.PostAsync<StrategiesEnableManyOutcome>("/v1/strategies/enable", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("EnableStrategies", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Enable a strategy Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>StrategiesEnableOutcome</returns>
+        public StrategiesEnableOutcome EnableStrategy(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            TradersPost.Client.ApiResponse<StrategiesEnableOutcome> localVarResponse = EnableStrategyWithHttpInfo(id, idempotencyKey, dryRun);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Enable a strategy Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of StrategiesEnableOutcome</returns>
+        public TradersPost.Client.ApiResponse<StrategiesEnableOutcome> EnableStrategyWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Post<StrategiesEnableOutcome>("/v1/strategies/{id}/enable", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("EnableStrategy", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Enable a strategy Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of StrategiesEnableOutcome</returns>
+        public async System.Threading.Tasks.Task<StrategiesEnableOutcome> EnableStrategyAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            TradersPost.Client.ApiResponse<StrategiesEnableOutcome> localVarResponse = await EnableStrategyWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Enable a strategy Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (StrategiesEnableOutcome)</returns>
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesEnableOutcome>> EnableStrategyWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.PostAsync<StrategiesEnableOutcome>("/v1/strategies/{id}/enable", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("EnableStrategy", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Get a strategy One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <returns>Strategy</returns>
+        public Strategy GetStrategy(Guid id)
+        {
+            TradersPost.Client.ApiResponse<Strategy> localVarResponse = GetStrategyWithHttpInfo(id);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Get a strategy One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <returns>ApiResponse of Strategy</returns>
+        public TradersPost.Client.ApiResponse<Strategy> GetStrategyWithHttpInfo(Guid id)
+        {
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Get<Strategy>("/v1/strategies/{id}", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("GetStrategy", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Get a strategy One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of Strategy</returns>
+        public async System.Threading.Tasks.Task<Strategy> GetStrategyAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
+        {
+            TradersPost.Client.ApiResponse<Strategy> localVarResponse = await GetStrategyWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Get a strategy One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (Strategy)</returns>
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Strategy>> GetStrategyWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
+        {
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.GetAsync<Strategy>("/v1/strategies/{id}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("GetStrategy", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Get a strategy webhook address The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <returns>WebhookUrl</returns>
+        public WebhookUrl GetStrategyWebhook(Guid id)
+        {
+            TradersPost.Client.ApiResponse<WebhookUrl> localVarResponse = GetStrategyWebhookWithHttpInfo(id);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Get a strategy webhook address The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <returns>ApiResponse of WebhookUrl</returns>
+        public TradersPost.Client.ApiResponse<WebhookUrl> GetStrategyWebhookWithHttpInfo(Guid id)
+        {
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Get<WebhookUrl>("/v1/strategies/{id}/webhook", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("GetStrategyWebhook", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Get a strategy webhook address The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of WebhookUrl</returns>
+        public async System.Threading.Tasks.Task<WebhookUrl> GetStrategyWebhookAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
+        {
+            TradersPost.Client.ApiResponse<WebhookUrl> localVarResponse = await GetStrategyWebhookWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Get a strategy webhook address The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (WebhookUrl)</returns>
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<WebhookUrl>> GetStrategyWebhookWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
+        {
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.GetAsync<WebhookUrl>("/v1/strategies/{id}/webhook", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("GetStrategyWebhook", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1244,9 +2649,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>StrategiesAccessGrantOutcome</returns>
-        public StrategiesAccessGrantOutcome StrategiesAccessGrant(Guid id, GrantStrategyAccessInput grantStrategyAccessInput, string? idempotencyKey = default, bool? dryRun = default)
+        public StrategiesAccessGrantOutcome GrantStrategyAccess(Guid id, GrantStrategyAccessInput grantStrategyAccessInput, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<StrategiesAccessGrantOutcome> localVarResponse = StrategiesAccessGrantWithHttpInfo(id, grantStrategyAccessInput, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<StrategiesAccessGrantOutcome> localVarResponse = GrantStrategyAccessWithHttpInfo(id, grantStrategyAccessInput, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1259,11 +2664,11 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of StrategiesAccessGrantOutcome</returns>
-        public TradersPost.Client.ApiResponse<StrategiesAccessGrantOutcome> StrategiesAccessGrantWithHttpInfo(Guid id, GrantStrategyAccessInput grantStrategyAccessInput, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<StrategiesAccessGrantOutcome> GrantStrategyAccessWithHttpInfo(Guid id, GrantStrategyAccessInput grantStrategyAccessInput, string? idempotencyKey = default, bool? dryRun = default)
         {
             // verify the required parameter 'grantStrategyAccessInput' is set
             if (grantStrategyAccessInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'grantStrategyAccessInput' when calling StrategiesApi->StrategiesAccessGrant");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'grantStrategyAccessInput' when calling StrategiesApi->GrantStrategyAccess");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1312,7 +2717,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("StrategiesAccessGrant", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GrantStrategyAccess", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1329,9 +2734,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategiesAccessGrantOutcome</returns>
-        public async System.Threading.Tasks.Task<StrategiesAccessGrantOutcome> StrategiesAccessGrantAsync(Guid id, GrantStrategyAccessInput grantStrategyAccessInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<StrategiesAccessGrantOutcome> GrantStrategyAccessAsync(Guid id, GrantStrategyAccessInput grantStrategyAccessInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<StrategiesAccessGrantOutcome> localVarResponse = await StrategiesAccessGrantWithHttpInfoAsync(id, grantStrategyAccessInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<StrategiesAccessGrantOutcome> localVarResponse = await GrantStrategyAccessWithHttpInfoAsync(id, grantStrategyAccessInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1345,11 +2750,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (StrategiesAccessGrantOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesAccessGrantOutcome>> StrategiesAccessGrantWithHttpInfoAsync(Guid id, GrantStrategyAccessInput grantStrategyAccessInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesAccessGrantOutcome>> GrantStrategyAccessWithHttpInfoAsync(Guid id, GrantStrategyAccessInput grantStrategyAccessInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'grantStrategyAccessInput' is set
             if (grantStrategyAccessInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'grantStrategyAccessInput' when calling StrategiesApi->StrategiesAccessGrant");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'grantStrategyAccessInput' when calling StrategiesApi->GrantStrategyAccess");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1401,1436 +2806,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("StrategiesAccessGrant", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// List the accounts that have access to a strategy The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
-        /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
-        /// <returns>StrategyAccessList</returns>
-        public StrategyAccessList StrategiesAccessList(Guid id, int? limit = default, string? cursor = default)
-        {
-            TradersPost.Client.ApiResponse<StrategyAccessList> localVarResponse = StrategiesAccessListWithHttpInfo(id, limit, cursor);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// List the accounts that have access to a strategy The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
-        /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
-        /// <returns>ApiResponse of StrategyAccessList</returns>
-        public TradersPost.Client.ApiResponse<StrategyAccessList> StrategiesAccessListWithHttpInfo(Guid id, int? limit = default, string? cursor = default)
-        {
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-            if (limit != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "limit", limit));
-            }
-            if (cursor != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "cursor", cursor));
-            }
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-            var localVarResponse = this.Client.Get<StrategyAccessList>("/v1/strategies/{id}/access", localVarRequestOptions, this.Configuration);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesAccessList", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// List the accounts that have access to a strategy The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
-        /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of StrategyAccessList</returns>
-        public async System.Threading.Tasks.Task<StrategyAccessList> StrategiesAccessListAsync(Guid id, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            TradersPost.Client.ApiResponse<StrategyAccessList> localVarResponse = await StrategiesAccessListWithHttpInfoAsync(id, limit, cursor, cancellationToken).ConfigureAwait(false);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// List the accounts that have access to a strategy The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
-        /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (StrategyAccessList)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategyAccessList>> StrategiesAccessListWithHttpInfoAsync(Guid id, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-            if (limit != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "limit", limit));
-            }
-            if (cursor != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "cursor", cursor));
-            }
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-
-            var localVarResponse = await this.AsynchronousClient.GetAsync<StrategyAccessList>("/v1/strategies/{id}/access", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesAccessList", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Create a strategy Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="createStrategyInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>StrategiesCreatePreviewed</returns>
-        public StrategiesCreatePreviewed StrategiesCreate(CreateStrategyInput createStrategyInput, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            TradersPost.Client.ApiResponse<StrategiesCreatePreviewed> localVarResponse = StrategiesCreateWithHttpInfo(createStrategyInput, idempotencyKey, dryRun);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Create a strategy Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="createStrategyInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of StrategiesCreatePreviewed</returns>
-        public TradersPost.Client.ApiResponse<StrategiesCreatePreviewed> StrategiesCreateWithHttpInfo(CreateStrategyInput createStrategyInput, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            // verify the required parameter 'createStrategyInput' is set
-            if (createStrategyInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'createStrategyInput' when calling StrategiesApi->StrategiesCreate");
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-                "application/json"
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-            localVarRequestOptions.Data = createStrategyInput;
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-            var localVarResponse = this.Client.Post<StrategiesCreatePreviewed>("/v1/strategies", localVarRequestOptions, this.Configuration);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesCreate", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Create a strategy Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="createStrategyInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of StrategiesCreatePreviewed</returns>
-        public async System.Threading.Tasks.Task<StrategiesCreatePreviewed> StrategiesCreateAsync(CreateStrategyInput createStrategyInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            TradersPost.Client.ApiResponse<StrategiesCreatePreviewed> localVarResponse = await StrategiesCreateWithHttpInfoAsync(createStrategyInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Create a strategy Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="createStrategyInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (StrategiesCreatePreviewed)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesCreatePreviewed>> StrategiesCreateWithHttpInfoAsync(CreateStrategyInput createStrategyInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            // verify the required parameter 'createStrategyInput' is set
-            if (createStrategyInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'createStrategyInput' when calling StrategiesApi->StrategiesCreate");
-
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-                "application/json"
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-            localVarRequestOptions.Data = createStrategyInput;
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-
-            var localVarResponse = await this.AsynchronousClient.PostAsync<StrategiesCreatePreviewed>("/v1/strategies", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesCreate", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Delete a strategy Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>StrategiesDeleteOutcome</returns>
-        public StrategiesDeleteOutcome StrategiesDelete(Guid id, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            TradersPost.Client.ApiResponse<StrategiesDeleteOutcome> localVarResponse = StrategiesDeleteWithHttpInfo(id, idempotencyKey, dryRun);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Delete a strategy Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of StrategiesDeleteOutcome</returns>
-        public TradersPost.Client.ApiResponse<StrategiesDeleteOutcome> StrategiesDeleteWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-            var localVarResponse = this.Client.Delete<StrategiesDeleteOutcome>("/v1/strategies/{id}", localVarRequestOptions, this.Configuration);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesDelete", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Delete a strategy Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of StrategiesDeleteOutcome</returns>
-        public async System.Threading.Tasks.Task<StrategiesDeleteOutcome> StrategiesDeleteAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            TradersPost.Client.ApiResponse<StrategiesDeleteOutcome> localVarResponse = await StrategiesDeleteWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Delete a strategy Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (StrategiesDeleteOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesDeleteOutcome>> StrategiesDeleteWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-
-            var localVarResponse = await this.AsynchronousClient.DeleteAsync<StrategiesDeleteOutcome>("/v1/strategies/{id}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesDelete", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Delete several strategies Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>StrategiesDeleteManyOutcome</returns>
-        public StrategiesDeleteManyOutcome StrategiesDeleteMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            TradersPost.Client.ApiResponse<StrategiesDeleteManyOutcome> localVarResponse = StrategiesDeleteManyWithHttpInfo(idsInput, idempotencyKey, dryRun);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Delete several strategies Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of StrategiesDeleteManyOutcome</returns>
-        public TradersPost.Client.ApiResponse<StrategiesDeleteManyOutcome> StrategiesDeleteManyWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            // verify the required parameter 'idsInput' is set
-            if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling StrategiesApi->StrategiesDeleteMany");
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-                "application/json"
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-            localVarRequestOptions.Data = idsInput;
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-            var localVarResponse = this.Client.Post<StrategiesDeleteManyOutcome>("/v1/strategies/delete", localVarRequestOptions, this.Configuration);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesDeleteMany", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Delete several strategies Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of StrategiesDeleteManyOutcome</returns>
-        public async System.Threading.Tasks.Task<StrategiesDeleteManyOutcome> StrategiesDeleteManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            TradersPost.Client.ApiResponse<StrategiesDeleteManyOutcome> localVarResponse = await StrategiesDeleteManyWithHttpInfoAsync(idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Delete several strategies Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (StrategiesDeleteManyOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesDeleteManyOutcome>> StrategiesDeleteManyWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            // verify the required parameter 'idsInput' is set
-            if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling StrategiesApi->StrategiesDeleteMany");
-
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-                "application/json"
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-            localVarRequestOptions.Data = idsInput;
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-
-            var localVarResponse = await this.AsynchronousClient.PostAsync<StrategiesDeleteManyOutcome>("/v1/strategies/delete", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesDeleteMany", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Disable a strategy Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>StrategiesDisableOutcome</returns>
-        public StrategiesDisableOutcome StrategiesDisable(Guid id, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            TradersPost.Client.ApiResponse<StrategiesDisableOutcome> localVarResponse = StrategiesDisableWithHttpInfo(id, idempotencyKey, dryRun);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Disable a strategy Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of StrategiesDisableOutcome</returns>
-        public TradersPost.Client.ApiResponse<StrategiesDisableOutcome> StrategiesDisableWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-            var localVarResponse = this.Client.Post<StrategiesDisableOutcome>("/v1/strategies/{id}/disable", localVarRequestOptions, this.Configuration);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesDisable", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Disable a strategy Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of StrategiesDisableOutcome</returns>
-        public async System.Threading.Tasks.Task<StrategiesDisableOutcome> StrategiesDisableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            TradersPost.Client.ApiResponse<StrategiesDisableOutcome> localVarResponse = await StrategiesDisableWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Disable a strategy Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (StrategiesDisableOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesDisableOutcome>> StrategiesDisableWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-
-            var localVarResponse = await this.AsynchronousClient.PostAsync<StrategiesDisableOutcome>("/v1/strategies/{id}/disable", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesDisable", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Disable several strategies Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>StrategiesDisableManyOutcome</returns>
-        public StrategiesDisableManyOutcome StrategiesDisableMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            TradersPost.Client.ApiResponse<StrategiesDisableManyOutcome> localVarResponse = StrategiesDisableManyWithHttpInfo(idsInput, idempotencyKey, dryRun);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Disable several strategies Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of StrategiesDisableManyOutcome</returns>
-        public TradersPost.Client.ApiResponse<StrategiesDisableManyOutcome> StrategiesDisableManyWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            // verify the required parameter 'idsInput' is set
-            if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling StrategiesApi->StrategiesDisableMany");
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-                "application/json"
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-            localVarRequestOptions.Data = idsInput;
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-            var localVarResponse = this.Client.Post<StrategiesDisableManyOutcome>("/v1/strategies/disable", localVarRequestOptions, this.Configuration);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesDisableMany", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Disable several strategies Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of StrategiesDisableManyOutcome</returns>
-        public async System.Threading.Tasks.Task<StrategiesDisableManyOutcome> StrategiesDisableManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            TradersPost.Client.ApiResponse<StrategiesDisableManyOutcome> localVarResponse = await StrategiesDisableManyWithHttpInfoAsync(idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Disable several strategies Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (StrategiesDisableManyOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesDisableManyOutcome>> StrategiesDisableManyWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            // verify the required parameter 'idsInput' is set
-            if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling StrategiesApi->StrategiesDisableMany");
-
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-                "application/json"
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-            localVarRequestOptions.Data = idsInput;
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-
-            var localVarResponse = await this.AsynchronousClient.PostAsync<StrategiesDisableManyOutcome>("/v1/strategies/disable", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesDisableMany", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Enable a strategy Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>StrategiesEnableOutcome</returns>
-        public StrategiesEnableOutcome StrategiesEnable(Guid id, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            TradersPost.Client.ApiResponse<StrategiesEnableOutcome> localVarResponse = StrategiesEnableWithHttpInfo(id, idempotencyKey, dryRun);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Enable a strategy Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of StrategiesEnableOutcome</returns>
-        public TradersPost.Client.ApiResponse<StrategiesEnableOutcome> StrategiesEnableWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-            var localVarResponse = this.Client.Post<StrategiesEnableOutcome>("/v1/strategies/{id}/enable", localVarRequestOptions, this.Configuration);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesEnable", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Enable a strategy Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of StrategiesEnableOutcome</returns>
-        public async System.Threading.Tasks.Task<StrategiesEnableOutcome> StrategiesEnableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            TradersPost.Client.ApiResponse<StrategiesEnableOutcome> localVarResponse = await StrategiesEnableWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Enable a strategy Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (StrategiesEnableOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesEnableOutcome>> StrategiesEnableWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-
-            var localVarResponse = await this.AsynchronousClient.PostAsync<StrategiesEnableOutcome>("/v1/strategies/{id}/enable", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesEnable", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Enable several strategies Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>StrategiesEnableManyOutcome</returns>
-        public StrategiesEnableManyOutcome StrategiesEnableMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            TradersPost.Client.ApiResponse<StrategiesEnableManyOutcome> localVarResponse = StrategiesEnableManyWithHttpInfo(idsInput, idempotencyKey, dryRun);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Enable several strategies Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of StrategiesEnableManyOutcome</returns>
-        public TradersPost.Client.ApiResponse<StrategiesEnableManyOutcome> StrategiesEnableManyWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            // verify the required parameter 'idsInput' is set
-            if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling StrategiesApi->StrategiesEnableMany");
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-                "application/json"
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-            localVarRequestOptions.Data = idsInput;
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-            var localVarResponse = this.Client.Post<StrategiesEnableManyOutcome>("/v1/strategies/enable", localVarRequestOptions, this.Configuration);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesEnableMany", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Enable several strategies Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of StrategiesEnableManyOutcome</returns>
-        public async System.Threading.Tasks.Task<StrategiesEnableManyOutcome> StrategiesEnableManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            TradersPost.Client.ApiResponse<StrategiesEnableManyOutcome> localVarResponse = await StrategiesEnableManyWithHttpInfoAsync(idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Enable several strategies Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="idsInput"></param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (StrategiesEnableManyOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesEnableManyOutcome>> StrategiesEnableManyWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            // verify the required parameter 'idsInput' is set
-            if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling StrategiesApi->StrategiesEnableMany");
-
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-                "application/json"
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-            localVarRequestOptions.Data = idsInput;
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-
-            var localVarResponse = await this.AsynchronousClient.PostAsync<StrategiesEnableManyOutcome>("/v1/strategies/enable", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesEnableMany", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Get a strategy One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <returns>Strategy</returns>
-        public Strategy StrategiesGet(Guid id)
-        {
-            TradersPost.Client.ApiResponse<Strategy> localVarResponse = StrategiesGetWithHttpInfo(id);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Get a strategy One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <returns>ApiResponse of Strategy</returns>
-        public TradersPost.Client.ApiResponse<Strategy> StrategiesGetWithHttpInfo(Guid id)
-        {
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-            var localVarResponse = this.Client.Get<Strategy>("/v1/strategies/{id}", localVarRequestOptions, this.Configuration);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesGet", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Get a strategy One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of Strategy</returns>
-        public async System.Threading.Tasks.Task<Strategy> StrategiesGetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
-        {
-            TradersPost.Client.ApiResponse<Strategy> localVarResponse = await StrategiesGetWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Get a strategy One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (Strategy)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Strategy>> StrategiesGetWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
-        {
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-
-            var localVarResponse = await this.AsynchronousClient.GetAsync<Strategy>("/v1/strategies/{id}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GrantStrategyAccess", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2854,9 +2830,9 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>StrategyList</returns>
-        public StrategyList StrategiesList(bool? owned = default, string? name = default, string? symbol = default, Guid? webhookId = default, bool? allowAnyTicker = default, TickerAssetClass? assetClass = default, bool? enabled = default, string? visibility = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default)
+        public StrategyList ListStrategies(bool? owned = default, string? name = default, string? symbol = default, Guid? webhookId = default, bool? allowAnyTicker = default, TickerAssetClass? assetClass = default, bool? enabled = default, string? visibility = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default)
         {
-            TradersPost.Client.ApiResponse<StrategyList> localVarResponse = StrategiesListWithHttpInfo(owned, name, symbol, webhookId, allowAnyTicker, assetClass, enabled, visibility, orderBy, fields, limit, cursor);
+            TradersPost.Client.ApiResponse<StrategyList> localVarResponse = ListStrategiesWithHttpInfo(owned, name, symbol, webhookId, allowAnyTicker, assetClass, enabled, visibility, orderBy, fields, limit, cursor);
             return localVarResponse.Data;
         }
 
@@ -2877,7 +2853,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of StrategyList</returns>
-        public TradersPost.Client.ApiResponse<StrategyList> StrategiesListWithHttpInfo(bool? owned = default, string? name = default, string? symbol = default, Guid? webhookId = default, bool? allowAnyTicker = default, TickerAssetClass? assetClass = default, bool? enabled = default, string? visibility = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default)
+        public TradersPost.Client.ApiResponse<StrategyList> ListStrategiesWithHttpInfo(bool? owned = default, string? name = default, string? symbol = default, Guid? webhookId = default, bool? allowAnyTicker = default, TickerAssetClass? assetClass = default, bool? enabled = default, string? visibility = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -2963,7 +2939,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("StrategiesList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListStrategies", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2988,9 +2964,9 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategyList</returns>
-        public async System.Threading.Tasks.Task<StrategyList> StrategiesListAsync(bool? owned = default, string? name = default, string? symbol = default, Guid? webhookId = default, bool? allowAnyTicker = default, TickerAssetClass? assetClass = default, bool? enabled = default, string? visibility = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<StrategyList> ListStrategiesAsync(bool? owned = default, string? name = default, string? symbol = default, Guid? webhookId = default, bool? allowAnyTicker = default, TickerAssetClass? assetClass = default, bool? enabled = default, string? visibility = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<StrategyList> localVarResponse = await StrategiesListWithHttpInfoAsync(owned, name, symbol, webhookId, allowAnyTicker, assetClass, enabled, visibility, orderBy, fields, limit, cursor, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<StrategyList> localVarResponse = await ListStrategiesWithHttpInfoAsync(owned, name, symbol, webhookId, allowAnyTicker, assetClass, enabled, visibility, orderBy, fields, limit, cursor, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -3012,7 +2988,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (StrategyList)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategyList>> StrategiesListWithHttpInfoAsync(bool? owned = default, string? name = default, string? symbol = default, Guid? webhookId = default, bool? allowAnyTicker = default, TickerAssetClass? assetClass = default, bool? enabled = default, string? visibility = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategyList>> ListStrategiesWithHttpInfoAsync(bool? owned = default, string? name = default, string? symbol = default, Guid? webhookId = default, bool? allowAnyTicker = default, TickerAssetClass? assetClass = default, bool? enabled = default, string? visibility = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -3101,7 +3077,321 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("StrategiesList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListStrategies", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// List the accounts that have access to a strategy The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
+        /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
+        /// <returns>StrategyAccessList</returns>
+        public StrategyAccessList ListStrategyAccess(Guid id, int? limit = default, string? cursor = default)
+        {
+            TradersPost.Client.ApiResponse<StrategyAccessList> localVarResponse = ListStrategyAccessWithHttpInfo(id, limit, cursor);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// List the accounts that have access to a strategy The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
+        /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
+        /// <returns>ApiResponse of StrategyAccessList</returns>
+        public TradersPost.Client.ApiResponse<StrategyAccessList> ListStrategyAccessWithHttpInfo(Guid id, int? limit = default, string? cursor = default)
+        {
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+            if (limit != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "limit", limit));
+            }
+            if (cursor != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "cursor", cursor));
+            }
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Get<StrategyAccessList>("/v1/strategies/{id}/access", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("ListStrategyAccess", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// List the accounts that have access to a strategy The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
+        /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of StrategyAccessList</returns>
+        public async System.Threading.Tasks.Task<StrategyAccessList> ListStrategyAccessAsync(Guid id, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            TradersPost.Client.ApiResponse<StrategyAccessList> localVarResponse = await ListStrategyAccessWithHttpInfoAsync(id, limit, cursor, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// List the accounts that have access to a strategy The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
+        /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (StrategyAccessList)</returns>
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategyAccessList>> ListStrategyAccessWithHttpInfoAsync(Guid id, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+            if (limit != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "limit", limit));
+            }
+            if (cursor != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "cursor", cursor));
+            }
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.GetAsync<StrategyAccessList>("/v1/strategies/{id}/access", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("ListStrategyAccess", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Rotate a strategy webhook address Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>StrategiesWebhookRotateOutcome</returns>
+        public StrategiesWebhookRotateOutcome RotateStrategyWebhook(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            TradersPost.Client.ApiResponse<StrategiesWebhookRotateOutcome> localVarResponse = RotateStrategyWebhookWithHttpInfo(id, idempotencyKey, dryRun);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Rotate a strategy webhook address Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of StrategiesWebhookRotateOutcome</returns>
+        public TradersPost.Client.ApiResponse<StrategiesWebhookRotateOutcome> RotateStrategyWebhookWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Post<StrategiesWebhookRotateOutcome>("/v1/strategies/{id}/rotate-webhook", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("RotateStrategyWebhook", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Rotate a strategy webhook address Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of StrategiesWebhookRotateOutcome</returns>
+        public async System.Threading.Tasks.Task<StrategiesWebhookRotateOutcome> RotateStrategyWebhookAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            TradersPost.Client.ApiResponse<StrategiesWebhookRotateOutcome> localVarResponse = await RotateStrategyWebhookWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Rotate a strategy webhook address Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the strategy.</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (StrategiesWebhookRotateOutcome)</returns>
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesWebhookRotateOutcome>> RotateStrategyWebhookWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.PostAsync<StrategiesWebhookRotateOutcome>("/v1/strategies/{id}/rotate-webhook", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("RotateStrategyWebhook", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -3117,9 +3407,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="updateStrategyInput"> (optional)</param>
         /// <returns>StrategiesUpdateOutcome</returns>
-        public StrategiesUpdateOutcome StrategiesUpdate(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateStrategyInput? updateStrategyInput = default)
+        public StrategiesUpdateOutcome UpdateStrategy(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateStrategyInput? updateStrategyInput = default)
         {
-            TradersPost.Client.ApiResponse<StrategiesUpdateOutcome> localVarResponse = StrategiesUpdateWithHttpInfo(id, idempotencyKey, dryRun, updateStrategyInput);
+            TradersPost.Client.ApiResponse<StrategiesUpdateOutcome> localVarResponse = UpdateStrategyWithHttpInfo(id, idempotencyKey, dryRun, updateStrategyInput);
             return localVarResponse.Data;
         }
 
@@ -3132,7 +3422,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="updateStrategyInput"> (optional)</param>
         /// <returns>ApiResponse of StrategiesUpdateOutcome</returns>
-        public TradersPost.Client.ApiResponse<StrategiesUpdateOutcome> StrategiesUpdateWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateStrategyInput? updateStrategyInput = default)
+        public TradersPost.Client.ApiResponse<StrategiesUpdateOutcome> UpdateStrategyWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateStrategyInput? updateStrategyInput = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -3181,7 +3471,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("StrategiesUpdate", localVarResponse);
+                Exception _exception = this.ExceptionFactory("UpdateStrategy", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -3198,9 +3488,9 @@ namespace TradersPost.Api
         /// <param name="updateStrategyInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategiesUpdateOutcome</returns>
-        public async System.Threading.Tasks.Task<StrategiesUpdateOutcome> StrategiesUpdateAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateStrategyInput? updateStrategyInput = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<StrategiesUpdateOutcome> UpdateStrategyAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateStrategyInput? updateStrategyInput = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<StrategiesUpdateOutcome> localVarResponse = await StrategiesUpdateWithHttpInfoAsync(id, idempotencyKey, dryRun, updateStrategyInput, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<StrategiesUpdateOutcome> localVarResponse = await UpdateStrategyWithHttpInfoAsync(id, idempotencyKey, dryRun, updateStrategyInput, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -3214,7 +3504,7 @@ namespace TradersPost.Api
         /// <param name="updateStrategyInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (StrategiesUpdateOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesUpdateOutcome>> StrategiesUpdateWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateStrategyInput? updateStrategyInput = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesUpdateOutcome>> UpdateStrategyWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateStrategyInput? updateStrategyInput = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -3266,297 +3556,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("StrategiesUpdate", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Get a strategy webhook address The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <returns>WebhookUrl</returns>
-        public WebhookUrl StrategiesWebhookGet(Guid id)
-        {
-            TradersPost.Client.ApiResponse<WebhookUrl> localVarResponse = StrategiesWebhookGetWithHttpInfo(id);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Get a strategy webhook address The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <returns>ApiResponse of WebhookUrl</returns>
-        public TradersPost.Client.ApiResponse<WebhookUrl> StrategiesWebhookGetWithHttpInfo(Guid id)
-        {
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-            var localVarResponse = this.Client.Get<WebhookUrl>("/v1/strategies/{id}/webhook", localVarRequestOptions, this.Configuration);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesWebhookGet", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Get a strategy webhook address The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of WebhookUrl</returns>
-        public async System.Threading.Tasks.Task<WebhookUrl> StrategiesWebhookGetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
-        {
-            TradersPost.Client.ApiResponse<WebhookUrl> localVarResponse = await StrategiesWebhookGetWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Get a strategy webhook address The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (WebhookUrl)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<WebhookUrl>> StrategiesWebhookGetWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
-        {
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-
-            var localVarResponse = await this.AsynchronousClient.GetAsync<WebhookUrl>("/v1/strategies/{id}/webhook", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesWebhookGet", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Rotate a strategy webhook address Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>StrategiesWebhookRotateOutcome</returns>
-        public StrategiesWebhookRotateOutcome StrategiesWebhookRotate(Guid id, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            TradersPost.Client.ApiResponse<StrategiesWebhookRotateOutcome> localVarResponse = StrategiesWebhookRotateWithHttpInfo(id, idempotencyKey, dryRun);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Rotate a strategy webhook address Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of StrategiesWebhookRotateOutcome</returns>
-        public TradersPost.Client.ApiResponse<StrategiesWebhookRotateOutcome> StrategiesWebhookRotateWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-            var localVarResponse = this.Client.Post<StrategiesWebhookRotateOutcome>("/v1/strategies/{id}/rotate-webhook", localVarRequestOptions, this.Configuration);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesWebhookRotate", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Rotate a strategy webhook address Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of StrategiesWebhookRotateOutcome</returns>
-        public async System.Threading.Tasks.Task<StrategiesWebhookRotateOutcome> StrategiesWebhookRotateAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            TradersPost.Client.ApiResponse<StrategiesWebhookRotateOutcome> localVarResponse = await StrategiesWebhookRotateWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Rotate a strategy webhook address Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the strategy.</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. The answer holds a secret, so a replay says the change was applied and does not repeat the secret. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (StrategiesWebhookRotateOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StrategiesWebhookRotateOutcome>> StrategiesWebhookRotateWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-
-            var localVarResponse = await this.AsynchronousClient.PostAsync<StrategiesWebhookRotateOutcome>("/v1/strategies/{id}/rotate-webhook", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("StrategiesWebhookRotate", localVarResponse);
+                Exception _exception = this.ExceptionFactory("UpdateStrategy", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 

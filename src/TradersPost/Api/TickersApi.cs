@@ -37,7 +37,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the ticker.</param>
         /// <returns>Ticker</returns>
-        Ticker TickersGet(Guid id);
+        Ticker GetTicker(Guid id);
 
         /// <summary>
         /// Get a ticker
@@ -48,7 +48,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the ticker.</param>
         /// <returns>ApiResponse of Ticker</returns>
-        ApiResponse<Ticker> TickersGetWithHttpInfo(Guid id);
+        ApiResponse<Ticker> GetTickerWithHttpInfo(Guid id);
         /// <summary>
         /// List tickers
         /// </summary>
@@ -65,7 +65,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>TickerList</returns>
-        TickerList TickersList(string? query = default, Exchange? exchange = default, TickerAssetClass? assetClass = default, Guid? connectionAccountId = default, TradingMode? mode = default, bool? includeContracts = default, int? limit = default, string? cursor = default);
+        TickerList ListTickers(string? query = default, Exchange? exchange = default, TickerAssetClass? assetClass = default, Guid? connectionAccountId = default, TradingMode? mode = default, bool? includeContracts = default, int? limit = default, string? cursor = default);
 
         /// <summary>
         /// List tickers
@@ -83,7 +83,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of TickerList</returns>
-        ApiResponse<TickerList> TickersListWithHttpInfo(string? query = default, Exchange? exchange = default, TickerAssetClass? assetClass = default, Guid? connectionAccountId = default, TradingMode? mode = default, bool? includeContracts = default, int? limit = default, string? cursor = default);
+        ApiResponse<TickerList> ListTickersWithHttpInfo(string? query = default, Exchange? exchange = default, TickerAssetClass? assetClass = default, Guid? connectionAccountId = default, TradingMode? mode = default, bool? includeContracts = default, int? limit = default, string? cursor = default);
         #endregion Synchronous Operations
     }
 
@@ -103,7 +103,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the ticker.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Ticker</returns>
-        System.Threading.Tasks.Task<Ticker> TickersGetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<Ticker> GetTickerAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get a ticker
@@ -115,7 +115,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the ticker.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Ticker)</returns>
-        System.Threading.Tasks.Task<ApiResponse<Ticker>> TickersGetWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<Ticker>> GetTickerWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// List tickers
         /// </summary>
@@ -133,7 +133,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TickerList</returns>
-        System.Threading.Tasks.Task<TickerList> TickersListAsync(string? query = default, Exchange? exchange = default, TickerAssetClass? assetClass = default, Guid? connectionAccountId = default, TradingMode? mode = default, bool? includeContracts = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<TickerList> ListTickersAsync(string? query = default, Exchange? exchange = default, TickerAssetClass? assetClass = default, Guid? connectionAccountId = default, TradingMode? mode = default, bool? includeContracts = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// List tickers
@@ -152,7 +152,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (TickerList)</returns>
-        System.Threading.Tasks.Task<ApiResponse<TickerList>> TickersListWithHttpInfoAsync(string? query = default, Exchange? exchange = default, TickerAssetClass? assetClass = default, Guid? connectionAccountId = default, TradingMode? mode = default, bool? includeContracts = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<TickerList>> ListTickersWithHttpInfoAsync(string? query = default, Exchange? exchange = default, TickerAssetClass? assetClass = default, Guid? connectionAccountId = default, TradingMode? mode = default, bool? includeContracts = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
         #endregion Asynchronous Operations
     }
 
@@ -372,9 +372,9 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the ticker.</param>
         /// <returns>Ticker</returns>
-        public Ticker TickersGet(Guid id)
+        public Ticker GetTicker(Guid id)
         {
-            TradersPost.Client.ApiResponse<Ticker> localVarResponse = TickersGetWithHttpInfo(id);
+            TradersPost.Client.ApiResponse<Ticker> localVarResponse = GetTickerWithHttpInfo(id);
             return localVarResponse.Data;
         }
 
@@ -384,7 +384,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the ticker.</param>
         /// <returns>ApiResponse of Ticker</returns>
-        public TradersPost.Client.ApiResponse<Ticker> TickersGetWithHttpInfo(Guid id)
+        public TradersPost.Client.ApiResponse<Ticker> GetTickerWithHttpInfo(Guid id)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -423,7 +423,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TickersGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetTicker", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -437,9 +437,9 @@ namespace TradersPost.Api
         /// <param name="id">The id of the ticker.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Ticker</returns>
-        public async System.Threading.Tasks.Task<Ticker> TickersGetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<Ticker> GetTickerAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<Ticker> localVarResponse = await TickersGetWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<Ticker> localVarResponse = await GetTickerWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -450,7 +450,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the ticker.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Ticker)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Ticker>> TickersGetWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Ticker>> GetTickerWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -492,7 +492,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TickersGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetTicker", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -512,9 +512,9 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>TickerList</returns>
-        public TickerList TickersList(string? query = default, Exchange? exchange = default, TickerAssetClass? assetClass = default, Guid? connectionAccountId = default, TradingMode? mode = default, bool? includeContracts = default, int? limit = default, string? cursor = default)
+        public TickerList ListTickers(string? query = default, Exchange? exchange = default, TickerAssetClass? assetClass = default, Guid? connectionAccountId = default, TradingMode? mode = default, bool? includeContracts = default, int? limit = default, string? cursor = default)
         {
-            TradersPost.Client.ApiResponse<TickerList> localVarResponse = TickersListWithHttpInfo(query, exchange, assetClass, connectionAccountId, mode, includeContracts, limit, cursor);
+            TradersPost.Client.ApiResponse<TickerList> localVarResponse = ListTickersWithHttpInfo(query, exchange, assetClass, connectionAccountId, mode, includeContracts, limit, cursor);
             return localVarResponse.Data;
         }
 
@@ -531,7 +531,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of TickerList</returns>
-        public TradersPost.Client.ApiResponse<TickerList> TickersListWithHttpInfo(string? query = default, Exchange? exchange = default, TickerAssetClass? assetClass = default, Guid? connectionAccountId = default, TradingMode? mode = default, bool? includeContracts = default, int? limit = default, string? cursor = default)
+        public TradersPost.Client.ApiResponse<TickerList> ListTickersWithHttpInfo(string? query = default, Exchange? exchange = default, TickerAssetClass? assetClass = default, Guid? connectionAccountId = default, TradingMode? mode = default, bool? includeContracts = default, int? limit = default, string? cursor = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -601,7 +601,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TickersList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListTickers", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -622,9 +622,9 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TickerList</returns>
-        public async System.Threading.Tasks.Task<TickerList> TickersListAsync(string? query = default, Exchange? exchange = default, TickerAssetClass? assetClass = default, Guid? connectionAccountId = default, TradingMode? mode = default, bool? includeContracts = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TickerList> ListTickersAsync(string? query = default, Exchange? exchange = default, TickerAssetClass? assetClass = default, Guid? connectionAccountId = default, TradingMode? mode = default, bool? includeContracts = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<TickerList> localVarResponse = await TickersListWithHttpInfoAsync(query, exchange, assetClass, connectionAccountId, mode, includeContracts, limit, cursor, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<TickerList> localVarResponse = await ListTickersWithHttpInfoAsync(query, exchange, assetClass, connectionAccountId, mode, includeContracts, limit, cursor, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -642,7 +642,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (TickerList)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<TickerList>> TickersListWithHttpInfoAsync(string? query = default, Exchange? exchange = default, TickerAssetClass? assetClass = default, Guid? connectionAccountId = default, TradingMode? mode = default, bool? includeContracts = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<TickerList>> ListTickersWithHttpInfoAsync(string? query = default, Exchange? exchange = default, TickerAssetClass? assetClass = default, Guid? connectionAccountId = default, TradingMode? mode = default, bool? includeContracts = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -715,7 +715,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TickersList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListTickers", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 

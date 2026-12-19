@@ -36,7 +36,7 @@ namespace TradersPost.Api
         /// </remarks>
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <returns>AccountDetails</returns>
-        AccountDetails AccountGet();
+        AccountDetails GetAccount();
 
         /// <summary>
         /// Get the account
@@ -46,7 +46,7 @@ namespace TradersPost.Api
         /// </remarks>
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <returns>ApiResponse of AccountDetails</returns>
-        ApiResponse<AccountDetails> AccountGetWithHttpInfo();
+        ApiResponse<AccountDetails> GetAccountWithHttpInfo();
         #endregion Synchronous Operations
     }
 
@@ -65,7 +65,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of AccountDetails</returns>
-        System.Threading.Tasks.Task<AccountDetails> AccountGetAsync(System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<AccountDetails> GetAccountAsync(System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get the account
@@ -76,7 +76,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (AccountDetails)</returns>
-        System.Threading.Tasks.Task<ApiResponse<AccountDetails>> AccountGetWithHttpInfoAsync(System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<AccountDetails>> GetAccountWithHttpInfoAsync(System.Threading.CancellationToken cancellationToken = default);
         #endregion Asynchronous Operations
     }
 
@@ -295,9 +295,9 @@ namespace TradersPost.Api
         /// </summary>
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <returns>AccountDetails</returns>
-        public AccountDetails AccountGet()
+        public AccountDetails GetAccount()
         {
-            TradersPost.Client.ApiResponse<AccountDetails> localVarResponse = AccountGetWithHttpInfo();
+            TradersPost.Client.ApiResponse<AccountDetails> localVarResponse = GetAccountWithHttpInfo();
             return localVarResponse.Data;
         }
 
@@ -306,7 +306,7 @@ namespace TradersPost.Api
         /// </summary>
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <returns>ApiResponse of AccountDetails</returns>
-        public TradersPost.Client.ApiResponse<AccountDetails> AccountGetWithHttpInfo()
+        public TradersPost.Client.ApiResponse<AccountDetails> GetAccountWithHttpInfo()
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -344,7 +344,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("AccountGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetAccount", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -357,9 +357,9 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of AccountDetails</returns>
-        public async System.Threading.Tasks.Task<AccountDetails> AccountGetAsync(System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<AccountDetails> GetAccountAsync(System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<AccountDetails> localVarResponse = await AccountGetWithHttpInfoAsync(cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<AccountDetails> localVarResponse = await GetAccountWithHttpInfoAsync(cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -369,7 +369,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (AccountDetails)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<AccountDetails>> AccountGetWithHttpInfoAsync(System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<AccountDetails>> GetAccountWithHttpInfoAsync(System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -410,7 +410,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("AccountGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetAccount", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 

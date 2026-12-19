@@ -40,7 +40,7 @@ namespace TradersPost.Api
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>Quote</returns>
-        Quote ConnectionAccountsQuotesGet(Guid id, string symbol, TickerAssetClass? assetClass = default, TradingMode? mode = default);
+        Quote GetConnectionAccountQuote(Guid id, string symbol, TickerAssetClass? assetClass = default, TradingMode? mode = default);
 
         /// <summary>
         /// Get a quote
@@ -54,7 +54,7 @@ namespace TradersPost.Api
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>ApiResponse of Quote</returns>
-        ApiResponse<Quote> ConnectionAccountsQuotesGetWithHttpInfo(Guid id, string symbol, TickerAssetClass? assetClass = default, TradingMode? mode = default);
+        ApiResponse<Quote> GetConnectionAccountQuoteWithHttpInfo(Guid id, string symbol, TickerAssetClass? assetClass = default, TradingMode? mode = default);
         /// <summary>
         /// Get quotes
         /// </summary>
@@ -67,7 +67,7 @@ namespace TradersPost.Api
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>QuoteList</returns>
-        QuoteList ConnectionAccountsQuotesList(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default);
+        QuoteList ListConnectionAccountQuotes(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default);
 
         /// <summary>
         /// Get quotes
@@ -81,7 +81,7 @@ namespace TradersPost.Api
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>ApiResponse of QuoteList</returns>
-        ApiResponse<QuoteList> ConnectionAccountsQuotesListWithHttpInfo(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default);
+        ApiResponse<QuoteList> ListConnectionAccountQuotesWithHttpInfo(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default);
         #endregion Synchronous Operations
     }
 
@@ -104,7 +104,7 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Quote</returns>
-        System.Threading.Tasks.Task<Quote> ConnectionAccountsQuotesGetAsync(Guid id, string symbol, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<Quote> GetConnectionAccountQuoteAsync(Guid id, string symbol, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get a quote
@@ -119,7 +119,7 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Quote)</returns>
-        System.Threading.Tasks.Task<ApiResponse<Quote>> ConnectionAccountsQuotesGetWithHttpInfoAsync(Guid id, string symbol, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<Quote>> GetConnectionAccountQuoteWithHttpInfoAsync(Guid id, string symbol, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Get quotes
         /// </summary>
@@ -133,7 +133,7 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of QuoteList</returns>
-        System.Threading.Tasks.Task<QuoteList> ConnectionAccountsQuotesListAsync(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<QuoteList> ListConnectionAccountQuotesAsync(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get quotes
@@ -148,7 +148,7 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (QuoteList)</returns>
-        System.Threading.Tasks.Task<ApiResponse<QuoteList>> ConnectionAccountsQuotesListWithHttpInfoAsync(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<QuoteList>> ListConnectionAccountQuotesWithHttpInfoAsync(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
         #endregion Asynchronous Operations
     }
 
@@ -371,9 +371,9 @@ namespace TradersPost.Api
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>Quote</returns>
-        public Quote ConnectionAccountsQuotesGet(Guid id, string symbol, TickerAssetClass? assetClass = default, TradingMode? mode = default)
+        public Quote GetConnectionAccountQuote(Guid id, string symbol, TickerAssetClass? assetClass = default, TradingMode? mode = default)
         {
-            TradersPost.Client.ApiResponse<Quote> localVarResponse = ConnectionAccountsQuotesGetWithHttpInfo(id, symbol, assetClass, mode);
+            TradersPost.Client.ApiResponse<Quote> localVarResponse = GetConnectionAccountQuoteWithHttpInfo(id, symbol, assetClass, mode);
             return localVarResponse.Data;
         }
 
@@ -386,11 +386,11 @@ namespace TradersPost.Api
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>ApiResponse of Quote</returns>
-        public TradersPost.Client.ApiResponse<Quote> ConnectionAccountsQuotesGetWithHttpInfo(Guid id, string symbol, TickerAssetClass? assetClass = default, TradingMode? mode = default)
+        public TradersPost.Client.ApiResponse<Quote> GetConnectionAccountQuoteWithHttpInfo(Guid id, string symbol, TickerAssetClass? assetClass = default, TradingMode? mode = default)
         {
             // verify the required parameter 'symbol' is set
             if (symbol == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling QuotesApi->ConnectionAccountsQuotesGet");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling QuotesApi->GetConnectionAccountQuote");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -438,7 +438,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsQuotesGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetConnectionAccountQuote", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -455,9 +455,9 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Quote</returns>
-        public async System.Threading.Tasks.Task<Quote> ConnectionAccountsQuotesGetAsync(Guid id, string symbol, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<Quote> GetConnectionAccountQuoteAsync(Guid id, string symbol, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<Quote> localVarResponse = await ConnectionAccountsQuotesGetWithHttpInfoAsync(id, symbol, assetClass, mode, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<Quote> localVarResponse = await GetConnectionAccountQuoteWithHttpInfoAsync(id, symbol, assetClass, mode, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -471,11 +471,11 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Quote)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Quote>> ConnectionAccountsQuotesGetWithHttpInfoAsync(Guid id, string symbol, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Quote>> GetConnectionAccountQuoteWithHttpInfoAsync(Guid id, string symbol, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'symbol' is set
             if (symbol == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling QuotesApi->ConnectionAccountsQuotesGet");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling QuotesApi->GetConnectionAccountQuote");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -526,7 +526,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsQuotesGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetConnectionAccountQuote", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -542,9 +542,9 @@ namespace TradersPost.Api
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>QuoteList</returns>
-        public QuoteList ConnectionAccountsQuotesList(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default)
+        public QuoteList ListConnectionAccountQuotes(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default)
         {
-            TradersPost.Client.ApiResponse<QuoteList> localVarResponse = ConnectionAccountsQuotesListWithHttpInfo(id, symbols, assetClass, mode);
+            TradersPost.Client.ApiResponse<QuoteList> localVarResponse = ListConnectionAccountQuotesWithHttpInfo(id, symbols, assetClass, mode);
             return localVarResponse.Data;
         }
 
@@ -557,11 +557,11 @@ namespace TradersPost.Api
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index (the index itself, such as SPX), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>ApiResponse of QuoteList</returns>
-        public TradersPost.Client.ApiResponse<QuoteList> ConnectionAccountsQuotesListWithHttpInfo(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default)
+        public TradersPost.Client.ApiResponse<QuoteList> ListConnectionAccountQuotesWithHttpInfo(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default)
         {
             // verify the required parameter 'symbols' is set
             if (symbols == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbols' when calling QuotesApi->ConnectionAccountsQuotesList");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbols' when calling QuotesApi->ListConnectionAccountQuotes");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -609,7 +609,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsQuotesList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListConnectionAccountQuotes", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -626,9 +626,9 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of QuoteList</returns>
-        public async System.Threading.Tasks.Task<QuoteList> ConnectionAccountsQuotesListAsync(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<QuoteList> ListConnectionAccountQuotesAsync(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<QuoteList> localVarResponse = await ConnectionAccountsQuotesListWithHttpInfoAsync(id, symbols, assetClass, mode, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<QuoteList> localVarResponse = await ListConnectionAccountQuotesWithHttpInfoAsync(id, symbols, assetClass, mode, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -642,11 +642,11 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (QuoteList)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<QuoteList>> ConnectionAccountsQuotesListWithHttpInfoAsync(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<QuoteList>> ListConnectionAccountQuotesWithHttpInfoAsync(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'symbols' is set
             if (symbols == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbols' when calling QuotesApi->ConnectionAccountsQuotesList");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbols' when calling QuotesApi->ListConnectionAccountQuotes");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -697,7 +697,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsQuotesList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListConnectionAccountQuotes", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 

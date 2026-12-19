@@ -29,35 +29,6 @@ namespace TradersPost.Api
     {
         #region Synchronous Operations
         /// <summary>
-        /// Cancel an order of a connection account
-        /// </summary>
-        /// <remarks>
-        /// Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="orderId">The id of the order.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ConnectionAccountsOrdersCancelOutcome</returns>
-        ConnectionAccountsOrdersCancelOutcome ConnectionAccountsOrdersCancel(Guid id, string orderId, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default);
-
-        /// <summary>
-        /// Cancel an order of a connection account
-        /// </summary>
-        /// <remarks>
-        /// Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="orderId">The id of the order.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of ConnectionAccountsOrdersCancelOutcome</returns>
-        ApiResponse<ConnectionAccountsOrdersCancelOutcome> ConnectionAccountsOrdersCancelWithHttpInfo(Guid id, string orderId, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default);
-        /// <summary>
         /// Cancel the open orders of a connection account
         /// </summary>
         /// <remarks>
@@ -71,7 +42,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsOrdersCancelAllOutcome</returns>
-        ConnectionAccountsOrdersCancelAllOutcome ConnectionAccountsOrdersCancelAll(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default);
+        ConnectionAccountsOrdersCancelAllOutcome CancelAllConnectionAccountOrders(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Cancel the open orders of a connection account
@@ -87,7 +58,36 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionAccountsOrdersCancelAllOutcome</returns>
-        ApiResponse<ConnectionAccountsOrdersCancelAllOutcome> ConnectionAccountsOrdersCancelAllWithHttpInfo(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<ConnectionAccountsOrdersCancelAllOutcome> CancelAllConnectionAccountOrdersWithHttpInfo(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default);
+        /// <summary>
+        /// Cancel an order of a connection account
+        /// </summary>
+        /// <remarks>
+        /// Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="orderId">The id of the order.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ConnectionAccountsOrdersCancelOutcome</returns>
+        ConnectionAccountsOrdersCancelOutcome CancelConnectionAccountOrder(Guid id, string orderId, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default);
+
+        /// <summary>
+        /// Cancel an order of a connection account
+        /// </summary>
+        /// <remarks>
+        /// Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="orderId">The id of the order.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of ConnectionAccountsOrdersCancelOutcome</returns>
+        ApiResponse<ConnectionAccountsOrdersCancelOutcome> CancelConnectionAccountOrderWithHttpInfo(Guid id, string orderId, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Create an order
         /// </summary>
@@ -100,7 +100,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsOrdersCreatePreviewed</returns>
-        ConnectionAccountsOrdersCreatePreviewed ConnectionAccountsOrdersCreate(Guid id, CreateOrderInput createOrderInput, string? idempotencyKey = default, bool? dryRun = default);
+        ConnectionAccountsOrdersCreatePreviewed CreateConnectionAccountOrder(Guid id, CreateOrderInput createOrderInput, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Create an order
@@ -114,7 +114,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionAccountsOrdersCreatePreviewed</returns>
-        ApiResponse<ConnectionAccountsOrdersCreatePreviewed> ConnectionAccountsOrdersCreateWithHttpInfo(Guid id, CreateOrderInput createOrderInput, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<ConnectionAccountsOrdersCreatePreviewed> CreateConnectionAccountOrderWithHttpInfo(Guid id, CreateOrderInput createOrderInput, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Get an order of a connection account
         /// </summary>
@@ -126,7 +126,7 @@ namespace TradersPost.Api
         /// <param name="orderId">The id of the order.</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>Order</returns>
-        Order ConnectionAccountsOrdersGet(Guid id, string orderId, TradingMode? mode = default);
+        Order GetConnectionAccountOrder(Guid id, string orderId, TradingMode? mode = default);
 
         /// <summary>
         /// Get an order of a connection account
@@ -139,7 +139,7 @@ namespace TradersPost.Api
         /// <param name="orderId">The id of the order.</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>ApiResponse of Order</returns>
-        ApiResponse<Order> ConnectionAccountsOrdersGetWithHttpInfo(Guid id, string orderId, TradingMode? mode = default);
+        ApiResponse<Order> GetConnectionAccountOrderWithHttpInfo(Guid id, string orderId, TradingMode? mode = default);
         /// <summary>
         /// List the orders of a connection account
         /// </summary>
@@ -155,7 +155,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>OrderList</returns>
-        OrderList ConnectionAccountsOrdersList(Guid id, TradingMode? mode = default, OrderStatusFilter? status = default, string? symbols = default, string? assetClasses = default, int? limit = default, string? cursor = default);
+        OrderList ListConnectionAccountOrders(Guid id, TradingMode? mode = default, OrderStatusFilter? status = default, string? symbols = default, string? assetClasses = default, int? limit = default, string? cursor = default);
 
         /// <summary>
         /// List the orders of a connection account
@@ -172,7 +172,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of OrderList</returns>
-        ApiResponse<OrderList> ConnectionAccountsOrdersListWithHttpInfo(Guid id, TradingMode? mode = default, OrderStatusFilter? status = default, string? symbols = default, string? assetClasses = default, int? limit = default, string? cursor = default);
+        ApiResponse<OrderList> ListConnectionAccountOrdersWithHttpInfo(Guid id, TradingMode? mode = default, OrderStatusFilter? status = default, string? symbols = default, string? assetClasses = default, int? limit = default, string? cursor = default);
         /// <summary>
         /// Modify an open order
         /// </summary>
@@ -186,7 +186,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="modifyOrderInput"> (optional)</param>
         /// <returns>ConnectionAccountsOrdersModifyOutcome</returns>
-        ConnectionAccountsOrdersModifyOutcome ConnectionAccountsOrdersModify(Guid id, string orderId, string? idempotencyKey = default, bool? dryRun = default, ModifyOrderInput? modifyOrderInput = default);
+        ConnectionAccountsOrdersModifyOutcome ModifyConnectionAccountOrder(Guid id, string orderId, string? idempotencyKey = default, bool? dryRun = default, ModifyOrderInput? modifyOrderInput = default);
 
         /// <summary>
         /// Modify an open order
@@ -201,7 +201,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="modifyOrderInput"> (optional)</param>
         /// <returns>ApiResponse of ConnectionAccountsOrdersModifyOutcome</returns>
-        ApiResponse<ConnectionAccountsOrdersModifyOutcome> ConnectionAccountsOrdersModifyWithHttpInfo(Guid id, string orderId, string? idempotencyKey = default, bool? dryRun = default, ModifyOrderInput? modifyOrderInput = default);
+        ApiResponse<ConnectionAccountsOrdersModifyOutcome> ModifyConnectionAccountOrderWithHttpInfo(Guid id, string orderId, string? idempotencyKey = default, bool? dryRun = default, ModifyOrderInput? modifyOrderInput = default);
         #endregion Synchronous Operations
     }
 
@@ -211,37 +211,6 @@ namespace TradersPost.Api
     public interface IOrdersApiAsync : IApiAccessor
     {
         #region Asynchronous Operations
-        /// <summary>
-        /// Cancel an order of a connection account
-        /// </summary>
-        /// <remarks>
-        /// Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="orderId">The id of the order.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ConnectionAccountsOrdersCancelOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionAccountsOrdersCancelOutcome> ConnectionAccountsOrdersCancelAsync(Guid id, string orderId, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Cancel an order of a connection account
-        /// </summary>
-        /// <remarks>
-        /// Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="orderId">The id of the order.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (ConnectionAccountsOrdersCancelOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsOrdersCancelOutcome>> ConnectionAccountsOrdersCancelWithHttpInfoAsync(Guid id, string orderId, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Cancel the open orders of a connection account
         /// </summary>
@@ -257,7 +226,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsOrdersCancelAllOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionAccountsOrdersCancelAllOutcome> ConnectionAccountsOrdersCancelAllAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionAccountsOrdersCancelAllOutcome> CancelAllConnectionAccountOrdersAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Cancel the open orders of a connection account
@@ -274,7 +243,38 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsOrdersCancelAllOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsOrdersCancelAllOutcome>> ConnectionAccountsOrdersCancelAllWithHttpInfoAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsOrdersCancelAllOutcome>> CancelAllConnectionAccountOrdersWithHttpInfoAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Cancel an order of a connection account
+        /// </summary>
+        /// <remarks>
+        /// Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="orderId">The id of the order.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ConnectionAccountsOrdersCancelOutcome</returns>
+        System.Threading.Tasks.Task<ConnectionAccountsOrdersCancelOutcome> CancelConnectionAccountOrderAsync(Guid id, string orderId, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Cancel an order of a connection account
+        /// </summary>
+        /// <remarks>
+        /// Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="orderId">The id of the order.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ConnectionAccountsOrdersCancelOutcome)</returns>
+        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsOrdersCancelOutcome>> CancelConnectionAccountOrderWithHttpInfoAsync(Guid id, string orderId, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Create an order
         /// </summary>
@@ -288,7 +288,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsOrdersCreatePreviewed</returns>
-        System.Threading.Tasks.Task<ConnectionAccountsOrdersCreatePreviewed> ConnectionAccountsOrdersCreateAsync(Guid id, CreateOrderInput createOrderInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionAccountsOrdersCreatePreviewed> CreateConnectionAccountOrderAsync(Guid id, CreateOrderInput createOrderInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Create an order
@@ -303,7 +303,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsOrdersCreatePreviewed)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsOrdersCreatePreviewed>> ConnectionAccountsOrdersCreateWithHttpInfoAsync(Guid id, CreateOrderInput createOrderInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsOrdersCreatePreviewed>> CreateConnectionAccountOrderWithHttpInfoAsync(Guid id, CreateOrderInput createOrderInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Get an order of a connection account
         /// </summary>
@@ -316,7 +316,7 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Order</returns>
-        System.Threading.Tasks.Task<Order> ConnectionAccountsOrdersGetAsync(Guid id, string orderId, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<Order> GetConnectionAccountOrderAsync(Guid id, string orderId, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get an order of a connection account
@@ -330,7 +330,7 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Order)</returns>
-        System.Threading.Tasks.Task<ApiResponse<Order>> ConnectionAccountsOrdersGetWithHttpInfoAsync(Guid id, string orderId, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<Order>> GetConnectionAccountOrderWithHttpInfoAsync(Guid id, string orderId, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// List the orders of a connection account
         /// </summary>
@@ -347,7 +347,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of OrderList</returns>
-        System.Threading.Tasks.Task<OrderList> ConnectionAccountsOrdersListAsync(Guid id, TradingMode? mode = default, OrderStatusFilter? status = default, string? symbols = default, string? assetClasses = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<OrderList> ListConnectionAccountOrdersAsync(Guid id, TradingMode? mode = default, OrderStatusFilter? status = default, string? symbols = default, string? assetClasses = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// List the orders of a connection account
@@ -365,7 +365,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (OrderList)</returns>
-        System.Threading.Tasks.Task<ApiResponse<OrderList>> ConnectionAccountsOrdersListWithHttpInfoAsync(Guid id, TradingMode? mode = default, OrderStatusFilter? status = default, string? symbols = default, string? assetClasses = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<OrderList>> ListConnectionAccountOrdersWithHttpInfoAsync(Guid id, TradingMode? mode = default, OrderStatusFilter? status = default, string? symbols = default, string? assetClasses = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Modify an open order
         /// </summary>
@@ -380,7 +380,7 @@ namespace TradersPost.Api
         /// <param name="modifyOrderInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsOrdersModifyOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionAccountsOrdersModifyOutcome> ConnectionAccountsOrdersModifyAsync(Guid id, string orderId, string? idempotencyKey = default, bool? dryRun = default, ModifyOrderInput? modifyOrderInput = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionAccountsOrdersModifyOutcome> ModifyConnectionAccountOrderAsync(Guid id, string orderId, string? idempotencyKey = default, bool? dryRun = default, ModifyOrderInput? modifyOrderInput = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Modify an open order
@@ -396,7 +396,7 @@ namespace TradersPost.Api
         /// <param name="modifyOrderInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsOrdersModifyOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsOrdersModifyOutcome>> ConnectionAccountsOrdersModifyWithHttpInfoAsync(Guid id, string orderId, string? idempotencyKey = default, bool? dryRun = default, ModifyOrderInput? modifyOrderInput = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsOrdersModifyOutcome>> ModifyConnectionAccountOrderWithHttpInfoAsync(Guid id, string orderId, string? idempotencyKey = default, bool? dryRun = default, ModifyOrderInput? modifyOrderInput = default, System.Threading.CancellationToken cancellationToken = default);
         #endregion Asynchronous Operations
     }
 
@@ -611,189 +611,6 @@ namespace TradersPost.Api
         }
 
         /// <summary>
-        /// Cancel an order of a connection account Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="orderId">The id of the order.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ConnectionAccountsOrdersCancelOutcome</returns>
-        public ConnectionAccountsOrdersCancelOutcome ConnectionAccountsOrdersCancel(Guid id, string orderId, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCancelOutcome> localVarResponse = ConnectionAccountsOrdersCancelWithHttpInfo(id, orderId, mode, idempotencyKey, dryRun);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Cancel an order of a connection account Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="orderId">The id of the order.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of ConnectionAccountsOrdersCancelOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCancelOutcome> ConnectionAccountsOrdersCancelWithHttpInfo(Guid id, string orderId, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            // verify the required parameter 'orderId' is set
-            if (orderId == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'orderId' when calling OrdersApi->ConnectionAccountsOrdersCancel");
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-            localVarRequestOptions.PathParameters.Add("order_id", TradersPost.Client.ClientUtils.ParameterToString(orderId)); // path parameter
-            if (mode != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "mode", mode));
-            }
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-            var localVarResponse = this.Client.Delete<ConnectionAccountsOrdersCancelOutcome>("/v1/connection-accounts/{id}/orders/{order_id}", localVarRequestOptions, this.Configuration);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsOrdersCancel", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Cancel an order of a connection account Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="orderId">The id of the order.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ConnectionAccountsOrdersCancelOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionAccountsOrdersCancelOutcome> ConnectionAccountsOrdersCancelAsync(Guid id, string orderId, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCancelOutcome> localVarResponse = await ConnectionAccountsOrdersCancelWithHttpInfoAsync(id, orderId, mode, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Cancel an order of a connection account Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="orderId">The id of the order.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (ConnectionAccountsOrdersCancelOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCancelOutcome>> ConnectionAccountsOrdersCancelWithHttpInfoAsync(Guid id, string orderId, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            // verify the required parameter 'orderId' is set
-            if (orderId == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'orderId' when calling OrdersApi->ConnectionAccountsOrdersCancel");
-
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-            localVarRequestOptions.PathParameters.Add("order_id", TradersPost.Client.ClientUtils.ParameterToString(orderId)); // path parameter
-            if (mode != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "mode", mode));
-            }
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-
-            var localVarResponse = await this.AsynchronousClient.DeleteAsync<ConnectionAccountsOrdersCancelOutcome>("/v1/connection-accounts/{id}/orders/{order_id}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsOrdersCancel", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
         /// Cancel the open orders of a connection account Asks the broker to cancel every open order of the account (a broker with one cancel-everything call gets that one call when no filter is sent, whatever the number of orders; any other broker is sent one request per order, all started together before any answer is read, and more than 5 matching orders is a 422 &#x60;too_many_orders&#x60; with nothing sent: send &#x60;symbols&#x60; to cancel fewer at a time, and a dry run is refused the same way), or only the open orders in the &#x60;symbols&#x60; and &#x60;asset_classes&#x60; you name (both given: an order must match both, so &#x60;symbols&#x3D;AAPL&amp;asset_classes&#x3D;crypto&#x60; matches nothing, as AAPL is a stock). A list that is sent but empty (&#x60;symbols&#x3D;&#x60;) is a 422, never read as every order. A filter that matches no open order cancels nothing and answers &#x60;applied&#x60;. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. A cancel the broker accepted is not the same as an order that is gone: read the open orders to confirm, and an order in &#x60;failed&#x60; may still be working at the broker. A cancel is harmless to repeat, so a call that fails does not use its key up (the same key runs again, and cancels only what is still open) except after a lost connection to our database, whose answer says the key is kept. If an error stops the cancel half way the answer is still 200 with &#x60;stopped&#x60; true: the orders in &#x60;canceled_order_ids&#x60; were accepted, those in &#x60;unknown_order_ids&#x60; may have been canceled, those in &#x60;not_attempted_order_ids&#x60; were not sent, and, as for any 200, the same key replays that answer. Read the open orders, then cancel what remains with a new key. With &#x60;dry_run&#x3D;true&#x60; it lists the open orders a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
         /// </summary>
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
@@ -804,9 +621,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsOrdersCancelAllOutcome</returns>
-        public ConnectionAccountsOrdersCancelAllOutcome ConnectionAccountsOrdersCancelAll(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default)
+        public ConnectionAccountsOrdersCancelAllOutcome CancelAllConnectionAccountOrders(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCancelAllOutcome> localVarResponse = ConnectionAccountsOrdersCancelAllWithHttpInfo(id, mode, symbols, assetClasses, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCancelAllOutcome> localVarResponse = CancelAllConnectionAccountOrdersWithHttpInfo(id, mode, symbols, assetClasses, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -821,7 +638,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionAccountsOrdersCancelAllOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCancelAllOutcome> ConnectionAccountsOrdersCancelAllWithHttpInfo(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCancelAllOutcome> CancelAllConnectionAccountOrdersWithHttpInfo(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -880,7 +697,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsOrdersCancelAll", localVarResponse);
+                Exception _exception = this.ExceptionFactory("CancelAllConnectionAccountOrders", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -899,9 +716,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsOrdersCancelAllOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionAccountsOrdersCancelAllOutcome> ConnectionAccountsOrdersCancelAllAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionAccountsOrdersCancelAllOutcome> CancelAllConnectionAccountOrdersAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCancelAllOutcome> localVarResponse = await ConnectionAccountsOrdersCancelAllWithHttpInfoAsync(id, mode, symbols, assetClasses, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCancelAllOutcome> localVarResponse = await CancelAllConnectionAccountOrdersWithHttpInfoAsync(id, mode, symbols, assetClasses, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -917,7 +734,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsOrdersCancelAllOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCancelAllOutcome>> ConnectionAccountsOrdersCancelAllWithHttpInfoAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCancelAllOutcome>> CancelAllConnectionAccountOrdersWithHttpInfoAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -979,7 +796,190 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsOrdersCancelAll", localVarResponse);
+                Exception _exception = this.ExceptionFactory("CancelAllConnectionAccountOrders", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Cancel an order of a connection account Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="orderId">The id of the order.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ConnectionAccountsOrdersCancelOutcome</returns>
+        public ConnectionAccountsOrdersCancelOutcome CancelConnectionAccountOrder(Guid id, string orderId, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCancelOutcome> localVarResponse = CancelConnectionAccountOrderWithHttpInfo(id, orderId, mode, idempotencyKey, dryRun);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Cancel an order of a connection account Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="orderId">The id of the order.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of ConnectionAccountsOrdersCancelOutcome</returns>
+        public TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCancelOutcome> CancelConnectionAccountOrderWithHttpInfo(Guid id, string orderId, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            // verify the required parameter 'orderId' is set
+            if (orderId == null)
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'orderId' when calling OrdersApi->CancelConnectionAccountOrder");
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+            localVarRequestOptions.PathParameters.Add("order_id", TradersPost.Client.ClientUtils.ParameterToString(orderId)); // path parameter
+            if (mode != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "mode", mode));
+            }
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Delete<ConnectionAccountsOrdersCancelOutcome>("/v1/connection-accounts/{id}/orders/{order_id}", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("CancelConnectionAccountOrder", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Cancel an order of a connection account Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="orderId">The id of the order.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ConnectionAccountsOrdersCancelOutcome</returns>
+        public async System.Threading.Tasks.Task<ConnectionAccountsOrdersCancelOutcome> CancelConnectionAccountOrderAsync(Guid id, string orderId, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCancelOutcome> localVarResponse = await CancelConnectionAccountOrderWithHttpInfoAsync(id, orderId, mode, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Cancel an order of a connection account Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="orderId">The id of the order.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ConnectionAccountsOrdersCancelOutcome)</returns>
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCancelOutcome>> CancelConnectionAccountOrderWithHttpInfoAsync(Guid id, string orderId, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            // verify the required parameter 'orderId' is set
+            if (orderId == null)
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'orderId' when calling OrdersApi->CancelConnectionAccountOrder");
+
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+            localVarRequestOptions.PathParameters.Add("order_id", TradersPost.Client.ClientUtils.ParameterToString(orderId)); // path parameter
+            if (mode != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "mode", mode));
+            }
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.DeleteAsync<ConnectionAccountsOrdersCancelOutcome>("/v1/connection-accounts/{id}/orders/{order_id}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("CancelConnectionAccountOrder", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -995,9 +995,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsOrdersCreatePreviewed</returns>
-        public ConnectionAccountsOrdersCreatePreviewed ConnectionAccountsOrdersCreate(Guid id, CreateOrderInput createOrderInput, string? idempotencyKey = default, bool? dryRun = default)
+        public ConnectionAccountsOrdersCreatePreviewed CreateConnectionAccountOrder(Guid id, CreateOrderInput createOrderInput, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCreatePreviewed> localVarResponse = ConnectionAccountsOrdersCreateWithHttpInfo(id, createOrderInput, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCreatePreviewed> localVarResponse = CreateConnectionAccountOrderWithHttpInfo(id, createOrderInput, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1010,11 +1010,11 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionAccountsOrdersCreatePreviewed</returns>
-        public TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCreatePreviewed> ConnectionAccountsOrdersCreateWithHttpInfo(Guid id, CreateOrderInput createOrderInput, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCreatePreviewed> CreateConnectionAccountOrderWithHttpInfo(Guid id, CreateOrderInput createOrderInput, string? idempotencyKey = default, bool? dryRun = default)
         {
             // verify the required parameter 'createOrderInput' is set
             if (createOrderInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'createOrderInput' when calling OrdersApi->ConnectionAccountsOrdersCreate");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'createOrderInput' when calling OrdersApi->CreateConnectionAccountOrder");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1063,7 +1063,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsOrdersCreate", localVarResponse);
+                Exception _exception = this.ExceptionFactory("CreateConnectionAccountOrder", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1080,9 +1080,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsOrdersCreatePreviewed</returns>
-        public async System.Threading.Tasks.Task<ConnectionAccountsOrdersCreatePreviewed> ConnectionAccountsOrdersCreateAsync(Guid id, CreateOrderInput createOrderInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionAccountsOrdersCreatePreviewed> CreateConnectionAccountOrderAsync(Guid id, CreateOrderInput createOrderInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCreatePreviewed> localVarResponse = await ConnectionAccountsOrdersCreateWithHttpInfoAsync(id, createOrderInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCreatePreviewed> localVarResponse = await CreateConnectionAccountOrderWithHttpInfoAsync(id, createOrderInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1096,11 +1096,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsOrdersCreatePreviewed)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCreatePreviewed>> ConnectionAccountsOrdersCreateWithHttpInfoAsync(Guid id, CreateOrderInput createOrderInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsOrdersCreatePreviewed>> CreateConnectionAccountOrderWithHttpInfoAsync(Guid id, CreateOrderInput createOrderInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'createOrderInput' is set
             if (createOrderInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'createOrderInput' when calling OrdersApi->ConnectionAccountsOrdersCreate");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'createOrderInput' when calling OrdersApi->CreateConnectionAccountOrder");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1152,7 +1152,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsOrdersCreate", localVarResponse);
+                Exception _exception = this.ExceptionFactory("CreateConnectionAccountOrder", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1167,9 +1167,9 @@ namespace TradersPost.Api
         /// <param name="orderId">The id of the order.</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>Order</returns>
-        public Order ConnectionAccountsOrdersGet(Guid id, string orderId, TradingMode? mode = default)
+        public Order GetConnectionAccountOrder(Guid id, string orderId, TradingMode? mode = default)
         {
-            TradersPost.Client.ApiResponse<Order> localVarResponse = ConnectionAccountsOrdersGetWithHttpInfo(id, orderId, mode);
+            TradersPost.Client.ApiResponse<Order> localVarResponse = GetConnectionAccountOrderWithHttpInfo(id, orderId, mode);
             return localVarResponse.Data;
         }
 
@@ -1181,11 +1181,11 @@ namespace TradersPost.Api
         /// <param name="orderId">The id of the order.</param>
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>ApiResponse of Order</returns>
-        public TradersPost.Client.ApiResponse<Order> ConnectionAccountsOrdersGetWithHttpInfo(Guid id, string orderId, TradingMode? mode = default)
+        public TradersPost.Client.ApiResponse<Order> GetConnectionAccountOrderWithHttpInfo(Guid id, string orderId, TradingMode? mode = default)
         {
             // verify the required parameter 'orderId' is set
             if (orderId == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'orderId' when calling OrdersApi->ConnectionAccountsOrdersGet");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'orderId' when calling OrdersApi->GetConnectionAccountOrder");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1229,7 +1229,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsOrdersGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetConnectionAccountOrder", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1245,9 +1245,9 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Order</returns>
-        public async System.Threading.Tasks.Task<Order> ConnectionAccountsOrdersGetAsync(Guid id, string orderId, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<Order> GetConnectionAccountOrderAsync(Guid id, string orderId, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<Order> localVarResponse = await ConnectionAccountsOrdersGetWithHttpInfoAsync(id, orderId, mode, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<Order> localVarResponse = await GetConnectionAccountOrderWithHttpInfoAsync(id, orderId, mode, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1260,11 +1260,11 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Order)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Order>> ConnectionAccountsOrdersGetWithHttpInfoAsync(Guid id, string orderId, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Order>> GetConnectionAccountOrderWithHttpInfoAsync(Guid id, string orderId, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'orderId' is set
             if (orderId == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'orderId' when calling OrdersApi->ConnectionAccountsOrdersGet");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'orderId' when calling OrdersApi->GetConnectionAccountOrder");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1311,7 +1311,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsOrdersGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetConnectionAccountOrder", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1330,9 +1330,9 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>OrderList</returns>
-        public OrderList ConnectionAccountsOrdersList(Guid id, TradingMode? mode = default, OrderStatusFilter? status = default, string? symbols = default, string? assetClasses = default, int? limit = default, string? cursor = default)
+        public OrderList ListConnectionAccountOrders(Guid id, TradingMode? mode = default, OrderStatusFilter? status = default, string? symbols = default, string? assetClasses = default, int? limit = default, string? cursor = default)
         {
-            TradersPost.Client.ApiResponse<OrderList> localVarResponse = ConnectionAccountsOrdersListWithHttpInfo(id, mode, status, symbols, assetClasses, limit, cursor);
+            TradersPost.Client.ApiResponse<OrderList> localVarResponse = ListConnectionAccountOrdersWithHttpInfo(id, mode, status, symbols, assetClasses, limit, cursor);
             return localVarResponse.Data;
         }
 
@@ -1348,7 +1348,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of OrderList</returns>
-        public TradersPost.Client.ApiResponse<OrderList> ConnectionAccountsOrdersListWithHttpInfo(Guid id, TradingMode? mode = default, OrderStatusFilter? status = default, string? symbols = default, string? assetClasses = default, int? limit = default, string? cursor = default)
+        public TradersPost.Client.ApiResponse<OrderList> ListConnectionAccountOrdersWithHttpInfo(Guid id, TradingMode? mode = default, OrderStatusFilter? status = default, string? symbols = default, string? assetClasses = default, int? limit = default, string? cursor = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1411,7 +1411,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsOrdersList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListConnectionAccountOrders", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1431,9 +1431,9 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of OrderList</returns>
-        public async System.Threading.Tasks.Task<OrderList> ConnectionAccountsOrdersListAsync(Guid id, TradingMode? mode = default, OrderStatusFilter? status = default, string? symbols = default, string? assetClasses = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<OrderList> ListConnectionAccountOrdersAsync(Guid id, TradingMode? mode = default, OrderStatusFilter? status = default, string? symbols = default, string? assetClasses = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<OrderList> localVarResponse = await ConnectionAccountsOrdersListWithHttpInfoAsync(id, mode, status, symbols, assetClasses, limit, cursor, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<OrderList> localVarResponse = await ListConnectionAccountOrdersWithHttpInfoAsync(id, mode, status, symbols, assetClasses, limit, cursor, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1450,7 +1450,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (OrderList)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<OrderList>> ConnectionAccountsOrdersListWithHttpInfoAsync(Guid id, TradingMode? mode = default, OrderStatusFilter? status = default, string? symbols = default, string? assetClasses = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<OrderList>> ListConnectionAccountOrdersWithHttpInfoAsync(Guid id, TradingMode? mode = default, OrderStatusFilter? status = default, string? symbols = default, string? assetClasses = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1516,7 +1516,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsOrdersList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListConnectionAccountOrders", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1533,9 +1533,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="modifyOrderInput"> (optional)</param>
         /// <returns>ConnectionAccountsOrdersModifyOutcome</returns>
-        public ConnectionAccountsOrdersModifyOutcome ConnectionAccountsOrdersModify(Guid id, string orderId, string? idempotencyKey = default, bool? dryRun = default, ModifyOrderInput? modifyOrderInput = default)
+        public ConnectionAccountsOrdersModifyOutcome ModifyConnectionAccountOrder(Guid id, string orderId, string? idempotencyKey = default, bool? dryRun = default, ModifyOrderInput? modifyOrderInput = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsOrdersModifyOutcome> localVarResponse = ConnectionAccountsOrdersModifyWithHttpInfo(id, orderId, idempotencyKey, dryRun, modifyOrderInput);
+            TradersPost.Client.ApiResponse<ConnectionAccountsOrdersModifyOutcome> localVarResponse = ModifyConnectionAccountOrderWithHttpInfo(id, orderId, idempotencyKey, dryRun, modifyOrderInput);
             return localVarResponse.Data;
         }
 
@@ -1549,11 +1549,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="modifyOrderInput"> (optional)</param>
         /// <returns>ApiResponse of ConnectionAccountsOrdersModifyOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionAccountsOrdersModifyOutcome> ConnectionAccountsOrdersModifyWithHttpInfo(Guid id, string orderId, string? idempotencyKey = default, bool? dryRun = default, ModifyOrderInput? modifyOrderInput = default)
+        public TradersPost.Client.ApiResponse<ConnectionAccountsOrdersModifyOutcome> ModifyConnectionAccountOrderWithHttpInfo(Guid id, string orderId, string? idempotencyKey = default, bool? dryRun = default, ModifyOrderInput? modifyOrderInput = default)
         {
             // verify the required parameter 'orderId' is set
             if (orderId == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'orderId' when calling OrdersApi->ConnectionAccountsOrdersModify");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'orderId' when calling OrdersApi->ModifyConnectionAccountOrder");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1603,7 +1603,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsOrdersModify", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ModifyConnectionAccountOrder", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1621,9 +1621,9 @@ namespace TradersPost.Api
         /// <param name="modifyOrderInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsOrdersModifyOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionAccountsOrdersModifyOutcome> ConnectionAccountsOrdersModifyAsync(Guid id, string orderId, string? idempotencyKey = default, bool? dryRun = default, ModifyOrderInput? modifyOrderInput = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionAccountsOrdersModifyOutcome> ModifyConnectionAccountOrderAsync(Guid id, string orderId, string? idempotencyKey = default, bool? dryRun = default, ModifyOrderInput? modifyOrderInput = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsOrdersModifyOutcome> localVarResponse = await ConnectionAccountsOrdersModifyWithHttpInfoAsync(id, orderId, idempotencyKey, dryRun, modifyOrderInput, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionAccountsOrdersModifyOutcome> localVarResponse = await ModifyConnectionAccountOrderWithHttpInfoAsync(id, orderId, idempotencyKey, dryRun, modifyOrderInput, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1638,11 +1638,11 @@ namespace TradersPost.Api
         /// <param name="modifyOrderInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsOrdersModifyOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsOrdersModifyOutcome>> ConnectionAccountsOrdersModifyWithHttpInfoAsync(Guid id, string orderId, string? idempotencyKey = default, bool? dryRun = default, ModifyOrderInput? modifyOrderInput = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsOrdersModifyOutcome>> ModifyConnectionAccountOrderWithHttpInfoAsync(Guid id, string orderId, string? idempotencyKey = default, bool? dryRun = default, ModifyOrderInput? modifyOrderInput = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'orderId' is set
             if (orderId == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'orderId' when calling OrdersApi->ConnectionAccountsOrdersModify");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'orderId' when calling OrdersApi->ModifyConnectionAccountOrder");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1695,7 +1695,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsOrdersModify", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ModifyConnectionAccountOrder", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 

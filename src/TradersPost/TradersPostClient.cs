@@ -107,7 +107,7 @@ public sealed class TradersPostClient : IDisposable
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <returns>AccountDetails</returns>
         public AccountDetails Get() =>
-            this.api.AccountGet();
+            this.api.GetAccount();
 
         /// <summary>
         /// Get the account The account the credential was granted for.  Needs the &#x60;read:account&#x60; scope.
@@ -116,7 +116,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of AccountDetails</returns>
         public System.Threading.Tasks.Task<AccountDetails> GetAsync(System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.AccountGetAsync(cancellationToken);
+            this.api.GetAccountAsync(cancellationToken);
     }
 
     /// <summary>The operations of the "Brokers" group of the API.</summary>
@@ -136,7 +136,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="id">The id of the broker.</param>
         /// <returns>Broker</returns>
         public Broker Get(string id) =>
-            this.api.BrokersGet(id);
+            this.api.GetBroker(id);
 
         /// <summary>
         /// Get a broker One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
@@ -146,7 +146,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Broker</returns>
         public System.Threading.Tasks.Task<Broker> GetAsync(string id, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.BrokersGetAsync(id, cancellationToken);
+            this.api.GetBrokerAsync(id, cancellationToken);
 
         /// <summary>
         /// Get what a broker supports The order types, time in force values, order classes, bracket and trailing stop support, extended hours, options, index options and futures support, shorting, fractional quantity and quotes of a broker that can be connected to the account (&#x60;{id}&#x60; is its &#x60;id&#x60; or its &#x60;slug&#x60;), so an order can be built to fit it. Send &#x60;asset_class&#x60; to narrow them to one asset class. A new order through the API is sent as simple, bracket or oto, whatever else &#x60;order_classes&#x60; lists.  Needs the &#x60;read:account&#x60; scope.
@@ -156,7 +156,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="assetClass">Narrow the capabilities (order types, time in force, order classes, bracket orders, trailing stops and trailing stop legs, extended hours, quotes, shorting, fractional quantity) to one asset class: us_equity, futures, option, index_options, crypto, crypto_futures, forex. Left out, the capabilities of the broker as a whole. (optional)</param>
         /// <returns>BrokerCapabilities</returns>
         public BrokerCapabilities GetCapabilities(string id, AssetClass? assetClass = default) =>
-            this.api.BrokersCapabilitiesGet(id, assetClass);
+            this.api.GetBrokerCapabilities(id, assetClass);
 
         /// <summary>
         /// Get what a broker supports The order types, time in force values, order classes, bracket and trailing stop support, extended hours, options, index options and futures support, shorting, fractional quantity and quotes of a broker that can be connected to the account (&#x60;{id}&#x60; is its &#x60;id&#x60; or its &#x60;slug&#x60;), so an order can be built to fit it. Send &#x60;asset_class&#x60; to narrow them to one asset class. A new order through the API is sent as simple, bracket or oto, whatever else &#x60;order_classes&#x60; lists.  Needs the &#x60;read:account&#x60; scope.
@@ -167,7 +167,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of BrokerCapabilities</returns>
         public System.Threading.Tasks.Task<BrokerCapabilities> GetCapabilitiesAsync(string id, AssetClass? assetClass = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.BrokersCapabilitiesGetAsync(id, assetClass, cancellationToken);
+            this.api.GetBrokerCapabilitiesAsync(id, assetClass, cancellationToken);
 
         /// <summary>
         /// List brokers The brokers and prop firms the account can connect, most popular first (by the number of connections to each, then by id), with the modes, platforms and asset classes of each. See &#x60;GET /v1/brokers/{id}/capabilities&#x60; for what a broker supports when it places orders.  Needs the &#x60;read:account&#x60; scope.
@@ -177,7 +177,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>BrokerList</returns>
         public BrokerList List(int? limit = default, string? cursor = default) =>
-            this.api.BrokersList(limit, cursor);
+            this.api.ListBrokers(limit, cursor);
 
         /// <summary>
         /// List brokers The brokers and prop firms the account can connect, most popular first (by the number of connections to each, then by id), with the modes, platforms and asset classes of each. See &#x60;GET /v1/brokers/{id}/capabilities&#x60; for what a broker supports when it places orders.  Needs the &#x60;read:account&#x60; scope.
@@ -188,7 +188,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of BrokerList</returns>
         public System.Threading.Tasks.Task<BrokerList> ListAsync(int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.BrokersListAsync(limit, cursor, cancellationToken);
+            this.api.ListBrokersAsync(limit, cursor, cancellationToken);
     }
 
     /// <summary>The operations of the "Connection accounts" group of the API.</summary>
@@ -211,7 +211,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsDeleteOutcome</returns>
         public ConnectionAccountsDeleteOutcome Delete(Guid id, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionAccountsDelete(id, mode, idempotencyKey, dryRun);
+            this.api.DeleteConnectionAccount(id, mode, idempotencyKey, dryRun);
 
         /// <summary>
         /// Delete a connection account Deletes the connection account, and with it the connection record behind it. Send &#x60;mode&#x60; (paper or live) as a query parameter only for an id of a legacy connection that has both. An account with an entry lock cannot be deleted. This cannot be undone. Deleting one mode of an account whose connection record still holds both modes (a legacy record) deletes the whole record, so the account of the other mode goes too, so it needs the trading write scope of every mode the record holds. It needs &#x60;write:config&#x60; and the trading write scope (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;) of each side it would stop, as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -224,7 +224,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsDeleteOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionAccountsDeleteOutcome> DeleteAsync(Guid id, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsDeleteAsync(id, mode, idempotencyKey, dryRun, cancellationToken);
+            this.api.DeleteConnectionAccountAsync(id, mode, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Delete several connection accounts Deletes up to 100 connection accounts, named by &#x60;accounts&#x60;, each &#x60;{ id, mode? }&#x60;: &#x60;mode&#x60; (paper or live) is needed only for an id of a legacy connection that holds both (422 &#x60;mode_required&#x60;, listing every account that lacks it), and a mode the connection cannot trade in is 422 &#x60;invalid_mode&#x60;. The accounts that are not on the account are listed in &#x60;not_found&#x60;; if any has an entry lock, none is deleted; when none is on the account the call is a 404. The answer lists the ids deleted in &#x60;succeeded&#x60; and the ids that are not on the account in &#x60;not_found&#x60;. Deleting one mode of an account whose connection record still holds both modes (a legacy record) deletes the whole record, so the account of the other mode goes too, so it needs the trading write scope of every mode the record holds. It needs &#x60;write:config&#x60; and the trading write scope (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;) of each side it would stop, as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -235,7 +235,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsDeleteManyOutcome</returns>
         public ConnectionAccountsDeleteManyOutcome DeleteMany(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionAccountsDeleteMany(connectionAccountsInput, idempotencyKey, dryRun);
+            this.api.DeleteConnectionAccounts(connectionAccountsInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Delete several connection accounts Deletes up to 100 connection accounts, named by &#x60;accounts&#x60;, each &#x60;{ id, mode? }&#x60;: &#x60;mode&#x60; (paper or live) is needed only for an id of a legacy connection that holds both (422 &#x60;mode_required&#x60;, listing every account that lacks it), and a mode the connection cannot trade in is 422 &#x60;invalid_mode&#x60;. The accounts that are not on the account are listed in &#x60;not_found&#x60;; if any has an entry lock, none is deleted; when none is on the account the call is a 404. The answer lists the ids deleted in &#x60;succeeded&#x60; and the ids that are not on the account in &#x60;not_found&#x60;. Deleting one mode of an account whose connection record still holds both modes (a legacy record) deletes the whole record, so the account of the other mode goes too, so it needs the trading write scope of every mode the record holds. It needs &#x60;write:config&#x60; and the trading write scope (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;) of each side it would stop, as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -247,7 +247,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsDeleteManyOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionAccountsDeleteManyOutcome> DeleteManyAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsDeleteManyAsync(connectionAccountsInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.DeleteConnectionAccountsAsync(connectionAccountsInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Disable a connection account Turns the account off for its mode. Send &#x60;mode&#x60; (paper or live) only for an id of a legacy connection that has both. Needs &#x60;write:config&#x60; and the trading write scope of its mode (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -259,7 +259,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="connectionAccountModeBodyInput"> (optional)</param>
         /// <returns>ConnectionAccountsDisableOutcome</returns>
         public ConnectionAccountsDisableOutcome Disable(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default) =>
-            this.api.ConnectionAccountsDisable(id, idempotencyKey, dryRun, connectionAccountModeBodyInput);
+            this.api.DisableConnectionAccount(id, idempotencyKey, dryRun, connectionAccountModeBodyInput);
 
         /// <summary>
         /// Disable a connection account Turns the account off for its mode. Send &#x60;mode&#x60; (paper or live) only for an id of a legacy connection that has both. Needs &#x60;write:config&#x60; and the trading write scope of its mode (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -272,7 +272,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsDisableOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionAccountsDisableOutcome> DisableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsDisableAsync(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, cancellationToken);
+            this.api.DisableConnectionAccountAsync(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, cancellationToken);
 
         /// <summary>
         /// Disable several connection accounts Turns off up to 100 connection accounts, named by &#x60;accounts&#x60;, each &#x60;{ id, mode? }&#x60;: &#x60;mode&#x60; (paper or live) is needed only for an id of a legacy connection that holds both (422 &#x60;mode_required&#x60;, listing every account that lacks it), and a mode the connection cannot trade in is 422 &#x60;invalid_mode&#x60;. The accounts that are not on the account are listed in &#x60;not_found&#x60; and the others are changed; when none is on the account the call is a 404. Each account is named by its &#x60;id&#x60; and &#x60;mode&#x60; in the result. Needs &#x60;write:config&#x60; and the trading write scope of each mode the accounts are in (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -283,7 +283,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsDisableManyOutcome</returns>
         public ConnectionAccountsDisableManyOutcome DisableMany(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionAccountsDisableMany(connectionAccountsInput, idempotencyKey, dryRun);
+            this.api.DisableConnectionAccounts(connectionAccountsInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Disable several connection accounts Turns off up to 100 connection accounts, named by &#x60;accounts&#x60;, each &#x60;{ id, mode? }&#x60;: &#x60;mode&#x60; (paper or live) is needed only for an id of a legacy connection that holds both (422 &#x60;mode_required&#x60;, listing every account that lacks it), and a mode the connection cannot trade in is 422 &#x60;invalid_mode&#x60;. The accounts that are not on the account are listed in &#x60;not_found&#x60; and the others are changed; when none is on the account the call is a 404. Each account is named by its &#x60;id&#x60; and &#x60;mode&#x60; in the result. Needs &#x60;write:config&#x60; and the trading write scope of each mode the accounts are in (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -295,7 +295,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsDisableManyOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionAccountsDisableManyOutcome> DisableManyAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsDisableManyAsync(connectionAccountsInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.DisableConnectionAccountsAsync(connectionAccountsInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Enable a connection account Turns the account on for its mode. Send &#x60;mode&#x60; (paper or live) only for an id of a legacy connection that has both; otherwise it is the one the connection trades in. Needs the write scope of that mode, and the account&#39;s plan must allow another enabled broker account.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -307,7 +307,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="connectionAccountModeBodyInput"> (optional)</param>
         /// <returns>ConnectionAccountsEnableOutcome</returns>
         public ConnectionAccountsEnableOutcome Enable(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default) =>
-            this.api.ConnectionAccountsEnable(id, idempotencyKey, dryRun, connectionAccountModeBodyInput);
+            this.api.EnableConnectionAccount(id, idempotencyKey, dryRun, connectionAccountModeBodyInput);
 
         /// <summary>
         /// Enable a connection account Turns the account on for its mode. Send &#x60;mode&#x60; (paper or live) only for an id of a legacy connection that has both; otherwise it is the one the connection trades in. Needs the write scope of that mode, and the account&#39;s plan must allow another enabled broker account.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -320,7 +320,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsEnableOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionAccountsEnableOutcome> EnableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, ConnectionAccountModeBodyInput? connectionAccountModeBodyInput = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsEnableAsync(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, cancellationToken);
+            this.api.EnableConnectionAccountAsync(id, idempotencyKey, dryRun, connectionAccountModeBodyInput, cancellationToken);
 
         /// <summary>
         /// Enable several connection accounts Turns on up to 100 connection accounts, named by &#x60;accounts&#x60;, each &#x60;{ id, mode? }&#x60;: &#x60;mode&#x60; (paper or live) is needed only for an id of a legacy connection that holds both (422 &#x60;mode_required&#x60;, listing every account that lacks it), and a mode the connection cannot trade in is 422 &#x60;invalid_mode&#x60;. Needs the write scope of each mode they switch on. The accounts that are not on the account are listed in &#x60;not_found&#x60; and the others are changed; when none is on the account the call is a 404. Each account is named by its &#x60;id&#x60; and &#x60;mode&#x60; in the result.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -331,7 +331,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsEnableManyOutcome</returns>
         public ConnectionAccountsEnableManyOutcome EnableMany(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionAccountsEnableMany(connectionAccountsInput, idempotencyKey, dryRun);
+            this.api.EnableConnectionAccounts(connectionAccountsInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Enable several connection accounts Turns on up to 100 connection accounts, named by &#x60;accounts&#x60;, each &#x60;{ id, mode? }&#x60;: &#x60;mode&#x60; (paper or live) is needed only for an id of a legacy connection that holds both (422 &#x60;mode_required&#x60;, listing every account that lacks it), and a mode the connection cannot trade in is 422 &#x60;invalid_mode&#x60;. Needs the write scope of each mode they switch on. The accounts that are not on the account are listed in &#x60;not_found&#x60; and the others are changed; when none is on the account the call is a 404. Each account is named by its &#x60;id&#x60; and &#x60;mode&#x60; in the result.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -343,7 +343,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsEnableManyOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionAccountsEnableManyOutcome> EnableManyAsync(ConnectionAccountsInput connectionAccountsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsEnableManyAsync(connectionAccountsInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.EnableConnectionAccountsAsync(connectionAccountsInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Get a connection account One broker account of the account, enabled or not. Send &#x60;mode&#x60; (paper or live) only for an id of a legacy connection that has both.  Needs the &#x60;read:trading&#x60; scope.
@@ -353,7 +353,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>ConnectionAccount</returns>
         public ConnectionAccount Get(Guid id, TradingMode? mode = default) =>
-            this.api.ConnectionAccountsGet(id, mode);
+            this.api.GetConnectionAccount(id, mode);
 
         /// <summary>
         /// Get a connection account One broker account of the account, enabled or not. Send &#x60;mode&#x60; (paper or live) only for an id of a legacy connection that has both.  Needs the &#x60;read:trading&#x60; scope.
@@ -364,7 +364,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccount</returns>
         public System.Threading.Tasks.Task<ConnectionAccount> GetAsync(Guid id, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsGetAsync(id, mode, cancellationToken);
+            this.api.GetConnectionAccountAsync(id, mode, cancellationToken);
 
         /// <summary>
         /// Get the broker account The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
@@ -374,7 +374,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>BrokerAccount</returns>
         public BrokerAccount GetBrokerAccount(Guid id, TradingMode? mode = default) =>
-            this.api.ConnectionAccountsBrokerAccountGet(id, mode);
+            this.api.GetConnectionAccountBrokerAccount(id, mode);
 
         /// <summary>
         /// Get the broker account The broker&#39;s own live view of the account of a connection account: its type, cash, equity, buying power and the balance per currency, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Every amount is a decimal string in US dollars. A figure the broker does not report is null, never a zero that reads as an empty account: &#x60;cash&#x60; for a broker that does not report cash, &#x60;buying_power&#x60; for one that does not report buying power. A broker that reports neither is a 422.  Needs the &#x60;read:trading&#x60; scope.
@@ -385,7 +385,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of BrokerAccount</returns>
         public System.Threading.Tasks.Task<BrokerAccount> GetBrokerAccountAsync(Guid id, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsBrokerAccountGetAsync(id, mode, cancellationToken);
+            this.api.GetConnectionAccountBrokerAccountAsync(id, mode, cancellationToken);
 
         /// <summary>
         /// List connection accounts The broker accounts of the account you can select for trading, enabled or not. An account is addressed by its &#x60;id&#x60; and a &#x60;mode&#x60; (&#x60;connection_id&#x60; is the connection, the broker login, it belongs to): a legacy connection that trades both a paper and a live account is two accounts with the same &#x60;id&#x60; and different &#x60;mode&#x60;. Narrow them with &#x60;connection_id&#x60;, &#x60;mode&#x60;, &#x60;name&#x60; and &#x60;broker&#x60; (a slug from &#x60;GET /v1/brokers&#x60;) (the filters are applied before the page is cut, so a page holds exactly &#x60;limit&#x60; accounts until the last). No credential or token of a connection is ever part of an account.  Needs the &#x60;read:trading&#x60; scope.
@@ -399,7 +399,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ConnectionAccountList</returns>
         public ConnectionAccountList List(Guid? connectionId = default, TradingMode? mode = default, string? name = default, string? broker = default, int? limit = default, string? cursor = default) =>
-            this.api.ConnectionAccountsList(connectionId, mode, name, broker, limit, cursor);
+            this.api.ListConnectionAccounts(connectionId, mode, name, broker, limit, cursor);
 
         /// <summary>
         /// List connection accounts The broker accounts of the account you can select for trading, enabled or not. An account is addressed by its &#x60;id&#x60; and a &#x60;mode&#x60; (&#x60;connection_id&#x60; is the connection, the broker login, it belongs to): a legacy connection that trades both a paper and a live account is two accounts with the same &#x60;id&#x60; and different &#x60;mode&#x60;. Narrow them with &#x60;connection_id&#x60;, &#x60;mode&#x60;, &#x60;name&#x60; and &#x60;broker&#x60; (a slug from &#x60;GET /v1/brokers&#x60;) (the filters are applied before the page is cut, so a page holds exactly &#x60;limit&#x60; accounts until the last). No credential or token of a connection is ever part of an account.  Needs the &#x60;read:trading&#x60; scope.
@@ -414,7 +414,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountList</returns>
         public System.Threading.Tasks.Task<ConnectionAccountList> ListAsync(Guid? connectionId = default, TradingMode? mode = default, string? name = default, string? broker = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsListAsync(connectionId, mode, name, broker, limit, cursor, cancellationToken);
+            this.api.ListConnectionAccountsAsync(connectionId, mode, name, broker, limit, cursor, cancellationToken);
 
         /// <summary>
         /// Lock the entries of a connection account Sets an entry lock on one connection account until the time the lock ends. The id is the id of the account as &#x60;GET /v1/connection-accounts&#x60; shows it: the id of a connection record locks the whole connection, the id of one account of a connection that holds several locks only that account and leaves its siblings open (the answer says so). No mode is needed. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;) the locked connection accounts trade in, because a lock holds back the entries of that side. A lock is never shortened or removed early: what is already locked at least as long is &#x60;unchanged&#x60;, and an id that is not on the account (or belongs to another one) is listed in &#x60;not_found&#x60; while the others are locked; only when none exists is the call a 404. The scopes are those of the ids that exist. Choose when it ends with &#x60;duration&#x60; (15, 30 or 60 minutes from now, or &#x60;session&#x60;) or with &#x60;until&#x60; (an RFC 3339 time, at most 30 days ahead), not both. With &#x60;dry_run&#x3D;true&#x60; it shows what would be locked and locks nothing. To stop trading for the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;, not &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60;, which also cancels the stop loss and take profit orders that protect open positions. Disabling instead stops exits too.  Needs, by what the call acts on, one of: &#x60;write:config&#x60; and &#x60;write:trading:paper&#x60;; &#x60;write:config&#x60; and &#x60;write:trading:live&#x60;; &#x60;write:config&#x60; and &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -426,7 +426,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="lockConnectionInput"> (optional)</param>
         /// <returns>ConnectionAccountsLockOutcome</returns>
         public ConnectionAccountsLockOutcome Lock(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default) =>
-            this.api.ConnectionAccountsLock(id, idempotencyKey, dryRun, lockConnectionInput);
+            this.api.LockConnectionAccount(id, idempotencyKey, dryRun, lockConnectionInput);
 
         /// <summary>
         /// Lock the entries of a connection account Sets an entry lock on one connection account until the time the lock ends. The id is the id of the account as &#x60;GET /v1/connection-accounts&#x60; shows it: the id of a connection record locks the whole connection, the id of one account of a connection that holds several locks only that account and leaves its siblings open (the answer says so). No mode is needed. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;) the locked connection accounts trade in, because a lock holds back the entries of that side. A lock is never shortened or removed early: what is already locked at least as long is &#x60;unchanged&#x60;, and an id that is not on the account (or belongs to another one) is listed in &#x60;not_found&#x60; while the others are locked; only when none exists is the call a 404. The scopes are those of the ids that exist. Choose when it ends with &#x60;duration&#x60; (15, 30 or 60 minutes from now, or &#x60;session&#x60;) or with &#x60;until&#x60; (an RFC 3339 time, at most 30 days ahead), not both. With &#x60;dry_run&#x3D;true&#x60; it shows what would be locked and locks nothing. To stop trading for the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;, not &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60;, which also cancels the stop loss and take profit orders that protect open positions. Disabling instead stops exits too.  Needs, by what the call acts on, one of: &#x60;write:config&#x60; and &#x60;write:trading:paper&#x60;; &#x60;write:config&#x60; and &#x60;write:trading:live&#x60;; &#x60;write:config&#x60; and &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -439,7 +439,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsLockOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionAccountsLockOutcome> LockAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsLockAsync(id, idempotencyKey, dryRun, lockConnectionInput, cancellationToken);
+            this.api.LockConnectionAccountAsync(id, idempotencyKey, dryRun, lockConnectionInput, cancellationToken);
 
         /// <summary>
         /// Lock the entries of several connection accounts Sets an entry lock on up to 100 connection accounts until the time the lock ends. An id of a connection record locks the whole connection, the id of one account of a connection that holds several locks only that account. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;) the locked connection accounts trade in, because a lock holds back the entries of that side. A lock is never shortened or removed early: what is already locked at least as long is &#x60;unchanged&#x60;, and an id that is not on the account (or belongs to another one) is listed in &#x60;not_found&#x60; while the others are locked; only when none exists is the call a 404. The scopes are those of the ids that exist. Choose when it ends with &#x60;duration&#x60; (15, 30 or 60 minutes from now, or &#x60;session&#x60;) or with &#x60;until&#x60; (an RFC 3339 time, at most 30 days ahead), not both. With &#x60;dry_run&#x3D;true&#x60; it shows what would be locked and locks nothing. To stop trading for the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;, not &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60;, which also cancels the stop loss and take profit orders that protect open positions. Disabling instead stops exits too.  Needs, by what the call acts on, one of: &#x60;write:config&#x60; and &#x60;write:trading:paper&#x60;; &#x60;write:config&#x60; and &#x60;write:trading:live&#x60;; &#x60;write:config&#x60; and &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -450,7 +450,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsLockManyOutcome</returns>
         public ConnectionAccountsLockManyOutcome LockMany(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionAccountsLockMany(lockConnectionsInput, idempotencyKey, dryRun);
+            this.api.LockConnectionAccounts(lockConnectionsInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Lock the entries of several connection accounts Sets an entry lock on up to 100 connection accounts until the time the lock ends. An id of a connection record locks the whole connection, the id of one account of a connection that holds several locks only that account. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;) the locked connection accounts trade in, because a lock holds back the entries of that side. A lock is never shortened or removed early: what is already locked at least as long is &#x60;unchanged&#x60;, and an id that is not on the account (or belongs to another one) is listed in &#x60;not_found&#x60; while the others are locked; only when none exists is the call a 404. The scopes are those of the ids that exist. Choose when it ends with &#x60;duration&#x60; (15, 30 or 60 minutes from now, or &#x60;session&#x60;) or with &#x60;until&#x60; (an RFC 3339 time, at most 30 days ahead), not both. With &#x60;dry_run&#x3D;true&#x60; it shows what would be locked and locks nothing. To stop trading for the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;, not &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60;, which also cancels the stop loss and take profit orders that protect open positions. Disabling instead stops exits too.  Needs, by what the call acts on, one of: &#x60;write:config&#x60; and &#x60;write:trading:paper&#x60;; &#x60;write:config&#x60; and &#x60;write:trading:live&#x60;; &#x60;write:config&#x60; and &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -462,7 +462,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsLockManyOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionAccountsLockManyOutcome> LockManyAsync(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsLockManyAsync(lockConnectionsInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.LockConnectionAccountsAsync(lockConnectionsInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Reset a TradersPost paper account Resets the balance of a TradersPost paper account to &#x60;reset_amount&#x60;, and with &#x60;reset_positions&#x60; and &#x60;reset_orders&#x60; also deletes its open positions and its order history. **It cannot be undone.** Only a TradersPost paper account can be reset: the account of any other broker is a 422 &#x60;not_traderspost_paper&#x60;. With &#x60;dry_run&#x3D;true&#x60; it shows what would be reset, with the amount the account is worth now as &#x60;suggested_reset_amount&#x60;, and changes nothing. It needs the &#x60;write:config&#x60; scope, because it changes a paper account and never reaches a broker.  Needs the &#x60;write:config&#x60; scope.
@@ -474,7 +474,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsResetOutcome</returns>
         public ConnectionAccountsResetOutcome Reset(Guid id, ResetConnectionAccountInput resetConnectionAccountInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionAccountsReset(id, resetConnectionAccountInput, idempotencyKey, dryRun);
+            this.api.ResetConnectionAccount(id, resetConnectionAccountInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Reset a TradersPost paper account Resets the balance of a TradersPost paper account to &#x60;reset_amount&#x60;, and with &#x60;reset_positions&#x60; and &#x60;reset_orders&#x60; also deletes its open positions and its order history. **It cannot be undone.** Only a TradersPost paper account can be reset: the account of any other broker is a 422 &#x60;not_traderspost_paper&#x60;. With &#x60;dry_run&#x3D;true&#x60; it shows what would be reset, with the amount the account is worth now as &#x60;suggested_reset_amount&#x60;, and changes nothing. It needs the &#x60;write:config&#x60; scope, because it changes a paper account and never reaches a broker.  Needs the &#x60;write:config&#x60; scope.
@@ -487,7 +487,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsResetOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionAccountsResetOutcome> ResetAsync(Guid id, ResetConnectionAccountInput resetConnectionAccountInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsResetAsync(id, resetConnectionAccountInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.ResetConnectionAccountAsync(id, resetConnectionAccountInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Verify a connection account Checks the account: the saved health of its connection, and, unless &#x60;probe&#x3D;false&#x60;, what opening a session at the broker and reading the account finds (which counts against the broker read rate limit). A broker that cannot be reached is a finding, not an error: &#x60;probe.reachable&#x60; is false and &#x60;probe.error&#x60; says why, with secrets filtered out. &#x60;permissions.account&#x60; is what the broker said about the account (the account number is masked) and is null when the broker was not probed or could not be reached; &#x60;permissions.connection_asset_classes&#x60; is what the connection saved for the mode. &#x60;next_steps&#x60; are codes: &#x60;reconnect&#x60;, &#x60;resolve_trading_block&#x60; and &#x60;check_buying_power&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -498,7 +498,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="probe">True (the default) opens a session at the broker and reads the account, which counts against the broker read rate limit. False only reports the saved health of the connection. (optional)</param>
         /// <returns>ConnectionVerification</returns>
         public ConnectionVerification Verify(Guid id, TradingMode? mode = default, bool? probe = default) =>
-            this.api.ConnectionAccountsVerify(id, mode, probe);
+            this.api.VerifyConnectionAccount(id, mode, probe);
 
         /// <summary>
         /// Verify a connection account Checks the account: the saved health of its connection, and, unless &#x60;probe&#x3D;false&#x60;, what opening a session at the broker and reading the account finds (which counts against the broker read rate limit). A broker that cannot be reached is a finding, not an error: &#x60;probe.reachable&#x60; is false and &#x60;probe.error&#x60; says why, with secrets filtered out. &#x60;permissions.account&#x60; is what the broker said about the account (the account number is masked) and is null when the broker was not probed or could not be reached; &#x60;permissions.connection_asset_classes&#x60; is what the connection saved for the mode. &#x60;next_steps&#x60; are codes: &#x60;reconnect&#x60;, &#x60;resolve_trading_block&#x60; and &#x60;check_buying_power&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -510,7 +510,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionVerification</returns>
         public System.Threading.Tasks.Task<ConnectionVerification> VerifyAsync(Guid id, TradingMode? mode = default, bool? probe = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsVerifyAsync(id, mode, probe, cancellationToken);
+            this.api.VerifyConnectionAccountAsync(id, mode, probe, cancellationToken);
     }
 
     /// <summary>The operations of the "Connections" group of the API.</summary>
@@ -532,7 +532,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsCreatePreviewed</returns>
         public ConnectionsCreatePreviewed Create(CreateConnectionInput createConnectionInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionsCreate(createConnectionInput, idempotencyKey, dryRun);
+            this.api.CreateConnection(createConnectionInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Create a connection Connects a broker. The TradersPost paper broker is created at once (201, &#x60;status&#x60; &#x60;created&#x60;, the new connection), as long as the plan allows another paper broker (402 &#x60;plan_upgrade_required&#x60;). Every other broker needs the person to sign in at the broker, so nothing is created: the answer is 202 with &#x60;status&#x60; &#x60;authorization_required&#x60; and, in &#x60;authorization&#x60;, where to send the person: &#x60;authorization_url&#x60; (the one URL to open on the TradersPost app), the ordered &#x60;steps&#x60; (&#x60;code&#x60;, &#x60;title&#x60;, &#x60;url&#x60;), the &#x60;flow&#x60; (&#x60;oauth&#x60;, &#x60;credentials&#x60; or &#x60;choose_in_browser&#x60;), the &#x60;broker&#x60;, the &#x60;mode&#x60;, and &#x60;connections_url&#x60;, the path to list to see the connection appear once the person finishes. The plan limit of those is enforced when a connection is enabled. With &#x60;dry_run&#x3D;true&#x60; it shows which of the two would happen and creates nothing. A paper broker created twice is two connections: send an Idempotency-Key when you may retry. A retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the connections first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.
@@ -544,7 +544,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsCreatePreviewed</returns>
         public System.Threading.Tasks.Task<ConnectionsCreatePreviewed> CreateAsync(CreateConnectionInput createConnectionInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionsCreateAsync(createConnectionInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.CreateConnectionAsync(createConnectionInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Delete a broker connection Deletes the connection and the broker accounts nested in it. A connection with an entry lock cannot be deleted. This cannot be undone. It needs &#x60;write:config&#x60; and the trading write scope of each side the connection trades in (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -555,7 +555,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsDeleteOutcome</returns>
         public ConnectionsDeleteOutcome Delete(Guid id, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionsDelete(id, idempotencyKey, dryRun);
+            this.api.DeleteConnection(id, idempotencyKey, dryRun);
 
         /// <summary>
         /// Delete a broker connection Deletes the connection and the broker accounts nested in it. A connection with an entry lock cannot be deleted. This cannot be undone. It needs &#x60;write:config&#x60; and the trading write scope of each side the connection trades in (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -567,7 +567,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsDeleteOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionsDeleteOutcome> DeleteAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionsDeleteAsync(id, idempotencyKey, dryRun, cancellationToken);
+            this.api.DeleteConnectionAsync(id, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Delete several broker connections Deletes up to 100 connections and the broker accounts nested in them. If any has an entry lock, none is deleted. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the connections trade in (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;), as the MCP server does, and a dry run needs the same. The scopes are those of the ids that exist. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -578,7 +578,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsDeleteManyOutcome</returns>
         public ConnectionsDeleteManyOutcome DeleteMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionsDeleteMany(idsInput, idempotencyKey, dryRun);
+            this.api.DeleteConnections(idsInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Delete several broker connections Deletes up to 100 connections and the broker accounts nested in them. If any has an entry lock, none is deleted. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the connections trade in (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;), as the MCP server does, and a dry run needs the same. The scopes are those of the ids that exist. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -590,7 +590,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsDeleteManyOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionsDeleteManyOutcome> DeleteManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionsDeleteManyAsync(idsInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.DeleteConnectionsAsync(idsInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Disable a broker connection Turns the connection off. Needs &#x60;write:config&#x60; and the trading write scope of each side the connection trades in (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -601,7 +601,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsDisableOutcome</returns>
         public ConnectionsDisableOutcome Disable(Guid id, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionsDisable(id, idempotencyKey, dryRun);
+            this.api.DisableConnection(id, idempotencyKey, dryRun);
 
         /// <summary>
         /// Disable a broker connection Turns the connection off. Needs &#x60;write:config&#x60; and the trading write scope of each side the connection trades in (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -613,7 +613,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsDisableOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionsDisableOutcome> DisableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionsDisableAsync(id, idempotencyKey, dryRun, cancellationToken);
+            this.api.DisableConnectionAsync(id, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Disable several broker connections Turns off up to 100 connections. Ids that are already off are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the connections trade in (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;), as the MCP server does, and a dry run needs the same. The scopes are those of the ids that exist. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -624,7 +624,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsDisableManyOutcome</returns>
         public ConnectionsDisableManyOutcome DisableMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionsDisableMany(idsInput, idempotencyKey, dryRun);
+            this.api.DisableConnections(idsInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Disable several broker connections Turns off up to 100 connections. Ids that are already off are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the connections trade in (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;), as the MCP server does, and a dry run needs the same. The scopes are those of the ids that exist. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -636,7 +636,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsDisableManyOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionsDisableManyOutcome> DisableManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionsDisableManyAsync(idsInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.DisableConnectionsAsync(idsInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Enable a broker connection Turns the connection on. Needs the write scope of each trading mode it switches on, and the account&#39;s plan must allow another enabled broker.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -647,7 +647,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsEnableOutcome</returns>
         public ConnectionsEnableOutcome Enable(Guid id, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionsEnable(id, idempotencyKey, dryRun);
+            this.api.EnableConnection(id, idempotencyKey, dryRun);
 
         /// <summary>
         /// Enable a broker connection Turns the connection on. Needs the write scope of each trading mode it switches on, and the account&#39;s plan must allow another enabled broker.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -659,7 +659,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsEnableOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionsEnableOutcome> EnableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionsEnableAsync(id, idempotencyKey, dryRun, cancellationToken);
+            this.api.EnableConnectionAsync(id, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Enable several broker connections Turns on up to 100 connections. Needs the write scope of each trading mode they switch on. Ids that are already on are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -670,7 +670,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsEnableManyOutcome</returns>
         public ConnectionsEnableManyOutcome EnableMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionsEnableMany(idsInput, idempotencyKey, dryRun);
+            this.api.EnableConnections(idsInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Enable several broker connections Turns on up to 100 connections. Needs the write scope of each trading mode they switch on. Ids that are already on are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -682,7 +682,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsEnableManyOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionsEnableManyOutcome> EnableManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionsEnableManyAsync(idsInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.EnableConnectionsAsync(idsInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Get a connection One broker connection of the account, with the broker accounts under it. A broker account is not a connection of its own: see &#x60;GET /v1/connection-accounts/{id}&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -691,7 +691,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="id">The id of the connection.</param>
         /// <returns>Connection</returns>
         public Connection Get(Guid id) =>
-            this.api.ConnectionsGet(id);
+            this.api.GetConnection(id);
 
         /// <summary>
         /// Get a connection One broker connection of the account, with the broker accounts under it. A broker account is not a connection of its own: see &#x60;GET /v1/connection-accounts/{id}&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -701,7 +701,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Connection</returns>
         public System.Threading.Tasks.Task<Connection> GetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionsGetAsync(id, cancellationToken);
+            this.api.GetConnectionAsync(id, cancellationToken);
 
         /// <summary>
         /// List connections The broker connections of the account and their health as last saved, each with the broker accounts under it. No credential or token of a connection is ever part of it. Narrow them with &#x60;name&#x60;, &#x60;broker&#x60; (a slug from &#x60;GET /v1/brokers&#x60;) and &#x60;enabled&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -714,7 +714,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ConnectionList</returns>
         public ConnectionList List(string? name = default, string? broker = default, bool? enabled = default, int? limit = default, string? cursor = default) =>
-            this.api.ConnectionsList(name, broker, enabled, limit, cursor);
+            this.api.ListConnections(name, broker, enabled, limit, cursor);
 
         /// <summary>
         /// List connections The broker connections of the account and their health as last saved, each with the broker accounts under it. No credential or token of a connection is ever part of it. Narrow them with &#x60;name&#x60;, &#x60;broker&#x60; (a slug from &#x60;GET /v1/brokers&#x60;) and &#x60;enabled&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -728,7 +728,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionList</returns>
         public System.Threading.Tasks.Task<ConnectionList> ListAsync(string? name = default, string? broker = default, bool? enabled = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionsListAsync(name, broker, enabled, limit, cursor, cancellationToken);
+            this.api.ListConnectionsAsync(name, broker, enabled, limit, cursor, cancellationToken);
 
         /// <summary>
         /// Lock the entries of a connection Sets an entry lock on one connection, which locks every broker account it holds until the time the lock ends: no new entry order is placed through it, and exits still go out. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;) the locked connection trade in, because a lock holds back the entries of that side. A lock is never shortened or removed early: what is already locked at least as long is &#x60;unchanged&#x60;, and an id that is not on the account (or belongs to another one) is listed in &#x60;not_found&#x60; while the others are locked; only when none exists is the call a 404. The scopes are those of the ids that exist. Choose when it ends with &#x60;duration&#x60; (15, 30 or 60 minutes from now, or &#x60;session&#x60;) or with &#x60;until&#x60; (an RFC 3339 time, at most 30 days ahead), not both. With &#x60;dry_run&#x3D;true&#x60; it shows what would be locked and locks nothing. To stop trading for the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;, not &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60;, which also cancels the stop loss and take profit orders that protect open positions. Disabling instead stops exits too.  Needs, by what the call acts on, one of: &#x60;write:config&#x60; and &#x60;write:trading:paper&#x60;; &#x60;write:config&#x60; and &#x60;write:trading:live&#x60;; &#x60;write:config&#x60; and &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -740,7 +740,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="lockConnectionInput"> (optional)</param>
         /// <returns>ConnectionsLockOutcome</returns>
         public ConnectionsLockOutcome Lock(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default) =>
-            this.api.ConnectionsLock(id, idempotencyKey, dryRun, lockConnectionInput);
+            this.api.LockConnection(id, idempotencyKey, dryRun, lockConnectionInput);
 
         /// <summary>
         /// Lock the entries of a connection Sets an entry lock on one connection, which locks every broker account it holds until the time the lock ends: no new entry order is placed through it, and exits still go out. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;) the locked connection trade in, because a lock holds back the entries of that side. A lock is never shortened or removed early: what is already locked at least as long is &#x60;unchanged&#x60;, and an id that is not on the account (or belongs to another one) is listed in &#x60;not_found&#x60; while the others are locked; only when none exists is the call a 404. The scopes are those of the ids that exist. Choose when it ends with &#x60;duration&#x60; (15, 30 or 60 minutes from now, or &#x60;session&#x60;) or with &#x60;until&#x60; (an RFC 3339 time, at most 30 days ahead), not both. With &#x60;dry_run&#x3D;true&#x60; it shows what would be locked and locks nothing. To stop trading for the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;, not &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60;, which also cancels the stop loss and take profit orders that protect open positions. Disabling instead stops exits too.  Needs, by what the call acts on, one of: &#x60;write:config&#x60; and &#x60;write:trading:paper&#x60;; &#x60;write:config&#x60; and &#x60;write:trading:live&#x60;; &#x60;write:config&#x60; and &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -753,7 +753,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsLockOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionsLockOutcome> LockAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionsLockAsync(id, idempotencyKey, dryRun, lockConnectionInput, cancellationToken);
+            this.api.LockConnectionAsync(id, idempotencyKey, dryRun, lockConnectionInput, cancellationToken);
 
         /// <summary>
         /// Lock the entries of several connections Sets an entry lock on up to 100 connections, each of which locks every broker account it holds until the time the lock ends. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;) the locked connections trade in, because a lock holds back the entries of that side. A lock is never shortened or removed early: what is already locked at least as long is &#x60;unchanged&#x60;, and an id that is not on the account (or belongs to another one) is listed in &#x60;not_found&#x60; while the others are locked; only when none exists is the call a 404. The scopes are those of the ids that exist. Choose when it ends with &#x60;duration&#x60; (15, 30 or 60 minutes from now, or &#x60;session&#x60;) or with &#x60;until&#x60; (an RFC 3339 time, at most 30 days ahead), not both. With &#x60;dry_run&#x3D;true&#x60; it shows what would be locked and locks nothing. To stop trading for the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;, not &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60;, which also cancels the stop loss and take profit orders that protect open positions. Disabling instead stops exits too.  Needs, by what the call acts on, one of: &#x60;write:config&#x60; and &#x60;write:trading:paper&#x60;; &#x60;write:config&#x60; and &#x60;write:trading:live&#x60;; &#x60;write:config&#x60; and &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -764,7 +764,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsLockManyOutcome</returns>
         public ConnectionsLockManyOutcome LockMany(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionsLockMany(lockConnectionsInput, idempotencyKey, dryRun);
+            this.api.LockConnections(lockConnectionsInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Lock the entries of several connections Sets an entry lock on up to 100 connections, each of which locks every broker account it holds until the time the lock ends. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side (&#x60;write:trading:paper&#x60;, &#x60;write:trading:live&#x60;) the locked connections trade in, because a lock holds back the entries of that side. A lock is never shortened or removed early: what is already locked at least as long is &#x60;unchanged&#x60;, and an id that is not on the account (or belongs to another one) is listed in &#x60;not_found&#x60; while the others are locked; only when none exists is the call a 404. The scopes are those of the ids that exist. Choose when it ends with &#x60;duration&#x60; (15, 30 or 60 minutes from now, or &#x60;session&#x60;) or with &#x60;until&#x60; (an RFC 3339 time, at most 30 days ahead), not both. With &#x60;dry_run&#x3D;true&#x60; it shows what would be locked and locks nothing. To stop trading for the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;, not &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60;, which also cancels the stop loss and take profit orders that protect open positions. Disabling instead stops exits too.  Needs, by what the call acts on, one of: &#x60;write:config&#x60; and &#x60;write:trading:paper&#x60;; &#x60;write:config&#x60; and &#x60;write:trading:live&#x60;; &#x60;write:config&#x60; and &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -776,7 +776,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsLockManyOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionsLockManyOutcome> LockManyAsync(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionsLockManyAsync(lockConnectionsInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.LockConnectionsAsync(lockConnectionsInput, idempotencyKey, dryRun, cancellationToken);
     }
 
     /// <summary>The operations of the "Options" group of the API.</summary>
@@ -799,7 +799,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>OptionExpirations</returns>
         public OptionExpirations ListExpirations(Guid id, string symbol, ExpirationType? expirationType = default, TradingMode? mode = default) =>
-            this.api.ConnectionAccountsOptionsExpirationsList(id, symbol, expirationType, mode);
+            this.api.ListConnectionAccountOptionExpirations(id, symbol, expirationType, mode);
 
         /// <summary>
         /// List the option expirations of an underlying The expiration dates the broker of the connection account lists for a stock, an ETF or an index, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account), by ascending date. &#x60;type&#x60; is the calendar kind of the date and &#x60;roots&#x60; the option roots listed on it. The answer is one bounded list, not a page: at most 500 dates, with &#x60;total&#x60; the number the broker listed and &#x60;truncated&#x60; true when some are left out, in which case narrow with &#x60;expiration_type&#x60;. A broker without options support, or a symbol with no option chain, is a 422.  Needs the &#x60;read:trading&#x60; scope.
@@ -812,7 +812,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of OptionExpirations</returns>
         public System.Threading.Tasks.Task<OptionExpirations> ListExpirationsAsync(Guid id, string symbol, ExpirationType? expirationType = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsOptionsExpirationsListAsync(id, symbol, expirationType, mode, cancellationToken);
+            this.api.ListConnectionAccountOptionExpirationsAsync(id, symbol, expirationType, mode, cancellationToken);
 
         /// <summary>
         /// List the option strikes of an expiration The strikes the broker of the connection account lists for one expiration, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). At most &#x60;strike_count&#x60; rows come back, the ones nearest the current price of the underlying (the middle of the list when there is no quote), by ascending price; an index can list one price under two roots (SPX and SPXW), each is a row. With &#x60;option_type&#x60;, each row also carries the TradersPost option symbol of that contract, the form a signal accepts as its ticker. The answer is one bounded list, not a page: &#x60;total&#x60; is how many rows the broker listed and &#x60;truncated&#x60; is true when &#x60;strike_count&#x60; left some out. &#x60;price&#x60; is a decimal string.  Needs the &#x60;read:trading&#x60; scope.
@@ -827,7 +827,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>OptionStrikes</returns>
         public OptionStrikes ListStrikes(Guid id, string symbol, string expirationDate, OptionType? optionType = default, int? strikeCount = default, ExpirationType? expirationType = default, TradingMode? mode = default) =>
-            this.api.ConnectionAccountsOptionsStrikesList(id, symbol, expirationDate, optionType, strikeCount, expirationType, mode);
+            this.api.ListConnectionAccountOptionStrikes(id, symbol, expirationDate, optionType, strikeCount, expirationType, mode);
 
         /// <summary>
         /// List the option strikes of an expiration The strikes the broker of the connection account lists for one expiration, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). At most &#x60;strike_count&#x60; rows come back, the ones nearest the current price of the underlying (the middle of the list when there is no quote), by ascending price; an index can list one price under two roots (SPX and SPXW), each is a row. With &#x60;option_type&#x60;, each row also carries the TradersPost option symbol of that contract, the form a signal accepts as its ticker. The answer is one bounded list, not a page: &#x60;total&#x60; is how many rows the broker listed and &#x60;truncated&#x60; is true when &#x60;strike_count&#x60; left some out. &#x60;price&#x60; is a decimal string.  Needs the &#x60;read:trading&#x60; scope.
@@ -843,7 +843,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of OptionStrikes</returns>
         public System.Threading.Tasks.Task<OptionStrikes> ListStrikesAsync(Guid id, string symbol, string expirationDate, OptionType? optionType = default, int? strikeCount = default, ExpirationType? expirationType = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsOptionsStrikesListAsync(id, symbol, expirationDate, optionType, strikeCount, expirationType, mode, cancellationToken);
+            this.api.ListConnectionAccountOptionStrikesAsync(id, symbol, expirationDate, optionType, strikeCount, expirationType, mode, cancellationToken);
     }
 
     /// <summary>The operations of the "Orders" group of the API.</summary>
@@ -867,7 +867,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsOrdersCancelOutcome</returns>
         public ConnectionAccountsOrdersCancelOutcome Cancel(Guid id, string orderId, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionAccountsOrdersCancel(id, orderId, mode, idempotencyKey, dryRun);
+            this.api.CancelConnectionAccountOrder(id, orderId, mode, idempotencyKey, dryRun);
 
         /// <summary>
         /// Cancel an order of a connection account Asks the broker to cancel one open order of the account, by the id the broker gave it. It needs the write scope of the side the account trades in. The Idempotency-Key is optional: send one when you may retry. The broker is asked to cancel by id without reading the order first, so the answer is the id the cancel was accepted for, with the status &#x60;submitted&#x60;: read the order to see it. An order that is already filled, canceled or unknown is refused by the broker, a 422 &#x60;order_cancel_failed&#x60;, which does not use the key up. A cancel is harmless to repeat, so no failure uses the key up (the same key runs again) except a lost connection to our database, whose answer says the key is kept. With &#x60;dry_run&#x3D;true&#x60; it finds the open order a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
@@ -881,7 +881,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsOrdersCancelOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionAccountsOrdersCancelOutcome> CancelAsync(Guid id, string orderId, TradingMode? mode = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsOrdersCancelAsync(id, orderId, mode, idempotencyKey, dryRun, cancellationToken);
+            this.api.CancelConnectionAccountOrderAsync(id, orderId, mode, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Cancel the open orders of a connection account Asks the broker to cancel every open order of the account (a broker with one cancel-everything call gets that one call when no filter is sent, whatever the number of orders; any other broker is sent one request per order, all started together before any answer is read, and more than 5 matching orders is a 422 &#x60;too_many_orders&#x60; with nothing sent: send &#x60;symbols&#x60; to cancel fewer at a time, and a dry run is refused the same way), or only the open orders in the &#x60;symbols&#x60; and &#x60;asset_classes&#x60; you name (both given: an order must match both, so &#x60;symbols&#x3D;AAPL&amp;asset_classes&#x3D;crypto&#x60; matches nothing, as AAPL is a stock). A list that is sent but empty (&#x60;symbols&#x3D;&#x60;) is a 422, never read as every order. A filter that matches no open order cancels nothing and answers &#x60;applied&#x60;. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. A cancel the broker accepted is not the same as an order that is gone: read the open orders to confirm, and an order in &#x60;failed&#x60; may still be working at the broker. A cancel is harmless to repeat, so a call that fails does not use its key up (the same key runs again, and cancels only what is still open) except after a lost connection to our database, whose answer says the key is kept. If an error stops the cancel half way the answer is still 200 with &#x60;stopped&#x60; true: the orders in &#x60;canceled_order_ids&#x60; were accepted, those in &#x60;unknown_order_ids&#x60; may have been canceled, those in &#x60;not_attempted_order_ids&#x60; were not sent, and, as for any 200, the same key replays that answer. Read the open orders, then cancel what remains with a new key. With &#x60;dry_run&#x3D;true&#x60; it lists the open orders a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
@@ -895,7 +895,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsOrdersCancelAllOutcome</returns>
         public ConnectionAccountsOrdersCancelAllOutcome CancelAll(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionAccountsOrdersCancelAll(id, mode, symbols, assetClasses, idempotencyKey, dryRun);
+            this.api.CancelAllConnectionAccountOrders(id, mode, symbols, assetClasses, idempotencyKey, dryRun);
 
         /// <summary>
         /// Cancel the open orders of a connection account Asks the broker to cancel every open order of the account (a broker with one cancel-everything call gets that one call when no filter is sent, whatever the number of orders; any other broker is sent one request per order, all started together before any answer is read, and more than 5 matching orders is a 422 &#x60;too_many_orders&#x60; with nothing sent: send &#x60;symbols&#x60; to cancel fewer at a time, and a dry run is refused the same way), or only the open orders in the &#x60;symbols&#x60; and &#x60;asset_classes&#x60; you name (both given: an order must match both, so &#x60;symbols&#x3D;AAPL&amp;asset_classes&#x3D;crypto&#x60; matches nothing, as AAPL is a stock). A list that is sent but empty (&#x60;symbols&#x3D;&#x60;) is a 422, never read as every order. A filter that matches no open order cancels nothing and answers &#x60;applied&#x60;. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. A cancel the broker accepted is not the same as an order that is gone: read the open orders to confirm, and an order in &#x60;failed&#x60; may still be working at the broker. A cancel is harmless to repeat, so a call that fails does not use its key up (the same key runs again, and cancels only what is still open) except after a lost connection to our database, whose answer says the key is kept. If an error stops the cancel half way the answer is still 200 with &#x60;stopped&#x60; true: the orders in &#x60;canceled_order_ids&#x60; were accepted, those in &#x60;unknown_order_ids&#x60; may have been canceled, those in &#x60;not_attempted_order_ids&#x60; were not sent, and, as for any 200, the same key replays that answer. Read the open orders, then cancel what remains with a new key. With &#x60;dry_run&#x3D;true&#x60; it lists the open orders a cancel would act on and cancels nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
@@ -910,7 +910,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsOrdersCancelAllOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionAccountsOrdersCancelAllOutcome> CancelAllAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsOrdersCancelAllAsync(id, mode, symbols, assetClasses, idempotencyKey, dryRun, cancellationToken);
+            this.api.CancelAllConnectionAccountOrdersAsync(id, mode, symbols, assetClasses, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Create an order Sends one new order to the broker of the connection account, paper or live, and only to it: the order is never copied onto another account. It takes the same checks as the manual order ticket (an active TradersPost account, no new entry while the account is entry-locked, the ticker quantity limits, and only what the broker supports; see &#x60;GET /v1/brokers/{id}/capabilities&#x60;) and plans again from the broker&#39;s current state, so preview it first with &#x60;dry_run&#x3D;true&#x60;. It needs the write scope of the side the order goes to: &#x60;write:trading:paper&#x60; for a paper account and &#x60;write:trading:live&#x60; for a live one. The &#x60;result&#x60; of the answer is &#x60;{ order, warnings }&#x60;: &#x60;order&#x60; is the order as the broker returned it, the same object as &#x60;GET .../orders/{order_id}&#x60;, and &#x60;warnings&#x60; the warnings the planner produced (a reduced quantity, a side swap, a delayed quote), the same words as in the dry run plan, empty when there are none. A broker that rejects the order is a 422 &#x60;order_rejected&#x60; with its reasons, never a 2xx. An order the broker accepted is always a 201, never an error. The order is not read back: &#x60;order&#x60; is the order as it was sent, with the id the broker gave it, &#x60;status&#x60; is &#x60;submitted&#x60; and its fill fields are empty until you read it; do not send it again. With &#x60;dry_run&#x3D;true&#x60; it sends nothing and reserves no key: it answers 200 with the plan as the &#x60;preview&#x60;, what the order would do with every check of the real one (the order as the broker would receive it with its exit legs, the estimated price, quantity and amount, the &#x60;warnings&#x60; and &#x60;blocked_by&#x60;, the reasons it cannot be sent; a blocked order is still a 200). The preview reads the broker (positions and the quote), so it counts against the broker read rate limit, and it needs the same write scope as the real call. **It is never retried.** The Idempotency-Key is optional, and a call with a key that fails after it started, whatever the failure was, keeps its key: the same key is then refused with 409 and the answer says whether anything was sent. Read the orders and positions first, and only if the order was not placed send it again with a new key. TradersPost names the order itself: with a key the &#x60;client_order_id&#x60; is derived from it, so a broker that refuses a repeated client order id is a second wall behind the key (Tradier, Schwab and Moomoo refuse none).  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
@@ -922,7 +922,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsOrdersCreatePreviewed</returns>
         public ConnectionAccountsOrdersCreatePreviewed Create(Guid id, CreateOrderInput createOrderInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionAccountsOrdersCreate(id, createOrderInput, idempotencyKey, dryRun);
+            this.api.CreateConnectionAccountOrder(id, createOrderInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Create an order Sends one new order to the broker of the connection account, paper or live, and only to it: the order is never copied onto another account. It takes the same checks as the manual order ticket (an active TradersPost account, no new entry while the account is entry-locked, the ticker quantity limits, and only what the broker supports; see &#x60;GET /v1/brokers/{id}/capabilities&#x60;) and plans again from the broker&#39;s current state, so preview it first with &#x60;dry_run&#x3D;true&#x60;. It needs the write scope of the side the order goes to: &#x60;write:trading:paper&#x60; for a paper account and &#x60;write:trading:live&#x60; for a live one. The &#x60;result&#x60; of the answer is &#x60;{ order, warnings }&#x60;: &#x60;order&#x60; is the order as the broker returned it, the same object as &#x60;GET .../orders/{order_id}&#x60;, and &#x60;warnings&#x60; the warnings the planner produced (a reduced quantity, a side swap, a delayed quote), the same words as in the dry run plan, empty when there are none. A broker that rejects the order is a 422 &#x60;order_rejected&#x60; with its reasons, never a 2xx. An order the broker accepted is always a 201, never an error. The order is not read back: &#x60;order&#x60; is the order as it was sent, with the id the broker gave it, &#x60;status&#x60; is &#x60;submitted&#x60; and its fill fields are empty until you read it; do not send it again. With &#x60;dry_run&#x3D;true&#x60; it sends nothing and reserves no key: it answers 200 with the plan as the &#x60;preview&#x60;, what the order would do with every check of the real one (the order as the broker would receive it with its exit legs, the estimated price, quantity and amount, the &#x60;warnings&#x60; and &#x60;blocked_by&#x60;, the reasons it cannot be sent; a blocked order is still a 200). The preview reads the broker (positions and the quote), so it counts against the broker read rate limit, and it needs the same write scope as the real call. **It is never retried.** The Idempotency-Key is optional, and a call with a key that fails after it started, whatever the failure was, keeps its key: the same key is then refused with 409 and the answer says whether anything was sent. Read the orders and positions first, and only if the order was not placed send it again with a new key. TradersPost names the order itself: with a key the &#x60;client_order_id&#x60; is derived from it, so a broker that refuses a repeated client order id is a second wall behind the key (Tradier, Schwab and Moomoo refuse none).  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
@@ -935,7 +935,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsOrdersCreatePreviewed</returns>
         public System.Threading.Tasks.Task<ConnectionAccountsOrdersCreatePreviewed> CreateAsync(Guid id, CreateOrderInput createOrderInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsOrdersCreateAsync(id, createOrderInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.CreateConnectionAccountOrderAsync(id, createOrderInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Get an order of a connection account One order of the account, open or not, by the id the broker gave it, read from the broker now (so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). An order the broker does not know is a 404 &#x60;order_not_found&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -946,7 +946,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>Order</returns>
         public Order Get(Guid id, string orderId, TradingMode? mode = default) =>
-            this.api.ConnectionAccountsOrdersGet(id, orderId, mode);
+            this.api.GetConnectionAccountOrder(id, orderId, mode);
 
         /// <summary>
         /// Get an order of a connection account One order of the account, open or not, by the id the broker gave it, read from the broker now (so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). An order the broker does not know is a 404 &#x60;order_not_found&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -958,7 +958,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Order</returns>
         public System.Threading.Tasks.Task<Order> GetAsync(Guid id, string orderId, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsOrdersGetAsync(id, orderId, mode, cancellationToken);
+            this.api.GetConnectionAccountOrderAsync(id, orderId, mode, cancellationToken);
 
         /// <summary>
         /// List the orders of a connection account The orders the broker reports for the account, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Choose with &#x60;status&#x60;: &#x60;open&#x60; (the default) the orders the broker still works, &#x60;closed&#x60; the orders that are filled, canceled, rejected or expired, or &#x60;all&#x60; both. &#x60;symbols&#x60; and &#x60;asset_classes&#x60; narrow the list (both given: an order must match both) before it is cut into pages, so the pages are those of the narrowed list. The broker answers with one list, which is cut into pages: &#x60;next_cursor&#x60; goes to the next cut of that list, so a page read later is cut from a fresh list and orders that changed in between can move between pages. Quantities and prices are decimal strings.  Needs the &#x60;read:trading&#x60; scope.
@@ -973,7 +973,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>OrderList</returns>
         public OrderList List(Guid id, TradingMode? mode = default, OrderStatusFilter? status = default, string? symbols = default, string? assetClasses = default, int? limit = default, string? cursor = default) =>
-            this.api.ConnectionAccountsOrdersList(id, mode, status, symbols, assetClasses, limit, cursor);
+            this.api.ListConnectionAccountOrders(id, mode, status, symbols, assetClasses, limit, cursor);
 
         /// <summary>
         /// List the orders of a connection account The orders the broker reports for the account, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Choose with &#x60;status&#x60;: &#x60;open&#x60; (the default) the orders the broker still works, &#x60;closed&#x60; the orders that are filled, canceled, rejected or expired, or &#x60;all&#x60; both. &#x60;symbols&#x60; and &#x60;asset_classes&#x60; narrow the list (both given: an order must match both) before it is cut into pages, so the pages are those of the narrowed list. The broker answers with one list, which is cut into pages: &#x60;next_cursor&#x60; goes to the next cut of that list, so a page read later is cut from a fresh list and orders that changed in between can move between pages. Quantities and prices are decimal strings.  Needs the &#x60;read:trading&#x60; scope.
@@ -989,7 +989,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of OrderList</returns>
         public System.Threading.Tasks.Task<OrderList> ListAsync(Guid id, TradingMode? mode = default, OrderStatusFilter? status = default, string? symbols = default, string? assetClasses = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsOrdersListAsync(id, mode, status, symbols, assetClasses, limit, cursor, cancellationToken);
+            this.api.ListConnectionAccountOrdersAsync(id, mode, status, symbols, assetClasses, limit, cursor, cancellationToken);
 
         /// <summary>
         /// Modify an open order Changes one open order of the connection account at its broker, by the id the broker gave it. Send only the fields to change (&#x60;quantity&#x60;, &#x60;limit_price&#x60;, &#x60;stop_price&#x60;, &#x60;trail_amount&#x60;, &#x60;trail_percent&#x60; and &#x60;time_in_force&#x60;); an omitted field stays as it is. A field the broker does not support is a 422 &#x60;unsupported_modify_field&#x60; (see &#x60;supported_modify_fields&#x60; of &#x60;GET /v1/brokers/{id}/capabilities&#x60;), and so is a field that does not belong on the order type: a limit price only on a limit order, a stop price only on a stop order, a trail only on a trailing stop. An order that is closed, a draft or not modifiable is a 409 &#x60;order_not_modifiable&#x60;, and an id that is not an open order is a 404 &#x60;order_not_found&#x60;. It needs the write scope of the side the account trades in: &#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;. The &#x60;result&#x60; is &#x60;{ previous_order_id, order_id, has_new_order_id, order, warnings }&#x60;: a broker that answers a modify with a new order id (&#x60;modify_returns_new_order_id&#x60; of its capabilities) makes &#x60;order_id&#x60; differ from &#x60;previous_order_id&#x60;, and later reads and cancels use the new one; a broker that keeps the id answers the order as it was sent, not the values from before the change. With &#x60;dry_run&#x3D;true&#x60; it sends nothing: it answers 200 with the order as it would be sent as the &#x60;preview&#x60;, and reads the broker, so it counts against the broker read rate limit. **It is never retried.** The Idempotency-Key is optional, and a call with a key that fails after it started keeps its key: the same key is then refused with 409 and the answer says whether anything was sent. Read the order first, and only if it was not changed send the change again with a new key.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
@@ -1002,7 +1002,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="modifyOrderInput"> (optional)</param>
         /// <returns>ConnectionAccountsOrdersModifyOutcome</returns>
         public ConnectionAccountsOrdersModifyOutcome Modify(Guid id, string orderId, string? idempotencyKey = default, bool? dryRun = default, ModifyOrderInput? modifyOrderInput = default) =>
-            this.api.ConnectionAccountsOrdersModify(id, orderId, idempotencyKey, dryRun, modifyOrderInput);
+            this.api.ModifyConnectionAccountOrder(id, orderId, idempotencyKey, dryRun, modifyOrderInput);
 
         /// <summary>
         /// Modify an open order Changes one open order of the connection account at its broker, by the id the broker gave it. Send only the fields to change (&#x60;quantity&#x60;, &#x60;limit_price&#x60;, &#x60;stop_price&#x60;, &#x60;trail_amount&#x60;, &#x60;trail_percent&#x60; and &#x60;time_in_force&#x60;); an omitted field stays as it is. A field the broker does not support is a 422 &#x60;unsupported_modify_field&#x60; (see &#x60;supported_modify_fields&#x60; of &#x60;GET /v1/brokers/{id}/capabilities&#x60;), and so is a field that does not belong on the order type: a limit price only on a limit order, a stop price only on a stop order, a trail only on a trailing stop. An order that is closed, a draft or not modifiable is a 409 &#x60;order_not_modifiable&#x60;, and an id that is not an open order is a 404 &#x60;order_not_found&#x60;. It needs the write scope of the side the account trades in: &#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;. The &#x60;result&#x60; is &#x60;{ previous_order_id, order_id, has_new_order_id, order, warnings }&#x60;: a broker that answers a modify with a new order id (&#x60;modify_returns_new_order_id&#x60; of its capabilities) makes &#x60;order_id&#x60; differ from &#x60;previous_order_id&#x60;, and later reads and cancels use the new one; a broker that keeps the id answers the order as it was sent, not the values from before the change. With &#x60;dry_run&#x3D;true&#x60; it sends nothing: it answers 200 with the order as it would be sent as the &#x60;preview&#x60;, and reads the broker, so it counts against the broker read rate limit. **It is never retried.** The Idempotency-Key is optional, and a call with a key that fails after it started keeps its key: the same key is then refused with 409 and the answer says whether anything was sent. Read the order first, and only if it was not changed send the change again with a new key.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
@@ -1016,7 +1016,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsOrdersModifyOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionAccountsOrdersModifyOutcome> ModifyAsync(Guid id, string orderId, string? idempotencyKey = default, bool? dryRun = default, ModifyOrderInput? modifyOrderInput = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsOrdersModifyAsync(id, orderId, idempotencyKey, dryRun, modifyOrderInput, cancellationToken);
+            this.api.ModifyConnectionAccountOrderAsync(id, orderId, idempotencyKey, dryRun, modifyOrderInput, cancellationToken);
     }
 
     /// <summary>The operations of the "Positions" group of the API.</summary>
@@ -1041,7 +1041,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsPositionsCloseOutcome</returns>
         public ConnectionAccountsPositionsCloseOutcome Close(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionAccountsPositionsClose(id, symbol, mode, assetClass, idempotencyKey, dryRun);
+            this.api.CloseConnectionAccountPosition(id, symbol, mode, assetClass, idempotencyKey, dryRun);
 
         /// <summary>
         /// Close a position of a connection account Closes the open position of the account in one symbol by sending the exit order to the broker, and answers with the position and the order as the &#x60;result&#x60;. An exit order the broker accepted is always a 200, never an error. The exit order is not read back, so its &#x60;status&#x60; is &#x60;submitted&#x60; and its fills are empty until you read the order: do not close again. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the request started, the key stays used, and the same key is then refused with 409: read the orders and positions first, and only if the position is still open send it again with a new key. A refusal before anything was sent (an account, mode or position that is not there, a broker that could not be read) says so and still keeps the key. A close of a position that another request is closing at the same moment (with another key or none) sends nothing and answers 409 &#x60;position_close_in_progress&#x60;; the other close may still place its exit order, so read the orders and positions first. A close that already finished does not stop a second one: a position whose exit order is still open (sent outside the market hours) is still open, and closing it again sends another exit order. With &#x60;dry_run&#x3D;true&#x60; it finds the position a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit. The symbol is written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair); a path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
@@ -1056,7 +1056,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsPositionsCloseOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionAccountsPositionsCloseOutcome> CloseAsync(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsPositionsCloseAsync(id, symbol, mode, assetClass, idempotencyKey, dryRun, cancellationToken);
+            this.api.CloseConnectionAccountPositionAsync(id, symbol, mode, assetClass, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Close every position of a connection account Closes every open position of the account, or only the positions in the &#x60;symbols&#x60; and &#x60;asset_classes&#x60; you name (both given: a position must match both; a list that is sent but empty is a 422, never read as every position; a filter that matches no open position closes nothing and answers &#x60;applied&#x60;), by sending a market exit order to the broker for each, as the close-all of the positions page does. A broker with one call that closes everything gets that one call when no filter is sent, whatever the number of positions. Any other broker is sent one request per position, all started together before any answer is read, and more than 5 matching positions is a 422 &#x60;too_many_positions&#x60; with nothing sent: send &#x60;symbols&#x60; to close fewer at a time (a dry run is refused the same way). A close-everything call at a broker with the one call is a 409 &#x60;position_close_in_progress&#x60;, with nothing sent, when another request is closing one of the positions at the moment. It answers with the exit orders sent in &#x60;closed&#x60; and the positions that got none in &#x60;failed&#x60;; a position the broker refuses, or a request that fails, does not stop the rest. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the requests started, the key stays used, and the same key is then refused with 409: read the orders and positions first. A position in &#x60;failed&#x60; with &#x60;may_have_been_sent&#x60; false got no exit order and is still open; with &#x60;may_have_been_sent&#x60; true the request failed and its exit order may still have been placed, so read the orders before closing it again with &#x60;DELETE /v1/connection-accounts/{id}/positions/{symbol}&#x60;. A position that another request is closing at the same moment gets no exit order from this one and is listed in &#x60;failed&#x60; with &#x60;may_have_been_sent&#x60; true, as the other close may place one. If an error stops the close half way the answer is still 200 with &#x60;stopped&#x60; true: &#x60;closed&#x60; holds the exit orders sent, &#x60;unknown_symbols&#x60; the symbols whose exit order may have been placed and &#x60;not_attempted_symbols&#x60; those never tried; the key stays used. An exit order the broker accepted is not a fill: read the orders and positions to confirm. With &#x60;dry_run&#x3D;true&#x60; it lists the positions a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
@@ -1070,7 +1070,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsPositionsCloseAllOutcome</returns>
         public ConnectionAccountsPositionsCloseAllOutcome CloseAll(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.ConnectionAccountsPositionsCloseAll(id, mode, symbols, assetClasses, idempotencyKey, dryRun);
+            this.api.CloseAllConnectionAccountPositions(id, mode, symbols, assetClasses, idempotencyKey, dryRun);
 
         /// <summary>
         /// Close every position of a connection account Closes every open position of the account, or only the positions in the &#x60;symbols&#x60; and &#x60;asset_classes&#x60; you name (both given: a position must match both; a list that is sent but empty is a 422, never read as every position; a filter that matches no open position closes nothing and answers &#x60;applied&#x60;), by sending a market exit order to the broker for each, as the close-all of the positions page does. A broker with one call that closes everything gets that one call when no filter is sent, whatever the number of positions. Any other broker is sent one request per position, all started together before any answer is read, and more than 5 matching positions is a 422 &#x60;too_many_positions&#x60; with nothing sent: send &#x60;symbols&#x60; to close fewer at a time (a dry run is refused the same way). A close-everything call at a broker with the one call is a 409 &#x60;position_close_in_progress&#x60;, with nothing sent, when another request is closing one of the positions at the moment. It answers with the exit orders sent in &#x60;closed&#x60; and the positions that got none in &#x60;failed&#x60;; a position the broker refuses, or a request that fails, does not stop the rest. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the requests started, the key stays used, and the same key is then refused with 409: read the orders and positions first. A position in &#x60;failed&#x60; with &#x60;may_have_been_sent&#x60; false got no exit order and is still open; with &#x60;may_have_been_sent&#x60; true the request failed and its exit order may still have been placed, so read the orders before closing it again with &#x60;DELETE /v1/connection-accounts/{id}/positions/{symbol}&#x60;. A position that another request is closing at the same moment gets no exit order from this one and is listed in &#x60;failed&#x60; with &#x60;may_have_been_sent&#x60; true, as the other close may place one. If an error stops the close half way the answer is still 200 with &#x60;stopped&#x60; true: &#x60;closed&#x60; holds the exit orders sent, &#x60;unknown_symbols&#x60; the symbols whose exit order may have been placed and &#x60;not_attempted_symbols&#x60; those never tried; the key stays used. An exit order the broker accepted is not a fill: read the orders and positions to confirm. With &#x60;dry_run&#x3D;true&#x60; it lists the positions a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
@@ -1085,7 +1085,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsPositionsCloseAllOutcome</returns>
         public System.Threading.Tasks.Task<ConnectionAccountsPositionsCloseAllOutcome> CloseAllAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsPositionsCloseAllAsync(id, mode, symbols, assetClasses, idempotencyKey, dryRun, cancellationToken);
+            this.api.CloseAllConnectionAccountPositionsAsync(id, mode, symbols, assetClasses, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Get the position of a connection account in a symbol The open position of the account in one symbol, read from the broker now (so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). The symbol is the one of the position as &#x60;GET /v1/connection-accounts/{id}/positions&#x60; shows it, written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair, an option with its space URL encoded); the answer always has the canonical symbol. A path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only, and a position of another class is a 404 &#x60;position_not_found&#x60;. An account with no open position in the symbol is a 404 &#x60;position_not_found&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -1097,7 +1097,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <returns>Position</returns>
         public Position Get(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default) =>
-            this.api.ConnectionAccountsPositionsGet(id, symbol, mode, assetClass);
+            this.api.GetConnectionAccountPosition(id, symbol, mode, assetClass);
 
         /// <summary>
         /// Get the position of a connection account in a symbol The open position of the account in one symbol, read from the broker now (so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). The symbol is the one of the position as &#x60;GET /v1/connection-accounts/{id}/positions&#x60; shows it, written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair, an option with its space URL encoded); the answer always has the canonical symbol. A path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only, and a position of another class is a 404 &#x60;position_not_found&#x60;. An account with no open position in the symbol is a 404 &#x60;position_not_found&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -1110,7 +1110,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Position</returns>
         public System.Threading.Tasks.Task<Position> GetAsync(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsPositionsGetAsync(id, symbol, mode, assetClass, cancellationToken);
+            this.api.GetConnectionAccountPositionAsync(id, symbol, mode, assetClass, cancellationToken);
 
         /// <summary>
         /// List the positions of a connection account The open positions the broker reports for the account, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). The broker answers with one list, which is cut into pages: a page read later is cut from a fresh list, so positions that changed in between can move between pages. Quantities and amounts are decimal strings.  Needs the &#x60;read:trading&#x60; scope.
@@ -1125,7 +1125,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>PositionList</returns>
         public PositionList List(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? quoteCurrency = default, int? limit = default, string? cursor = default) =>
-            this.api.ConnectionAccountsPositionsList(id, mode, symbols, assetClasses, quoteCurrency, limit, cursor);
+            this.api.ListConnectionAccountPositions(id, mode, symbols, assetClasses, quoteCurrency, limit, cursor);
 
         /// <summary>
         /// List the positions of a connection account The open positions the broker reports for the account, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). The broker answers with one list, which is cut into pages: a page read later is cut from a fresh list, so positions that changed in between can move between pages. Quantities and amounts are decimal strings.  Needs the &#x60;read:trading&#x60; scope.
@@ -1141,7 +1141,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of PositionList</returns>
         public System.Threading.Tasks.Task<PositionList> ListAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? quoteCurrency = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsPositionsListAsync(id, mode, symbols, assetClasses, quoteCurrency, limit, cursor, cancellationToken);
+            this.api.ListConnectionAccountPositionsAsync(id, mode, symbols, assetClasses, quoteCurrency, limit, cursor, cancellationToken);
     }
 
     /// <summary>The operations of the "Quotes" group of the API.</summary>
@@ -1164,7 +1164,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>Quote</returns>
         public Quote Get(Guid id, string symbol, TickerAssetClass? assetClass = default, TradingMode? mode = default) =>
-            this.api.ConnectionAccountsQuotesGet(id, symbol, assetClass, mode);
+            this.api.GetConnectionAccountQuote(id, symbol, assetClass, mode);
 
         /// <summary>
         /// Get a quote The broker&#39;s own current quote of one symbol, read from the broker now (never cached, so it counts against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). &#x60;symbol&#x60; is a query parameter, so a space, a slash or a &#x60;!&#x60; in it is allowed once the URL is encoded. It works for stocks, OCC options, index options, futures and crypto. &#x60;bid&#x60;, &#x60;ask&#x60;, &#x60;last&#x60; and &#x60;mark&#x60; are decimal strings, null when the broker sent none; a broker that reports only a last price repeats it as bid and ask. &#x60;time&#x60; is when the broker says the quote was made and &#x60;status&#x60; says whether it is &#x60;realtime&#x60; or &#x60;delayed&#x60; (&#x60;unknown&#x60; when the broker does not say): compare &#x60;time&#x60; with the clock to judge how fresh it is. A broker without a quote API is a 422 and a symbol it has no quote for a 404, never a guessed price.  Needs the &#x60;read:trading&#x60; scope.
@@ -1177,7 +1177,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Quote</returns>
         public System.Threading.Tasks.Task<Quote> GetAsync(Guid id, string symbol, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsQuotesGetAsync(id, symbol, assetClass, mode, cancellationToken);
+            this.api.GetConnectionAccountQuoteAsync(id, symbol, assetClass, mode, cancellationToken);
 
         /// <summary>
         /// Get quotes The broker&#39;s own current quotes of up to 25 symbols in one read, read from the broker now (never cached, so it counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Each quote is the same object as &#x60;GET .../quote&#x60;. A symbol the broker has no quote for is not an error: it is listed in &#x60;missing&#x60;, and the quotes it did return still come back, in the order asked. A symbol asked twice is quoted once. A broker without a quote API is a 422, and a symbol that cannot be read, or more than 25, a 422 on &#x60;symbols&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -1189,7 +1189,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <returns>QuoteList</returns>
         public QuoteList List(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default) =>
-            this.api.ConnectionAccountsQuotesList(id, symbols, assetClass, mode);
+            this.api.ListConnectionAccountQuotes(id, symbols, assetClass, mode);
 
         /// <summary>
         /// Get quotes The broker&#39;s own current quotes of up to 25 symbols in one read, read from the broker now (never cached, so it counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account). Each quote is the same object as &#x60;GET .../quote&#x60;. A symbol the broker has no quote for is not an error: it is listed in &#x60;missing&#x60;, and the quotes it did return still come back, in the order asked. A symbol asked twice is quoted once. A broker without a quote API is a 422, and a symbol that cannot be read, or more than 25, a 422 on &#x60;symbols&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -1202,7 +1202,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of QuoteList</returns>
         public System.Threading.Tasks.Task<QuoteList> ListAsync(Guid id, string symbols, TickerAssetClass? assetClass = default, TradingMode? mode = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.ConnectionAccountsQuotesListAsync(id, symbols, assetClass, mode, cancellationToken);
+            this.api.ListConnectionAccountQuotesAsync(id, symbols, assetClass, mode, cancellationToken);
     }
 
     /// <summary>The operations of the "Signals" group of the API.</summary>
@@ -1222,7 +1222,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="buildSignalInput"></param>
         /// <returns>SignalBuild</returns>
         public SignalBuild Build(BuildSignalInput buildSignalInput) =>
-            this.api.SignalsBuild(buildSignalInput);
+            this.api.BuildSignal(buildSignalInput);
 
         /// <summary>
         /// Build a signal alert Builds the text to paste into an alert from a signal &#x60;payload&#x60; (answered as the payload TradersPost reads): with &#x60;source&#x60; &#x60;tradingview&#x60; (the default) the dynamic fields are TradingView placeholders, with &#x60;generic&#x60; it is the literal JSON. It sends nothing and takes no Idempotency-Key. A payload that is not complete or not valid is not refused: the alert is built and the answer says &#x60;valid&#x60; and lists the mistakes in &#x60;errors&#x60;, exactly as the dry run of &#x60;POST /v1/signals&#x60; does. With &#x60;dry_run&#x3D;true&#x60; there it also shows what sending would do.  Needs the &#x60;read:trading&#x60; scope.
@@ -1232,7 +1232,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SignalBuild</returns>
         public System.Threading.Tasks.Task<SignalBuild> BuildAsync(BuildSignalInput buildSignalInput, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.SignalsBuildAsync(buildSignalInput, cancellationToken);
+            this.api.BuildSignalAsync(buildSignalInput, cancellationToken);
 
         /// <summary>
         /// Get a signal One signal a webhook of the account received, with how it was answered. Read the trades it made with &#x60;GET /v1/trades&#x60; and match &#x60;signal_id&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -1241,7 +1241,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="id">The id of the signal.</param>
         /// <returns>Signal</returns>
         public Signal Get(Guid id) =>
-            this.api.SignalsGet(id);
+            this.api.GetSignal(id);
 
         /// <summary>
         /// Get a signal One signal a webhook of the account received, with how it was answered. Read the trades it made with &#x60;GET /v1/trades&#x60; and match &#x60;signal_id&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -1251,7 +1251,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Signal</returns>
         public System.Threading.Tasks.Task<Signal> GetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.SignalsGetAsync(id, cancellationToken);
+            this.api.GetSignalAsync(id, cancellationToken);
 
         /// <summary>
         /// List signals The signals the webhooks of the account received, newest first, with how each was answered. A signal that was sent to the webhook of a strategy and one that was sent with &#x60;POST /v1/signals&#x60; are the same thing. Narrow them with &#x60;strategy_id&#x60;, &#x60;webhook_id&#x60;, &#x60;symbol&#x60;, &#x60;status&#x60; (&#x60;success&#x60; or &#x60;failed&#x60;), &#x60;asset_class&#x60; and a window of time (&#x60;date_range&#x60;, with &#x60;start&#x60; and &#x60;end&#x60; for &#x60;custom&#x60;). The payload is what the alert sent, with any member that looks like a secret hidden; the raw request is never part of it. Each signal also carries who sent it: &#x60;ip&#x60;, &#x60;user_agent&#x60; and, when known, &#x60;sent_by&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -1269,7 +1269,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>SignalList</returns>
         public SignalList List(Guid? strategyId = default, Guid? webhookId = default, string? symbol = default, string? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, int? limit = default, string? cursor = default) =>
-            this.api.SignalsList(strategyId, webhookId, symbol, status, assetClass, dateRange, start, end, limit, cursor);
+            this.api.ListSignals(strategyId, webhookId, symbol, status, assetClass, dateRange, start, end, limit, cursor);
 
         /// <summary>
         /// List signals The signals the webhooks of the account received, newest first, with how each was answered. A signal that was sent to the webhook of a strategy and one that was sent with &#x60;POST /v1/signals&#x60; are the same thing. Narrow them with &#x60;strategy_id&#x60;, &#x60;webhook_id&#x60;, &#x60;symbol&#x60;, &#x60;status&#x60; (&#x60;success&#x60; or &#x60;failed&#x60;), &#x60;asset_class&#x60; and a window of time (&#x60;date_range&#x60;, with &#x60;start&#x60; and &#x60;end&#x60; for &#x60;custom&#x60;). The payload is what the alert sent, with any member that looks like a secret hidden; the raw request is never part of it. Each signal also carries who sent it: &#x60;ip&#x60;, &#x60;user_agent&#x60; and, when known, &#x60;sent_by&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -1288,7 +1288,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SignalList</returns>
         public System.Threading.Tasks.Task<SignalList> ListAsync(Guid? strategyId = default, Guid? webhookId = default, string? symbol = default, string? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.SignalsListAsync(strategyId, webhookId, symbol, status, assetClass, dateRange, start, end, limit, cursor, cancellationToken);
+            this.api.ListSignalsAsync(strategyId, webhookId, symbol, status, assetClass, dateRange, start, end, limit, cursor, cancellationToken);
 
         /// <summary>
         /// Submit a signal Sends a signal to a strategy of the account, the same as an alert to its webhook. It goes to every enabled subscription of the strategy, paper and live, so the token needs the trading write scope of every side the strategy reaches: &#x60;write:trading:live&#x60; for a strategy with live subscriptions and &#x60;write:trading:paper&#x60; for one with paper subscriptions, and &#x60;write:trading:paper&#x60; at least when it has none. It needs no &#x60;write:config&#x60;. The signal is logged with the address of the client that sent it (&#x60;ip&#x60;). The trades it makes come later: read them with &#x60;GET /v1/trades&#x60; and match &#x60;signal_id&#x60;. A payload with mistakes is refused with 422 &#x60;invalid_payload&#x60;, whose &#x60;errors&#x60; are exactly the &#x60;errors&#x60; of the dry run (a &#x60;code&#x60;, a &#x60;title&#x60; and a &#x60;description&#x60; for each). A valid payload is always accepted and recorded with 201, even when it makes no trade (no subscription takes the ticker, or the subscriptions are disabled or paused): the &#x60;result&#x60; has the &#x60;signal&#x60; and no trades, and the dry run says why in &#x60;no_trade_reason&#x60;. &#x60;verification&#x60; is never confirmed here, only a broker confirms. With &#x60;dry_run&#x3D;true&#x60; it sends nothing, reserves no key and answers 200 with, as the &#x60;preview&#x60;, whether TradersPost would accept the payload: &#x60;valid&#x60;, the &#x60;errors&#x60; (a code, a title and a description for each mistake), the &#x60;payload&#x60; as TradersPost reads it and, for a valid payload sent to a strategy, the &#x60;plan&#x60;: what would be sent, to which sides, and what the signal would do on each subscription of the strategy (the first 50): whether it would be sent by itself, what it does differently than asked (&#x60;messages&#x60;) or why it gets no trade. No order is planned, and positions and orders at the broker are not read, so a trade the real call rejects because of what the account holds (&#x60;position_already_open&#x60;) shows no reason in the preview. All of it is the &#x60;preview&#x60; of the answer. A payload with mistakes is still a 200 with &#x60;plan&#x60; null. &#x60;strategy_id&#x60; may be left out of a dry run only, to validate a payload alone (no &#x60;plan&#x60;); a field that does not fit the schema is a 422 as for the real call. It needs the same scopes as the real call. A broker without quotes needs a price in the signal to be planned (&#x60;price_required&#x60;).  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1299,7 +1299,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SignalsSubmitPreviewed</returns>
         public SignalsSubmitPreviewed Submit(SubmitSignalInput submitSignalInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.SignalsSubmit(submitSignalInput, idempotencyKey, dryRun);
+            this.api.SubmitSignal(submitSignalInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Submit a signal Sends a signal to a strategy of the account, the same as an alert to its webhook. It goes to every enabled subscription of the strategy, paper and live, so the token needs the trading write scope of every side the strategy reaches: &#x60;write:trading:live&#x60; for a strategy with live subscriptions and &#x60;write:trading:paper&#x60; for one with paper subscriptions, and &#x60;write:trading:paper&#x60; at least when it has none. It needs no &#x60;write:config&#x60;. The signal is logged with the address of the client that sent it (&#x60;ip&#x60;). The trades it makes come later: read them with &#x60;GET /v1/trades&#x60; and match &#x60;signal_id&#x60;. A payload with mistakes is refused with 422 &#x60;invalid_payload&#x60;, whose &#x60;errors&#x60; are exactly the &#x60;errors&#x60; of the dry run (a &#x60;code&#x60;, a &#x60;title&#x60; and a &#x60;description&#x60; for each). A valid payload is always accepted and recorded with 201, even when it makes no trade (no subscription takes the ticker, or the subscriptions are disabled or paused): the &#x60;result&#x60; has the &#x60;signal&#x60; and no trades, and the dry run says why in &#x60;no_trade_reason&#x60;. &#x60;verification&#x60; is never confirmed here, only a broker confirms. With &#x60;dry_run&#x3D;true&#x60; it sends nothing, reserves no key and answers 200 with, as the &#x60;preview&#x60;, whether TradersPost would accept the payload: &#x60;valid&#x60;, the &#x60;errors&#x60; (a code, a title and a description for each mistake), the &#x60;payload&#x60; as TradersPost reads it and, for a valid payload sent to a strategy, the &#x60;plan&#x60;: what would be sent, to which sides, and what the signal would do on each subscription of the strategy (the first 50): whether it would be sent by itself, what it does differently than asked (&#x60;messages&#x60;) or why it gets no trade. No order is planned, and positions and orders at the broker are not read, so a trade the real call rejects because of what the account holds (&#x60;position_already_open&#x60;) shows no reason in the preview. All of it is the &#x60;preview&#x60; of the answer. A payload with mistakes is still a 200 with &#x60;plan&#x60; null. &#x60;strategy_id&#x60; may be left out of a dry run only, to validate a payload alone (no &#x60;plan&#x60;); a field that does not fit the schema is a 422 as for the real call. It needs the same scopes as the real call. A broker without quotes needs a price in the signal to be planned (&#x60;price_required&#x60;).  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1311,7 +1311,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SignalsSubmitPreviewed</returns>
         public System.Threading.Tasks.Task<SignalsSubmitPreviewed> SubmitAsync(SubmitSignalInput submitSignalInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.SignalsSubmitAsync(submitSignalInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.SubmitSignalAsync(submitSignalInput, idempotencyKey, dryRun, cancellationToken);
     }
 
     /// <summary>The operations of the "Strategies" group of the API.</summary>
@@ -1333,7 +1333,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>StrategiesCreatePreviewed</returns>
         public StrategiesCreatePreviewed Create(CreateStrategyInput createStrategyInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.StrategiesCreate(createStrategyInput, idempotencyKey, dryRun);
+            this.api.CreateStrategy(createStrategyInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Create a strategy Creates a strategy with its webhook. With &#x60;dry_run&#x3D;true&#x60; it saves nothing and answers the strategy as it would be created (the same object the write answers, but its id, webhook and app_url are placeholders that do not exist: the real create makes new ones). Live trading is never implied: &#x60;allow_live_trading&#x60; is false unless you send true. It is only a setting and needs no live scope; connecting a live account to a subscription is what needs &#x60;write:trading:live&#x60;. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs the write:trading:paper scope, as changing them on an update does. There is no check against a duplicate: a create that runs twice makes two strategies. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the strategies first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;.
@@ -1345,7 +1345,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategiesCreatePreviewed</returns>
         public System.Threading.Tasks.Task<StrategiesCreatePreviewed> CreateAsync(CreateStrategyInput createStrategyInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.StrategiesCreateAsync(createStrategyInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.CreateStrategyAsync(createStrategyInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Delete a strategy Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1356,7 +1356,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>StrategiesDeleteOutcome</returns>
         public StrategiesDeleteOutcome Delete(Guid id, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.StrategiesDelete(id, idempotencyKey, dryRun);
+            this.api.DeleteStrategy(id, idempotencyKey, dryRun);
 
         /// <summary>
         /// Delete a strategy Deletes the strategy and the subscriptions that go with it. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1368,7 +1368,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategiesDeleteOutcome</returns>
         public System.Threading.Tasks.Task<StrategiesDeleteOutcome> DeleteAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.StrategiesDeleteAsync(id, idempotencyKey, dryRun, cancellationToken);
+            this.api.DeleteStrategyAsync(id, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Remove access to a strategy Removes up to 100 grants of access to the strategy, named by the ids &#x60;GET /v1/strategies/{id}/access&#x60; returns. The subscriptions those accounts have turned on to the strategy are turned off and each account is told; a dry run counts them. Removing access is always allowed. Ids that are not a grant of this strategy are reported in &#x60;not_found&#x60; and the others are removed; when none is, the call is a 404.  Needs the &#x60;write:config&#x60; scope.
@@ -1380,7 +1380,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>StrategiesAccessDeleteManyOutcome</returns>
         public StrategiesAccessDeleteManyOutcome DeleteAccessMany(Guid id, IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.StrategiesAccessDeleteMany(id, idsInput, idempotencyKey, dryRun);
+            this.api.DeleteStrategyAccesses(id, idsInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Remove access to a strategy Removes up to 100 grants of access to the strategy, named by the ids &#x60;GET /v1/strategies/{id}/access&#x60; returns. The subscriptions those accounts have turned on to the strategy are turned off and each account is told; a dry run counts them. Removing access is always allowed. Ids that are not a grant of this strategy are reported in &#x60;not_found&#x60; and the others are removed; when none is, the call is a 404.  Needs the &#x60;write:config&#x60; scope.
@@ -1393,7 +1393,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategiesAccessDeleteManyOutcome</returns>
         public System.Threading.Tasks.Task<StrategiesAccessDeleteManyOutcome> DeleteAccessManyAsync(Guid id, IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.StrategiesAccessDeleteManyAsync(id, idsInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.DeleteStrategyAccessesAsync(id, idsInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Delete several strategies Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1404,7 +1404,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>StrategiesDeleteManyOutcome</returns>
         public StrategiesDeleteManyOutcome DeleteMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.StrategiesDeleteMany(idsInput, idempotencyKey, dryRun);
+            this.api.DeleteStrategies(idsInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Delete several strategies Deletes up to 100 strategies and the subscriptions that go with them. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1416,7 +1416,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategiesDeleteManyOutcome</returns>
         public System.Threading.Tasks.Task<StrategiesDeleteManyOutcome> DeleteManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.StrategiesDeleteManyAsync(idsInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.DeleteStrategiesAsync(idsInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Disable a strategy Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1427,7 +1427,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>StrategiesDisableOutcome</returns>
         public StrategiesDisableOutcome Disable(Guid id, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.StrategiesDisable(id, idempotencyKey, dryRun);
+            this.api.DisableStrategy(id, idempotencyKey, dryRun);
 
         /// <summary>
         /// Disable a strategy Turns the strategy off. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1439,7 +1439,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategiesDisableOutcome</returns>
         public System.Threading.Tasks.Task<StrategiesDisableOutcome> DisableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.StrategiesDisableAsync(id, idempotencyKey, dryRun, cancellationToken);
+            this.api.DisableStrategyAsync(id, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Disable several strategies Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1450,7 +1450,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>StrategiesDisableManyOutcome</returns>
         public StrategiesDisableManyOutcome DisableMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.StrategiesDisableMany(idsInput, idempotencyKey, dryRun);
+            this.api.DisableStrategies(idsInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Disable several strategies Turns up to 100 strategies off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1462,7 +1462,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategiesDisableManyOutcome</returns>
         public System.Threading.Tasks.Task<StrategiesDisableManyOutcome> DisableManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.StrategiesDisableManyAsync(idsInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.DisableStrategiesAsync(idsInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Enable a strategy Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1473,7 +1473,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>StrategiesEnableOutcome</returns>
         public StrategiesEnableOutcome Enable(Guid id, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.StrategiesEnable(id, idempotencyKey, dryRun);
+            this.api.EnableStrategy(id, idempotencyKey, dryRun);
 
         /// <summary>
         /// Enable a strategy Turns the strategy on. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1485,7 +1485,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategiesEnableOutcome</returns>
         public System.Threading.Tasks.Task<StrategiesEnableOutcome> EnableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.StrategiesEnableAsync(id, idempotencyKey, dryRun, cancellationToken);
+            this.api.EnableStrategyAsync(id, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Enable several strategies Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1496,7 +1496,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>StrategiesEnableManyOutcome</returns>
         public StrategiesEnableManyOutcome EnableMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.StrategiesEnableMany(idsInput, idempotencyKey, dryRun);
+            this.api.EnableStrategies(idsInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Enable several strategies Turns up to 100 strategies on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions of the strategies trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1508,7 +1508,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategiesEnableManyOutcome</returns>
         public System.Threading.Tasks.Task<StrategiesEnableManyOutcome> EnableManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.StrategiesEnableManyAsync(idsInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.EnableStrategiesAsync(idsInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Get a strategy One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
@@ -1517,7 +1517,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="id">The id of the strategy.</param>
         /// <returns>Strategy</returns>
         public Strategy Get(Guid id) =>
-            this.api.StrategiesGet(id);
+            this.api.GetStrategy(id);
 
         /// <summary>
         /// Get a strategy One strategy of the account, with its webhook and trade configuration. A strategy of another account that you may subscribe to (see &#x60;owned&#x3D;false&#x60; on the list) is returned too, with &#x60;owned&#x60; false and its owner&#39;s setup null; any other strategy is a 404.  Needs the &#x60;read:trading&#x60; scope.
@@ -1527,7 +1527,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Strategy</returns>
         public System.Threading.Tasks.Task<Strategy> GetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.StrategiesGetAsync(id, cancellationToken);
+            this.api.GetStrategyAsync(id, cancellationToken);
 
         /// <summary>
         /// Get a strategy webhook address The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1536,7 +1536,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="id">The id of the strategy.</param>
         /// <returns>WebhookUrl</returns>
         public WebhookUrl GetWebhook(Guid id) =>
-            this.api.StrategiesWebhookGet(id);
+            this.api.GetStrategyWebhook(id);
 
         /// <summary>
         /// Get a strategy webhook address The address signals are sent to for the strategy: anyone who has it can send the strategy a signal without a credential, so it is a secret, and reading it needs what sending a signal needs. It needs the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does: &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. It is never part of the strategy itself. Keep it out of logs and shared documents; &#x60;POST /v1/strategies/{id}/rotate-webhook&#x60; replaces it with a new one and stops the old one working.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1546,7 +1546,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of WebhookUrl</returns>
         public System.Threading.Tasks.Task<WebhookUrl> GetWebhookAsync(Guid id, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.StrategiesWebhookGetAsync(id, cancellationToken);
+            this.api.GetStrategyWebhookAsync(id, cancellationToken);
 
         /// <summary>
         /// Give accounts access to a strategy Gives the accounts with these email addresses access to the strategy, as the app does: at most 25 addresses, each that has an account is given access and emailed, and the answer never says which do or already had access (a very long list of lookups is refused for a while with a 429). It needs Strategy Templates or Strategy Subscribing on the plan and a completed account setup to share with more people; a refusal says what is missing. Other accounts always run a shared strategy independently in their own accounts.  Needs the &#x60;write:config&#x60; scope.
@@ -1558,7 +1558,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>StrategiesAccessGrantOutcome</returns>
         public StrategiesAccessGrantOutcome GrantAccess(Guid id, GrantStrategyAccessInput grantStrategyAccessInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.StrategiesAccessGrant(id, grantStrategyAccessInput, idempotencyKey, dryRun);
+            this.api.GrantStrategyAccess(id, grantStrategyAccessInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Give accounts access to a strategy Gives the accounts with these email addresses access to the strategy, as the app does: at most 25 addresses, each that has an account is given access and emailed, and the answer never says which do or already had access (a very long list of lookups is refused for a while with a 429). It needs Strategy Templates or Strategy Subscribing on the plan and a completed account setup to share with more people; a refusal says what is missing. Other accounts always run a shared strategy independently in their own accounts.  Needs the &#x60;write:config&#x60; scope.
@@ -1571,7 +1571,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategiesAccessGrantOutcome</returns>
         public System.Threading.Tasks.Task<StrategiesAccessGrantOutcome> GrantAccessAsync(Guid id, GrantStrategyAccessInput grantStrategyAccessInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.StrategiesAccessGrantAsync(id, grantStrategyAccessInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.GrantStrategyAccessAsync(id, grantStrategyAccessInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// List strategies The strategies of the account, each with its webhook (the address signals are sent to is a secret and has its own endpoint, &#x60;GET /v1/strategies/{id}/webhook&#x60;) and the trade configuration its subscriptions start from. Narrow them with &#x60;name&#x60;, &#x60;symbol&#x60;, &#x60;webhook_id&#x60;, &#x60;allow_any_ticker&#x60;, &#x60;asset_class&#x60;, &#x60;enabled&#x60; and &#x60;visibility&#x60;, order them with &#x60;order_by&#x60; (default &#x60;newest_first&#x60;, whatever sort the web app shows), and send &#x60;fields&#x60; to get only some of the members of each strategy (&#x60;id&#x60; and the ones named; &#x60;trade_configuration&#x60; is the heavy one, and is not worked out when it is left out); a &#x60;webhook_id&#x60; that is not on the account is a 404. Pass &#x60;owned&#x3D;false&#x60; to list instead the strategies of other accounts that you may subscribe to (the public ones and the ones whose owner gave you access): the same shape with &#x60;owned&#x60; false and everything that is its owner&#39;s setup (&#x60;published&#x60;, &#x60;defaults&#x60;, &#x60;allow_batch_signals&#x60;, &#x60;trade_locking_enabled&#x60;, &#x60;webhook&#x60;, &#x60;trade_configuration&#x60;) null, narrowed by &#x60;name&#x60;, &#x60;asset_class&#x60; and &#x60;enabled&#x60; only. Subscribe to one with &#x60;POST /v1/subscriptions&#x60;; it can not be changed here.  Needs the &#x60;read:trading&#x60; scope.
@@ -1591,7 +1591,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>StrategyList</returns>
         public StrategyList List(bool? owned = default, string? name = default, string? symbol = default, Guid? webhookId = default, bool? allowAnyTicker = default, TickerAssetClass? assetClass = default, bool? enabled = default, string? visibility = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default) =>
-            this.api.StrategiesList(owned, name, symbol, webhookId, allowAnyTicker, assetClass, enabled, visibility, orderBy, fields, limit, cursor);
+            this.api.ListStrategies(owned, name, symbol, webhookId, allowAnyTicker, assetClass, enabled, visibility, orderBy, fields, limit, cursor);
 
         /// <summary>
         /// List strategies The strategies of the account, each with its webhook (the address signals are sent to is a secret and has its own endpoint, &#x60;GET /v1/strategies/{id}/webhook&#x60;) and the trade configuration its subscriptions start from. Narrow them with &#x60;name&#x60;, &#x60;symbol&#x60;, &#x60;webhook_id&#x60;, &#x60;allow_any_ticker&#x60;, &#x60;asset_class&#x60;, &#x60;enabled&#x60; and &#x60;visibility&#x60;, order them with &#x60;order_by&#x60; (default &#x60;newest_first&#x60;, whatever sort the web app shows), and send &#x60;fields&#x60; to get only some of the members of each strategy (&#x60;id&#x60; and the ones named; &#x60;trade_configuration&#x60; is the heavy one, and is not worked out when it is left out); a &#x60;webhook_id&#x60; that is not on the account is a 404. Pass &#x60;owned&#x3D;false&#x60; to list instead the strategies of other accounts that you may subscribe to (the public ones and the ones whose owner gave you access): the same shape with &#x60;owned&#x60; false and everything that is its owner&#39;s setup (&#x60;published&#x60;, &#x60;defaults&#x60;, &#x60;allow_batch_signals&#x60;, &#x60;trade_locking_enabled&#x60;, &#x60;webhook&#x60;, &#x60;trade_configuration&#x60;) null, narrowed by &#x60;name&#x60;, &#x60;asset_class&#x60; and &#x60;enabled&#x60; only. Subscribe to one with &#x60;POST /v1/subscriptions&#x60;; it can not be changed here.  Needs the &#x60;read:trading&#x60; scope.
@@ -1612,7 +1612,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategyList</returns>
         public System.Threading.Tasks.Task<StrategyList> ListAsync(bool? owned = default, string? name = default, string? symbol = default, Guid? webhookId = default, bool? allowAnyTicker = default, TickerAssetClass? assetClass = default, bool? enabled = default, string? visibility = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.StrategiesListAsync(owned, name, symbol, webhookId, allowAnyTicker, assetClass, enabled, visibility, orderBy, fields, limit, cursor, cancellationToken);
+            this.api.ListStrategiesAsync(owned, name, symbol, webhookId, allowAnyTicker, assetClass, enabled, visibility, orderBy, fields, limit, cursor, cancellationToken);
 
         /// <summary>
         /// List the accounts that have access to a strategy The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
@@ -1623,7 +1623,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>StrategyAccessList</returns>
         public StrategyAccessList ListAccess(Guid id, int? limit = default, string? cursor = default) =>
-            this.api.StrategiesAccessList(id, limit, cursor);
+            this.api.ListStrategyAccess(id, limit, cursor);
 
         /// <summary>
         /// List the accounts that have access to a strategy The accounts given access to the strategy, newest first, each with the id of its grant to pass to &#x60;POST /v1/strategies/{id}/access/delete&#x60;. An account with access runs the strategy independently in its own accounts.  Needs the &#x60;read:trading&#x60; scope.
@@ -1635,7 +1635,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategyAccessList</returns>
         public System.Threading.Tasks.Task<StrategyAccessList> ListAccessAsync(Guid id, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.StrategiesAccessListAsync(id, limit, cursor, cancellationToken);
+            this.api.ListStrategyAccessAsync(id, limit, cursor, cancellationToken);
 
         /// <summary>
         /// Rotate a strategy webhook address Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1646,7 +1646,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>StrategiesWebhookRotateOutcome</returns>
         public StrategiesWebhookRotateOutcome RotateWebhook(Guid id, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.StrategiesWebhookRotate(id, idempotencyKey, dryRun);
+            this.api.RotateStrategyWebhook(id, idempotencyKey, dryRun);
 
         /// <summary>
         /// Rotate a strategy webhook address Gives the strategy a new webhook address and stops the old one working. The new address is in the answer, and it is also what &#x60;GET /v1/strategies/{id}/webhook&#x60; returns from now on. It is a secret: anyone who has it can send the strategy a signal without a credential, so rotating it needs what reading it needs: the &#x60;write:config&#x60; scope and the trading write scope of every side the strategy trades on, as &#x60;POST /v1/signals&#x60; does (&#x60;write:trading:paper&#x60; at least). With &#x60;dry_run&#x3D;true&#x60; it rotates nothing and needs the same scopes.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1658,7 +1658,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategiesWebhookRotateOutcome</returns>
         public System.Threading.Tasks.Task<StrategiesWebhookRotateOutcome> RotateWebhookAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.StrategiesWebhookRotateAsync(id, idempotencyKey, dryRun, cancellationToken);
+            this.api.RotateStrategyWebhookAsync(id, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Update a strategy Only the members sent change. To switch &#x60;quantity_calculation_method&#x60;, send the new method with its value and the previous method&#39;s member as &#x60;null&#x60; in the same call (&#x60;quantity: null&#x60; when leaving &#x60;fixed_quantity&#x60;). A strategy that has live subscriptions, or paper ones that submit by themselves, hands every change of its trade settings, tickers and flags down to them, so changing any member but &#x60;name&#x60;, &#x60;description&#x60;, &#x60;style&#x60;, &#x60;notifications_choice&#x60; and &#x60;emails_to_notify&#x60; also needs the write:trading:live scope for the live ones and write:trading:paper for those paper ones (as MCP does, and also with &#x60;dry_run&#x3D;true&#x60;); a strategy without such subscriptions needs only write:config. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs what sending the strategy a signal needs (as &#x60;POST /v1/signals&#x60; and reading the webhook address do): &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. A strategy hands its settings down only while &#x60;defaults&#x60; is true, and only to your own subscriptions that follow it (&#x60;synced_with_strategy&#x60;, the default of a subscription made while &#x60;defaults&#x60; was true until its own settings are edited); each takes every setting the strategy has except what its broker cannot use. &#x60;synced_subscriptions&#x60; lists the ids of those whose settings the change alters, in the answer and in &#x60;preview&#x60;. With &#x60;dry_run&#x3D;true&#x60; it changes nothing and answers the strategy as it would be after the change (the same object the write answers), &#x60;changed&#x60;, the members whose value would change, including ones that were not sent, and &#x60;synced_subscriptions&#x60;.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1670,7 +1670,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="updateStrategyInput"> (optional)</param>
         /// <returns>StrategiesUpdateOutcome</returns>
         public StrategiesUpdateOutcome Update(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateStrategyInput? updateStrategyInput = default) =>
-            this.api.StrategiesUpdate(id, idempotencyKey, dryRun, updateStrategyInput);
+            this.api.UpdateStrategy(id, idempotencyKey, dryRun, updateStrategyInput);
 
         /// <summary>
         /// Update a strategy Only the members sent change. To switch &#x60;quantity_calculation_method&#x60;, send the new method with its value and the previous method&#39;s member as &#x60;null&#x60; in the same call (&#x60;quantity: null&#x60; when leaving &#x60;fixed_quantity&#x60;). A strategy that has live subscriptions, or paper ones that submit by themselves, hands every change of its trade settings, tickers and flags down to them, so changing any member but &#x60;name&#x60;, &#x60;description&#x60;, &#x60;style&#x60;, &#x60;notifications_choice&#x60; and &#x60;emails_to_notify&#x60; also needs the write:trading:live scope for the live ones and write:trading:paper for those paper ones (as MCP does, and also with &#x60;dry_run&#x3D;true&#x60;); a strategy without such subscriptions needs only write:config. Sending any of &#x60;allowed_sender&#x60;, &#x60;limit_to_ip_addresses&#x60;, &#x60;allow_any_ticker&#x60; or &#x60;tickers&#x60;, which decide which signals the webhook accepts, also needs what sending the strategy a signal needs (as &#x60;POST /v1/signals&#x60; and reading the webhook address do): &#x60;write:trading:live&#x60; for a strategy with live subscriptions, &#x60;write:trading:paper&#x60; for one with paper subscriptions that submit by themselves, and &#x60;write:trading:paper&#x60; at least when it has none. A strategy hands its settings down only while &#x60;defaults&#x60; is true, and only to your own subscriptions that follow it (&#x60;synced_with_strategy&#x60;, the default of a subscription made while &#x60;defaults&#x60; was true until its own settings are edited); each takes every setting the strategy has except what its broker cannot use. &#x60;synced_subscriptions&#x60; lists the ids of those whose settings the change alters, in the answer and in &#x60;preview&#x60;. With &#x60;dry_run&#x3D;true&#x60; it changes nothing and answers the strategy as it would be after the change (the same object the write answers), &#x60;changed&#x60;, the members whose value would change, including ones that were not sent, and &#x60;synced_subscriptions&#x60;.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1683,7 +1683,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StrategiesUpdateOutcome</returns>
         public System.Threading.Tasks.Task<StrategiesUpdateOutcome> UpdateAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateStrategyInput? updateStrategyInput = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.StrategiesUpdateAsync(id, idempotencyKey, dryRun, updateStrategyInput, cancellationToken);
+            this.api.UpdateStrategyAsync(id, idempotencyKey, dryRun, updateStrategyInput, cancellationToken);
     }
 
     /// <summary>The operations of the "Streaming" group of the API.</summary>
@@ -1703,7 +1703,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="createStreamingSessionInput"> (optional)</param>
         /// <returns>StreamingSession</returns>
         public StreamingSession Open(CreateStreamingSessionInput? createStreamingSessionInput = default) =>
-            this.api.StreamingSessionsCreate(createStreamingSessionInput);
+            this.api.CreateStreamingSession(createStreamingSessionInput);
 
         /// <summary>
         /// Open a streaming session Opens the real-time connections of an API client. It answers with one endpoint for each kind of data the credential&#39;s scopes allow, each with its own &#x60;url&#x60; (use it exactly as given, it can change) and &#x60;ticket&#x60;: &#x60;endpoints.market&#x60; (&#x60;stream:market&#x60;) carries quotes, for broker accounts and for market data sources, and &#x60;endpoints.trading&#x60; (&#x60;stream:trading&#x60;) carries the orders and positions of broker accounts. A credential with only one of the scopes gets only that endpoint. Open one WebSocket on each endpoint you use, with the ticket of that endpoint within 60 seconds: as &#x60;Authorization: Bearer &lt;ticket&gt;&#x60; on the upgrade, or, from a browser, which cannot set headers, as the subprotocol &#x60;ticket.&lt;ticket&gt;&#x60; next to &#x60;traderspost.v1&#x60;. A ticket is single use, is accepted only on its own endpoint and is never placed in the URL. The API credential itself is never sent to the stream. Both endpoints speak the same protocol; a channel sent to the endpoint that does not carry it is refused with &#x60;wrong_endpoint&#x60;. Leave &#x60;accounts&#x60; out to list every broker account of the account that the credential may read (accounts connected later are added), or name the ones you want listed: the selection shapes the &#x60;accounts&#x60; and &#x60;limits&#x60; of this answer only, and does not restrict what a socket can stream, which its own &#x60;accounts&#x60; subscription decides. It needs the &#x60;stream:market&#x60; scope for quotes, the &#x60;stream:trading&#x60; scope for orders and positions, or both; a credential with neither is refused. A session lasts about 15 minutes (&#x60;hello.expires_at&#x60; says exactly when): before it ends, call this again for new tickets and send each as &#x60;reauthorize&#x60; on its endpoint. A connection that never subscribed is closed after 120 seconds, one that pings with an &#x60;id&#x60; is closed after 60 seconds with nothing subscribed or about 75 of silence (&#x60;4410&#x60;): connect again when you have something to watch. The limits in the answer (&#x60;max_message_bytes&#x60; included) come from the plan: &#x60;max_connections&#x60; applies to each endpoint on its own and &#x60;max_symbols&#x60; to the market endpoint. Read them rather than building them in. The stream protocol is documented in the Streaming guide and its AsyncAPI document.  Needs, by what the call acts on, one of: &#x60;stream:market&#x60;; &#x60;stream:trading&#x60;.
@@ -1713,7 +1713,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StreamingSession</returns>
         public System.Threading.Tasks.Task<StreamingSession> OpenAsync(CreateStreamingSessionInput? createStreamingSessionInput = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.StreamingSessionsCreateAsync(createStreamingSessionInput, cancellationToken);
+            this.api.CreateStreamingSessionAsync(createStreamingSessionInput, cancellationToken);
     }
 
     /// <summary>The operations of the "Subscriptions" group of the API.</summary>
@@ -1734,7 +1734,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="checkLiveReadinessInput"> (optional)</param>
         /// <returns>LiveReadiness</returns>
         public LiveReadiness CheckLiveReadiness(Guid id, CheckLiveReadinessInput? checkLiveReadinessInput = default) =>
-            this.api.SubscriptionsLiveReadinessCheck(id, checkLiveReadinessInput);
+            this.api.CheckSubscriptionLiveReadiness(id, checkLiveReadinessInput);
 
         /// <summary>
         /// Check a subscription before it goes live The checklist before a subscription is promoted to live: its sizing, whether the live connection trades the asset class of the strategy, the market hours and the connection it would trade through. It changes nothing. &#x60;ready&#x60; is false when anything is in &#x60;blockers&#x60;, a disabled subscription included, and &#x60;next&#x60; lists what to do about the findings. Once nothing else blocks it, the live broker account is read too: whether it may trade the asset class, and its buying power (&#x60;live_account&#x60;); a call counts once against the broker read limit of 60 requests a minute for each connection account, shared by every token and app of the account, for the connection account it checks. No order is planned. &#x60;connection_id&#x60; defaults to the connection the subscription has now. It takes no Idempotency-Key.  Needs the &#x60;read:trading&#x60; scope.
@@ -1745,7 +1745,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of LiveReadiness</returns>
         public System.Threading.Tasks.Task<LiveReadiness> CheckLiveReadinessAsync(Guid id, CheckLiveReadinessInput? checkLiveReadinessInput = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.SubscriptionsLiveReadinessCheckAsync(id, checkLiveReadinessInput, cancellationToken);
+            this.api.CheckSubscriptionLiveReadinessAsync(id, checkLiveReadinessInput, cancellationToken);
 
         /// <summary>
         /// Check the futures contracts of the subscriptions Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
@@ -1754,7 +1754,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="subscriptionId">Only the tickers of this subscription. Left out, the tickers of every subscription of the account. (optional)</param>
         /// <returns>TickerRolloverCheck</returns>
         public TickerRolloverCheck CheckTickerRollover(Guid? subscriptionId = default) =>
-            this.api.SubscriptionsTickerRolloverCheck(subscriptionId);
+            this.api.CheckSubscriptionTickerRollover(subscriptionId);
 
         /// <summary>
         /// Check the futures contracts of the subscriptions Compares the futures contracts the subscriptions trade to the platform&#39;s front and next month, with the latest rollovers of each, so a subscription that trades an expired contract can be found before a signal misses. A ticker that is not a futures contract is never stale. Send &#x60;subscription_id&#x60; to check one subscription, left out it checks every subscription of the account.  Needs the &#x60;read:trading&#x60; scope.
@@ -1764,7 +1764,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TickerRolloverCheck</returns>
         public System.Threading.Tasks.Task<TickerRolloverCheck> CheckTickerRolloverAsync(Guid? subscriptionId = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.SubscriptionsTickerRolloverCheckAsync(subscriptionId, cancellationToken);
+            this.api.CheckSubscriptionTickerRolloverAsync(subscriptionId, cancellationToken);
 
         /// <summary>
         /// Create a subscription Connects a strategy to a broker account: one of your own, or one of another account that you may subscribe to (list those with &#x60;GET /v1/strategies?owned&#x3D;false&#x60;: the owner made it subscribable, and it is public, unlisted (reached by its id) or shared with you). Any other strategy is &#x60;strategy_unavailable&#x60;. Another account&#39;s strategy needs a broker that allows subscribing to other accounts&#39; strategies, and the subscription is still yours: its settings, the broker account it trades through and whether it is on are yours to change, and it is turned off if the owner removes your access or stops sharing the strategy. A live subscription also needs the write:trading:live scope, and a paper subscription that submits its own orders the write:trading:paper scope. Send &#x60;enabled&#x60; as false to create it disabled. With &#x60;dry_run&#x3D;true&#x60; nothing is saved and the answer is not the subscription: it is &#x60;would_create&#x60;, with the strategy_id, connection_account_id, mode and enabled as read, the settings as sent in &#x60;fields&#x60;, and &#x60;dropped_exit_legs&#x60;; there is no id and no trade_configuration. When the broker cannot attach the strategy&#39;s exit orders to entry orders the subscription is created without them and &#x60;dropped_exit_legs&#x60; says which. There is no check against a duplicate: a create that runs twice makes two subscriptions, and each signal then trades twice. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the subscriptions first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1775,7 +1775,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsCreatePreviewed</returns>
         public SubscriptionsCreatePreviewed Create(CreateSubscriptionInput createSubscriptionInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.SubscriptionsCreate(createSubscriptionInput, idempotencyKey, dryRun);
+            this.api.CreateSubscription(createSubscriptionInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Create a subscription Connects a strategy to a broker account: one of your own, or one of another account that you may subscribe to (list those with &#x60;GET /v1/strategies?owned&#x3D;false&#x60;: the owner made it subscribable, and it is public, unlisted (reached by its id) or shared with you). Any other strategy is &#x60;strategy_unavailable&#x60;. Another account&#39;s strategy needs a broker that allows subscribing to other accounts&#39; strategies, and the subscription is still yours: its settings, the broker account it trades through and whether it is on are yours to change, and it is turned off if the owner removes your access or stops sharing the strategy. A live subscription also needs the write:trading:live scope, and a paper subscription that submits its own orders the write:trading:paper scope. Send &#x60;enabled&#x60; as false to create it disabled. With &#x60;dry_run&#x3D;true&#x60; nothing is saved and the answer is not the subscription: it is &#x60;would_create&#x60;, with the strategy_id, connection_account_id, mode and enabled as read, the settings as sent in &#x60;fields&#x60;, and &#x60;dropped_exit_legs&#x60;; there is no id and no trade_configuration. When the broker cannot attach the strategy&#39;s exit orders to entry orders the subscription is created without them and &#x60;dropped_exit_legs&#x60; says which. There is no check against a duplicate: a create that runs twice makes two subscriptions, and each signal then trades twice. Send an Idempotency-Key when you may retry: a retry with it gets the first answer back, a refusal (a 4xx answer) does not use the key up, and any other failure keeps it, so the same key is refused with 409: list the subscriptions first, and only if it was not created send it again with a new key.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1787,7 +1787,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsCreatePreviewed</returns>
         public System.Threading.Tasks.Task<SubscriptionsCreatePreviewed> CreateAsync(CreateSubscriptionInput createSubscriptionInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.SubscriptionsCreateAsync(createSubscriptionInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.CreateSubscriptionAsync(createSubscriptionInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Delete a subscription Deletes the subscription. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscription trades in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1798,7 +1798,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsDeleteOutcome</returns>
         public SubscriptionsDeleteOutcome Delete(Guid id, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.SubscriptionsDelete(id, idempotencyKey, dryRun);
+            this.api.DeleteSubscription(id, idempotencyKey, dryRun);
 
         /// <summary>
         /// Delete a subscription Deletes the subscription. This cannot be undone. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscription trades in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1810,7 +1810,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsDeleteOutcome</returns>
         public System.Threading.Tasks.Task<SubscriptionsDeleteOutcome> DeleteAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.SubscriptionsDeleteAsync(id, idempotencyKey, dryRun, cancellationToken);
+            this.api.DeleteSubscriptionAsync(id, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Delete several subscriptions Deletes up to 100 subscriptions. This cannot be undone. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscription trades in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1821,7 +1821,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsDeleteManyOutcome</returns>
         public SubscriptionsDeleteManyOutcome DeleteMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.SubscriptionsDeleteMany(idsInput, idempotencyKey, dryRun);
+            this.api.DeleteSubscriptions(idsInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Delete several subscriptions Deletes up to 100 subscriptions. This cannot be undone. Ids that are not on the account are reported in &#x60;not_found&#x60; and the others are deleted; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side its subscription trades in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1833,7 +1833,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsDeleteManyOutcome</returns>
         public System.Threading.Tasks.Task<SubscriptionsDeleteManyOutcome> DeleteManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.SubscriptionsDeleteManyAsync(idsInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.DeleteSubscriptionsAsync(idsInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Disable a subscription Turns the subscription off. Needs &#x60;write:config&#x60; and the trading write scope of the side the subscription trades in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1844,7 +1844,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsDisableOutcome</returns>
         public SubscriptionsDisableOutcome Disable(Guid id, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.SubscriptionsDisable(id, idempotencyKey, dryRun);
+            this.api.DisableSubscription(id, idempotencyKey, dryRun);
 
         /// <summary>
         /// Disable a subscription Turns the subscription off. Needs &#x60;write:config&#x60; and the trading write scope of the side the subscription trades in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1856,7 +1856,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsDisableOutcome</returns>
         public System.Threading.Tasks.Task<SubscriptionsDisableOutcome> DisableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.SubscriptionsDisableAsync(id, idempotencyKey, dryRun, cancellationToken);
+            this.api.DisableSubscriptionAsync(id, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Disable several subscriptions Turns up to 100 subscriptions off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1867,7 +1867,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsDisableManyOutcome</returns>
         public SubscriptionsDisableManyOutcome DisableMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.SubscriptionsDisableMany(idsInput, idempotencyKey, dryRun);
+            this.api.DisableSubscriptions(idsInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Disable several subscriptions Turns up to 100 subscriptions off. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same. Disabling or deleting a strategy, subscription, connection or connection account also stops its exit signals, so open positions get no exits from it. To stop trading for now or for the day, lock the entries instead (&#x60;POST /v1/connections/lock&#x60; or &#x60;POST /v1/connection-accounts/lock&#x60;): a lock blocks new entries until a time and lets exits through. For the rest of the day send &#x60;duration&#x60; &#x60;session&#x60; (until 5pm Eastern), because a lock with no &#x60;duration&#x60; or &#x60;until&#x60; lasts only 15 minutes. A lock or a disable does not cancel orders already at the broker: list them with &#x60;GET /v1/connection-accounts/{id}/orders&#x60; and cancel each open entry order with &#x60;DELETE /v1/connection-accounts/{id}/orders/{order_id}&#x60;. Do not use &#x60;DELETE /v1/connection-accounts/{id}/orders&#x60; for this: it also cancels the stop loss and take profit orders that protect open positions.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1879,7 +1879,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsDisableManyOutcome</returns>
         public System.Threading.Tasks.Task<SubscriptionsDisableManyOutcome> DisableManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.SubscriptionsDisableManyAsync(idsInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.DisableSubscriptionsAsync(idsInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Enable a subscription Turns the subscription on. Needs &#x60;write:config&#x60; and the trading write scope of the side the subscription trades in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1890,7 +1890,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsEnableOutcome</returns>
         public SubscriptionsEnableOutcome Enable(Guid id, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.SubscriptionsEnable(id, idempotencyKey, dryRun);
+            this.api.EnableSubscription(id, idempotencyKey, dryRun);
 
         /// <summary>
         /// Enable a subscription Turns the subscription on. Needs &#x60;write:config&#x60; and the trading write scope of the side the subscription trades in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1902,7 +1902,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsEnableOutcome</returns>
         public System.Threading.Tasks.Task<SubscriptionsEnableOutcome> EnableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.SubscriptionsEnableAsync(id, idempotencyKey, dryRun, cancellationToken);
+            this.api.EnableSubscriptionAsync(id, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Enable several subscriptions Turns up to 100 subscriptions on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1913,7 +1913,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SubscriptionsEnableManyOutcome</returns>
         public SubscriptionsEnableManyOutcome EnableMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.SubscriptionsEnableMany(idsInput, idempotencyKey, dryRun);
+            this.api.EnableSubscriptions(idsInput, idempotencyKey, dryRun);
 
         /// <summary>
         /// Enable several subscriptions Turns up to 100 subscriptions on. Ids that are already in that state are reported in &#x60;unchanged&#x60;, and ids that are not on the account in &#x60;not_found&#x60;; when none is on the account the call is a 404. Needs &#x60;write:config&#x60; and the trading write scope of each side the subscriptions trade in (&#x60;write:trading:live&#x60; for live ones, &#x60;write:trading:paper&#x60; for paper ones that submit their own orders), as the MCP server does, and a dry run needs the same.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1925,7 +1925,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsEnableManyOutcome</returns>
         public System.Threading.Tasks.Task<SubscriptionsEnableManyOutcome> EnableManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.SubscriptionsEnableManyAsync(idsInput, idempotencyKey, dryRun, cancellationToken);
+            this.api.EnableSubscriptionsAsync(idsInput, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Get a subscription One subscription of the account. It is not found when it, its strategy or its connection is deleted.  Needs the &#x60;read:trading&#x60; scope.
@@ -1934,7 +1934,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="id">The id of the subscription.</param>
         /// <returns>Subscription</returns>
         public Subscription Get(Guid id) =>
-            this.api.SubscriptionsGet(id);
+            this.api.GetSubscription(id);
 
         /// <summary>
         /// Get a subscription One subscription of the account. It is not found when it, its strategy or its connection is deleted.  Needs the &#x60;read:trading&#x60; scope.
@@ -1944,7 +1944,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Subscription</returns>
         public System.Threading.Tasks.Task<Subscription> GetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.SubscriptionsGetAsync(id, cancellationToken);
+            this.api.GetSubscriptionAsync(id, cancellationToken);
 
         /// <summary>
         /// List subscriptions The subscriptions of the account: a strategy connected to a broker account, with the settings its orders are placed by. Narrow them with &#x60;name&#x60;, &#x60;connection_account_id&#x60;, &#x60;mode&#x60; (&#x60;paper&#x60; or &#x60;live&#x60;, with or without an account), &#x60;strategy_id&#x60;, &#x60;symbol&#x60;, &#x60;owned&#x60; (default true: the subscriptions to your own strategies; false lists the ones to strategies of other accounts), &#x60;asset_class&#x60;, &#x60;allow_any_ticker&#x60; and &#x60;enabled&#x60;, order them with &#x60;order_by&#x60; (default &#x60;newest_first&#x60;, whatever sort the web app shows), and send &#x60;fields&#x60; to get only some of the members of each subscription (&#x60;id&#x60; and the ones named; &#x60;trade_configuration&#x60; is the heavy one, and is not worked out when it is left out); an id that is not on the account is a 404.  Needs the &#x60;read:trading&#x60; scope.
@@ -1965,7 +1965,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>SubscriptionList</returns>
         public SubscriptionList List(string? name = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, string? symbol = default, bool? owned = default, TickerAssetClass? assetClass = default, bool? allowAnyTicker = default, bool? enabled = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default) =>
-            this.api.SubscriptionsList(name, connectionAccountId, mode, strategyId, symbol, owned, assetClass, allowAnyTicker, enabled, orderBy, fields, limit, cursor);
+            this.api.ListSubscriptions(name, connectionAccountId, mode, strategyId, symbol, owned, assetClass, allowAnyTicker, enabled, orderBy, fields, limit, cursor);
 
         /// <summary>
         /// List subscriptions The subscriptions of the account: a strategy connected to a broker account, with the settings its orders are placed by. Narrow them with &#x60;name&#x60;, &#x60;connection_account_id&#x60;, &#x60;mode&#x60; (&#x60;paper&#x60; or &#x60;live&#x60;, with or without an account), &#x60;strategy_id&#x60;, &#x60;symbol&#x60;, &#x60;owned&#x60; (default true: the subscriptions to your own strategies; false lists the ones to strategies of other accounts), &#x60;asset_class&#x60;, &#x60;allow_any_ticker&#x60; and &#x60;enabled&#x60;, order them with &#x60;order_by&#x60; (default &#x60;newest_first&#x60;, whatever sort the web app shows), and send &#x60;fields&#x60; to get only some of the members of each subscription (&#x60;id&#x60; and the ones named; &#x60;trade_configuration&#x60; is the heavy one, and is not worked out when it is left out); an id that is not on the account is a 404.  Needs the &#x60;read:trading&#x60; scope.
@@ -1987,7 +1987,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionList</returns>
         public System.Threading.Tasks.Task<SubscriptionList> ListAsync(string? name = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, string? symbol = default, bool? owned = default, TickerAssetClass? assetClass = default, bool? allowAnyTicker = default, bool? enabled = default, ListOrder? orderBy = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.SubscriptionsListAsync(name, connectionAccountId, mode, strategyId, symbol, owned, assetClass, allowAnyTicker, enabled, orderBy, fields, limit, cursor, cancellationToken);
+            this.api.ListSubscriptionsAsync(name, connectionAccountId, mode, strategyId, symbol, owned, assetClass, allowAnyTicker, enabled, orderBy, fields, limit, cursor, cancellationToken);
 
         /// <summary>
         /// Update a subscription Only the members sent change. To switch &#x60;quantity_calculation_method&#x60;, send the new method with its value and the previous method&#39;s member as &#x60;null&#x60; in the same call (&#x60;quantity: null&#x60; when leaving &#x60;fixed_quantity&#x60;). Changing how orders are placed on a subscription that submits its own orders, switching &#x60;auto_submit&#x60; on, and moving it to another connection or mode need the write scope of the mode involved: write:trading:live for live, write:trading:paper for paper. With &#x60;dry_run&#x3D;true&#x60; it changes nothing and answers the subscription as it would be after the change (the same object the write answers) and &#x60;changed&#x60;, the members whose value would change, including ones that were not sent.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -1999,7 +1999,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="updateSubscriptionInput"> (optional)</param>
         /// <returns>SubscriptionsUpdateOutcome</returns>
         public SubscriptionsUpdateOutcome Update(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateSubscriptionInput? updateSubscriptionInput = default) =>
-            this.api.SubscriptionsUpdate(id, idempotencyKey, dryRun, updateSubscriptionInput);
+            this.api.UpdateSubscription(id, idempotencyKey, dryRun, updateSubscriptionInput);
 
         /// <summary>
         /// Update a subscription Only the members sent change. To switch &#x60;quantity_calculation_method&#x60;, send the new method with its value and the previous method&#39;s member as &#x60;null&#x60; in the same call (&#x60;quantity: null&#x60; when leaving &#x60;fixed_quantity&#x60;). Changing how orders are placed on a subscription that submits its own orders, switching &#x60;auto_submit&#x60; on, and moving it to another connection or mode need the write scope of the mode involved: write:trading:live for live, write:trading:paper for paper. With &#x60;dry_run&#x3D;true&#x60; it changes nothing and answers the subscription as it would be after the change (the same object the write answers) and &#x60;changed&#x60;, the members whose value would change, including ones that were not sent.  Needs the &#x60;write:config&#x60; scope.  Needs, by what the call acts on, one of: nothing more; &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -2012,7 +2012,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SubscriptionsUpdateOutcome</returns>
         public System.Threading.Tasks.Task<SubscriptionsUpdateOutcome> UpdateAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateSubscriptionInput? updateSubscriptionInput = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.SubscriptionsUpdateAsync(id, idempotencyKey, dryRun, updateSubscriptionInput, cancellationToken);
+            this.api.UpdateSubscriptionAsync(id, idempotencyKey, dryRun, updateSubscriptionInput, cancellationToken);
     }
 
     /// <summary>The operations of the "Tickers" group of the API.</summary>
@@ -2032,7 +2032,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="id">The id of the ticker.</param>
         /// <returns>Ticker</returns>
         public Ticker Get(Guid id) =>
-            this.api.TickersGet(id);
+            this.api.GetTicker(id);
 
         /// <summary>
         /// Get a ticker One ticker, a futures root or a dated futures contract. A futures root carries &#x60;current_contract&#x60; and &#x60;next_contract&#x60;; a contract carries its &#x60;expiration_date&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -2042,7 +2042,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Ticker</returns>
         public System.Threading.Tasks.Task<Ticker> GetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.TickersGetAsync(id, cancellationToken);
+            this.api.GetTickerAsync(id, cancellationToken);
 
         /// <summary>
         /// List tickers The symbols TradersPost knows, the ones a signal can name, by name. Narrow them with &#x60;query&#x60;, &#x60;exchange&#x60; and &#x60;asset_class&#x60;, or with &#x60;connection_account_id&#x60; to keep only what the broker of that connection account can trade (add &#x60;mode&#x60; only for a legacy connection that holds both a paper and a live account). A futures ticker is its root (ES) with its current and next contract; send &#x60;include_contracts&#x3D;true&#x60; to list the dated contracts too. Option contracts are not tickers: a stock option is its underlying ticker plus an option symbol, listed per connection account by &#x60;GET /v1/connection-accounts/{id}/options/strikes&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -2058,7 +2058,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>TickerList</returns>
         public TickerList List(string? query = default, Exchange? exchange = default, TickerAssetClass? assetClass = default, Guid? connectionAccountId = default, TradingMode? mode = default, bool? includeContracts = default, int? limit = default, string? cursor = default) =>
-            this.api.TickersList(query, exchange, assetClass, connectionAccountId, mode, includeContracts, limit, cursor);
+            this.api.ListTickers(query, exchange, assetClass, connectionAccountId, mode, includeContracts, limit, cursor);
 
         /// <summary>
         /// List tickers The symbols TradersPost knows, the ones a signal can name, by name. Narrow them with &#x60;query&#x60;, &#x60;exchange&#x60; and &#x60;asset_class&#x60;, or with &#x60;connection_account_id&#x60; to keep only what the broker of that connection account can trade (add &#x60;mode&#x60; only for a legacy connection that holds both a paper and a live account). A futures ticker is its root (ES) with its current and next contract; send &#x60;include_contracts&#x3D;true&#x60; to list the dated contracts too. Option contracts are not tickers: a stock option is its underlying ticker plus an option symbol, listed per connection account by &#x60;GET /v1/connection-accounts/{id}/options/strikes&#x60;.  Needs the &#x60;read:trading&#x60; scope.
@@ -2075,7 +2075,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TickerList</returns>
         public System.Threading.Tasks.Task<TickerList> ListAsync(string? query = default, Exchange? exchange = default, TickerAssetClass? assetClass = default, Guid? connectionAccountId = default, TradingMode? mode = default, bool? includeContracts = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.TickersListAsync(query, exchange, assetClass, connectionAccountId, mode, includeContracts, limit, cursor, cancellationToken);
+            this.api.ListTickersAsync(query, exchange, assetClass, connectionAccountId, mode, includeContracts, limit, cursor, cancellationToken);
     }
 
     /// <summary>The operations of the "Trades" group of the API.</summary>
@@ -2097,7 +2097,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>TradesApproveOutcome</returns>
         public TradesApproveOutcome Approve(Guid id, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.TradesApprove(id, idempotencyKey, dryRun);
+            this.api.ApproveTrade(id, idempotencyKey, dryRun);
 
         /// <summary>
         /// Approve a trade Approves one manual trade, which sends its orders to the broker. Needs the write:trading:paper scope for a paper trade and write:trading:live for a live one. This cannot be undone. A trade is approved once: of two approvals, or an approval and a rejection, sent at the same moment (by the API, the web app or an agent), only the first is applied and the other answers 409 &#x60;trade_action_not_allowed&#x60;, and so does a retry without a key (or with a new one) of an approval that was applied; a retry with the same key gets the first answer back. With &#x60;dry_run&#x3D;true&#x60; it checks the trade can be approved and changes nothing.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
@@ -2109,7 +2109,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradesApproveOutcome</returns>
         public System.Threading.Tasks.Task<TradesApproveOutcome> ApproveAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.TradesApproveAsync(id, idempotencyKey, dryRun, cancellationToken);
+            this.api.ApproveTradeAsync(id, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Get a trade One trade of the account.  Needs the &#x60;read:trading&#x60; scope.
@@ -2118,7 +2118,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="id">The id of the trade.</param>
         /// <returns>Trade</returns>
         public Trade Get(Guid id) =>
-            this.api.TradesGet(id);
+            this.api.GetTrade(id);
 
         /// <summary>
         /// Get a trade One trade of the account.  Needs the &#x60;read:trading&#x60; scope.
@@ -2128,7 +2128,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Trade</returns>
         public System.Threading.Tasks.Task<Trade> GetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.TradesGetAsync(id, cancellationToken);
+            this.api.GetTradeAsync(id, cancellationToken);
 
         /// <summary>
         /// List trades The trades of the account, newest first: what each signal made a subscription do, its plan, its status and what the broker did with its orders. Narrow them with &#x60;id&#x60;, &#x60;connection_account_id&#x60; (and &#x60;mode&#x60;), &#x60;strategy_id&#x60;, &#x60;subscription_id&#x60;, &#x60;signal_id&#x60; (the trades one signal made), &#x60;symbol&#x60;, &#x60;status&#x60;, &#x60;asset_class&#x60; and a window of time (&#x60;date_range&#x60;, with &#x60;start&#x60; and &#x60;end&#x60; for &#x60;custom&#x60;); an id that is not on the account is a 404. Send &#x60;fields&#x60; to get only some of the members of each trade (&#x60;id&#x60; and the ones named; &#x60;trade_configuration&#x60; is the heavy one, and is not worked out when it is left out).  Needs the &#x60;read:trading&#x60; scope.
@@ -2151,7 +2151,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>TradeList</returns>
         public TradeList List(Guid? id = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, Guid? subscriptionId = default, Guid? signalId = default, string? symbol = default, TradeStatus? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, string? fields = default, int? limit = default, string? cursor = default) =>
-            this.api.TradesList(id, connectionAccountId, mode, strategyId, subscriptionId, signalId, symbol, status, assetClass, dateRange, start, end, fields, limit, cursor);
+            this.api.ListTrades(id, connectionAccountId, mode, strategyId, subscriptionId, signalId, symbol, status, assetClass, dateRange, start, end, fields, limit, cursor);
 
         /// <summary>
         /// List trades The trades of the account, newest first: what each signal made a subscription do, its plan, its status and what the broker did with its orders. Narrow them with &#x60;id&#x60;, &#x60;connection_account_id&#x60; (and &#x60;mode&#x60;), &#x60;strategy_id&#x60;, &#x60;subscription_id&#x60;, &#x60;signal_id&#x60; (the trades one signal made), &#x60;symbol&#x60;, &#x60;status&#x60;, &#x60;asset_class&#x60; and a window of time (&#x60;date_range&#x60;, with &#x60;start&#x60; and &#x60;end&#x60; for &#x60;custom&#x60;); an id that is not on the account is a 404. Send &#x60;fields&#x60; to get only some of the members of each trade (&#x60;id&#x60; and the ones named; &#x60;trade_configuration&#x60; is the heavy one, and is not worked out when it is left out).  Needs the &#x60;read:trading&#x60; scope.
@@ -2175,7 +2175,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradeList</returns>
         public System.Threading.Tasks.Task<TradeList> ListAsync(Guid? id = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, Guid? subscriptionId = default, Guid? signalId = default, string? symbol = default, TradeStatus? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.TradesListAsync(id, connectionAccountId, mode, strategyId, subscriptionId, signalId, symbol, status, assetClass, dateRange, start, end, fields, limit, cursor, cancellationToken);
+            this.api.ListTradesAsync(id, connectionAccountId, mode, strategyId, subscriptionId, signalId, symbol, status, assetClass, dateRange, start, end, fields, limit, cursor, cancellationToken);
 
         /// <summary>
         /// Mark a trade as read Marks one trade as read. This changes how the trade is shown and sends nothing to a broker, so it needs only the write:config scope. With &#x60;dry_run&#x3D;true&#x60; it checks the trade can be marked and changes nothing.  Needs the &#x60;write:config&#x60; scope.
@@ -2186,7 +2186,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>TradesMarkReadOutcome</returns>
         public TradesMarkReadOutcome MarkRead(Guid id, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.TradesMarkRead(id, idempotencyKey, dryRun);
+            this.api.MarkTradeRead(id, idempotencyKey, dryRun);
 
         /// <summary>
         /// Mark a trade as read Marks one trade as read. This changes how the trade is shown and sends nothing to a broker, so it needs only the write:config scope. With &#x60;dry_run&#x3D;true&#x60; it checks the trade can be marked and changes nothing.  Needs the &#x60;write:config&#x60; scope.
@@ -2198,7 +2198,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradesMarkReadOutcome</returns>
         public System.Threading.Tasks.Task<TradesMarkReadOutcome> MarkReadAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.TradesMarkReadAsync(id, idempotencyKey, dryRun, cancellationToken);
+            this.api.MarkTradeReadAsync(id, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Reject a trade Rejects one manual trade, so its orders are never sent. Needs the write:trading:paper scope for a paper trade and write:trading:live for a live one. A rejection never overrides an approval, or the other way round: of the two sent at the same moment only the first is applied, and the other answers 409 &#x60;trade_action_not_allowed&#x60;. With &#x60;dry_run&#x3D;true&#x60; it checks the trade can be rejected and changes nothing.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
@@ -2209,7 +2209,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>TradesRejectOutcome</returns>
         public TradesRejectOutcome Reject(Guid id, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.TradesReject(id, idempotencyKey, dryRun);
+            this.api.RejectTrade(id, idempotencyKey, dryRun);
 
         /// <summary>
         /// Reject a trade Rejects one manual trade, so its orders are never sent. Needs the write:trading:paper scope for a paper trade and write:trading:live for a live one. A rejection never overrides an approval, or the other way round: of the two sent at the same moment only the first is applied, and the other answers 409 &#x60;trade_action_not_allowed&#x60;. With &#x60;dry_run&#x3D;true&#x60; it checks the trade can be rejected and changes nothing.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
@@ -2221,7 +2221,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradesRejectOutcome</returns>
         public System.Threading.Tasks.Task<TradesRejectOutcome> RejectAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.TradesRejectAsync(id, idempotencyKey, dryRun, cancellationToken);
+            this.api.RejectTradeAsync(id, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Retry a trade Retries one ignored, rejected or failed trade as a new manual trade and returns the new trade. Needs the write:trading:paper scope for a paper trade and write:trading:live for a live one. Each call that is applied makes a new trade, so send an Idempotency-Key: a retry with the same key gets the first new trade back, while one without a key, or with a new key, makes another (each new trade still waits for its own approval). Of two retries of the same trade sent at the same moment, one makes the new trade and the other is &#x60;409&#x60; &#x60;trade_action_not_allowed&#x60;. With &#x60;dry_run&#x3D;true&#x60; it checks the trade can be retried and changes nothing.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
@@ -2232,7 +2232,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>TradesRetryOutcome</returns>
         public TradesRetryOutcome Retry(Guid id, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.TradesRetry(id, idempotencyKey, dryRun);
+            this.api.RetryTrade(id, idempotencyKey, dryRun);
 
         /// <summary>
         /// Retry a trade Retries one ignored, rejected or failed trade as a new manual trade and returns the new trade. Needs the write:trading:paper scope for a paper trade and write:trading:live for a live one. Each call that is applied makes a new trade, so send an Idempotency-Key: a retry with the same key gets the first new trade back, while one without a key, or with a new key, makes another (each new trade still waits for its own approval). Of two retries of the same trade sent at the same moment, one makes the new trade and the other is &#x60;409&#x60; &#x60;trade_action_not_allowed&#x60;. With &#x60;dry_run&#x3D;true&#x60; it checks the trade can be retried and changes nothing.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
@@ -2244,7 +2244,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradesRetryOutcome</returns>
         public System.Threading.Tasks.Task<TradesRetryOutcome> RetryAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.TradesRetryAsync(id, idempotencyKey, dryRun, cancellationToken);
+            this.api.RetryTradeAsync(id, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Take a trade out of the queue Takes a queued trade out of the queue and back to new, to be approved by hand. Needs the write:trading:paper scope for a paper trade and write:trading:live for a live one. A trade the queue sent for execution after this call read it is not taken back: the call answers 409 &#x60;trade_action_not_allowed&#x60;. With &#x60;dry_run&#x3D;true&#x60; it checks the trade can be unqueued and changes nothing.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
@@ -2255,7 +2255,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>TradesUnqueueOutcome</returns>
         public TradesUnqueueOutcome Unqueue(Guid id, string? idempotencyKey = default, bool? dryRun = default) =>
-            this.api.TradesUnqueue(id, idempotencyKey, dryRun);
+            this.api.UnqueueTrade(id, idempotencyKey, dryRun);
 
         /// <summary>
         /// Take a trade out of the queue Takes a queued trade out of the queue and back to new, to be approved by hand. Needs the write:trading:paper scope for a paper trade and write:trading:live for a live one. A trade the queue sent for execution after this call read it is not taken back: the call answers 409 &#x60;trade_action_not_allowed&#x60;. With &#x60;dry_run&#x3D;true&#x60; it checks the trade can be unqueued and changes nothing.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
@@ -2267,7 +2267,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradesUnqueueOutcome</returns>
         public System.Threading.Tasks.Task<TradesUnqueueOutcome> UnqueueAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.TradesUnqueueAsync(id, idempotencyKey, dryRun, cancellationToken);
+            this.api.UnqueueTradeAsync(id, idempotencyKey, dryRun, cancellationToken);
 
         /// <summary>
         /// Update a trade Changes how one new manual trade places its orders, before it is approved. Only the members sent change. Needs the write:trading:paper scope for a paper trade and write:trading:live for a live one, and the scope of the side it reaches when &#x60;connection_account_id&#x60; or &#x60;mode&#x60; moves it. A trade that is no longer new (approved, rejected or already sent), or whose orders were placed while the change was made, cannot be changed: 409 &#x60;trade_action_not_allowed&#x60;. A trade that is still being planned (it holds no plan yet, as right after a change of its settings) is a 422 &#x60;validation_failed&#x60; that says to read it again later. With &#x60;dry_run&#x3D;true&#x60; it changes nothing and answers the trade as it would be after the change (the same object the write answers) and &#x60;changed&#x60;, the members whose value would change, including ones that were not sent.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -2279,7 +2279,7 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="updateTradeInput"> (optional)</param>
         /// <returns>TradesUpdateOutcome</returns>
         public TradesUpdateOutcome Update(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateTradeInput? updateTradeInput = default) =>
-            this.api.TradesUpdate(id, idempotencyKey, dryRun, updateTradeInput);
+            this.api.UpdateTrade(id, idempotencyKey, dryRun, updateTradeInput);
 
         /// <summary>
         /// Update a trade Changes how one new manual trade places its orders, before it is approved. Only the members sent change. Needs the write:trading:paper scope for a paper trade and write:trading:live for a live one, and the scope of the side it reaches when &#x60;connection_account_id&#x60; or &#x60;mode&#x60; moves it. A trade that is no longer new (approved, rejected or already sent), or whose orders were placed while the change was made, cannot be changed: 409 &#x60;trade_action_not_allowed&#x60;. A trade that is still being planned (it holds no plan yet, as right after a change of its settings) is a 422 &#x60;validation_failed&#x60; that says to read it again later. With &#x60;dry_run&#x3D;true&#x60; it changes nothing and answers the trade as it would be after the change (the same object the write answers) and &#x60;changed&#x60;, the members whose value would change, including ones that were not sent.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;; &#x60;write:trading:paper&#x60; and &#x60;write:trading:live&#x60;.
@@ -2292,6 +2292,6 @@ public sealed class TradersPostClient : IDisposable
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradesUpdateOutcome</returns>
         public System.Threading.Tasks.Task<TradesUpdateOutcome> UpdateAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateTradeInput? updateTradeInput = default, System.Threading.CancellationToken cancellationToken = default) =>
-            this.api.TradesUpdateAsync(id, idempotencyKey, dryRun, updateTradeInput, cancellationToken);
+            this.api.UpdateTradeAsync(id, idempotencyKey, dryRun, updateTradeInput, cancellationToken);
     }
 }

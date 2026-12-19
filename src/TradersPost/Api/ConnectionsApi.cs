@@ -39,7 +39,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsCreatePreviewed</returns>
-        ConnectionsCreatePreviewed ConnectionsCreate(CreateConnectionInput createConnectionInput, string? idempotencyKey = default, bool? dryRun = default);
+        ConnectionsCreatePreviewed CreateConnection(CreateConnectionInput createConnectionInput, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Create a connection
@@ -52,7 +52,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionsCreatePreviewed</returns>
-        ApiResponse<ConnectionsCreatePreviewed> ConnectionsCreateWithHttpInfo(CreateConnectionInput createConnectionInput, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<ConnectionsCreatePreviewed> CreateConnectionWithHttpInfo(CreateConnectionInput createConnectionInput, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Delete a broker connection
         /// </summary>
@@ -64,7 +64,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsDeleteOutcome</returns>
-        ConnectionsDeleteOutcome ConnectionsDelete(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        ConnectionsDeleteOutcome DeleteConnection(Guid id, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Delete a broker connection
@@ -77,7 +77,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionsDeleteOutcome</returns>
-        ApiResponse<ConnectionsDeleteOutcome> ConnectionsDeleteWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<ConnectionsDeleteOutcome> DeleteConnectionWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Delete several broker connections
         /// </summary>
@@ -89,7 +89,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsDeleteManyOutcome</returns>
-        ConnectionsDeleteManyOutcome ConnectionsDeleteMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ConnectionsDeleteManyOutcome DeleteConnections(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Delete several broker connections
@@ -102,7 +102,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionsDeleteManyOutcome</returns>
-        ApiResponse<ConnectionsDeleteManyOutcome> ConnectionsDeleteManyWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<ConnectionsDeleteManyOutcome> DeleteConnectionsWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Disable a broker connection
         /// </summary>
@@ -114,7 +114,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsDisableOutcome</returns>
-        ConnectionsDisableOutcome ConnectionsDisable(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        ConnectionsDisableOutcome DisableConnection(Guid id, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Disable a broker connection
@@ -127,7 +127,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionsDisableOutcome</returns>
-        ApiResponse<ConnectionsDisableOutcome> ConnectionsDisableWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<ConnectionsDisableOutcome> DisableConnectionWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Disable several broker connections
         /// </summary>
@@ -139,7 +139,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsDisableManyOutcome</returns>
-        ConnectionsDisableManyOutcome ConnectionsDisableMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ConnectionsDisableManyOutcome DisableConnections(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Disable several broker connections
@@ -152,7 +152,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionsDisableManyOutcome</returns>
-        ApiResponse<ConnectionsDisableManyOutcome> ConnectionsDisableManyWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<ConnectionsDisableManyOutcome> DisableConnectionsWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Enable a broker connection
         /// </summary>
@@ -164,7 +164,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsEnableOutcome</returns>
-        ConnectionsEnableOutcome ConnectionsEnable(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        ConnectionsEnableOutcome EnableConnection(Guid id, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Enable a broker connection
@@ -177,7 +177,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionsEnableOutcome</returns>
-        ApiResponse<ConnectionsEnableOutcome> ConnectionsEnableWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<ConnectionsEnableOutcome> EnableConnectionWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Enable several broker connections
         /// </summary>
@@ -189,7 +189,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsEnableManyOutcome</returns>
-        ConnectionsEnableManyOutcome ConnectionsEnableMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ConnectionsEnableManyOutcome EnableConnections(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Enable several broker connections
@@ -202,7 +202,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionsEnableManyOutcome</returns>
-        ApiResponse<ConnectionsEnableManyOutcome> ConnectionsEnableManyWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<ConnectionsEnableManyOutcome> EnableConnectionsWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Get a connection
         /// </summary>
@@ -212,7 +212,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the connection.</param>
         /// <returns>Connection</returns>
-        Connection ConnectionsGet(Guid id);
+        Connection GetConnection(Guid id);
 
         /// <summary>
         /// Get a connection
@@ -223,7 +223,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the connection.</param>
         /// <returns>ApiResponse of Connection</returns>
-        ApiResponse<Connection> ConnectionsGetWithHttpInfo(Guid id);
+        ApiResponse<Connection> GetConnectionWithHttpInfo(Guid id);
         /// <summary>
         /// List connections
         /// </summary>
@@ -237,7 +237,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ConnectionList</returns>
-        ConnectionList ConnectionsList(string? name = default, string? broker = default, bool? enabled = default, int? limit = default, string? cursor = default);
+        ConnectionList ListConnections(string? name = default, string? broker = default, bool? enabled = default, int? limit = default, string? cursor = default);
 
         /// <summary>
         /// List connections
@@ -252,7 +252,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of ConnectionList</returns>
-        ApiResponse<ConnectionList> ConnectionsListWithHttpInfo(string? name = default, string? broker = default, bool? enabled = default, int? limit = default, string? cursor = default);
+        ApiResponse<ConnectionList> ListConnectionsWithHttpInfo(string? name = default, string? broker = default, bool? enabled = default, int? limit = default, string? cursor = default);
         /// <summary>
         /// Lock the entries of a connection
         /// </summary>
@@ -265,7 +265,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="lockConnectionInput"> (optional)</param>
         /// <returns>ConnectionsLockOutcome</returns>
-        ConnectionsLockOutcome ConnectionsLock(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default);
+        ConnectionsLockOutcome LockConnection(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default);
 
         /// <summary>
         /// Lock the entries of a connection
@@ -279,7 +279,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="lockConnectionInput"> (optional)</param>
         /// <returns>ApiResponse of ConnectionsLockOutcome</returns>
-        ApiResponse<ConnectionsLockOutcome> ConnectionsLockWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default);
+        ApiResponse<ConnectionsLockOutcome> LockConnectionWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default);
         /// <summary>
         /// Lock the entries of several connections
         /// </summary>
@@ -291,7 +291,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsLockManyOutcome</returns>
-        ConnectionsLockManyOutcome ConnectionsLockMany(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ConnectionsLockManyOutcome LockConnections(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Lock the entries of several connections
@@ -304,7 +304,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionsLockManyOutcome</returns>
-        ApiResponse<ConnectionsLockManyOutcome> ConnectionsLockManyWithHttpInfo(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<ConnectionsLockManyOutcome> LockConnectionsWithHttpInfo(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default);
         #endregion Synchronous Operations
     }
 
@@ -326,7 +326,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsCreatePreviewed</returns>
-        System.Threading.Tasks.Task<ConnectionsCreatePreviewed> ConnectionsCreateAsync(CreateConnectionInput createConnectionInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionsCreatePreviewed> CreateConnectionAsync(CreateConnectionInput createConnectionInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Create a connection
@@ -340,7 +340,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionsCreatePreviewed)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionsCreatePreviewed>> ConnectionsCreateWithHttpInfoAsync(CreateConnectionInput createConnectionInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionsCreatePreviewed>> CreateConnectionWithHttpInfoAsync(CreateConnectionInput createConnectionInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Delete a broker connection
         /// </summary>
@@ -353,7 +353,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsDeleteOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionsDeleteOutcome> ConnectionsDeleteAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionsDeleteOutcome> DeleteConnectionAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Delete a broker connection
@@ -367,7 +367,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionsDeleteOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionsDeleteOutcome>> ConnectionsDeleteWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionsDeleteOutcome>> DeleteConnectionWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Delete several broker connections
         /// </summary>
@@ -380,7 +380,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsDeleteManyOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionsDeleteManyOutcome> ConnectionsDeleteManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionsDeleteManyOutcome> DeleteConnectionsAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Delete several broker connections
@@ -394,7 +394,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionsDeleteManyOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionsDeleteManyOutcome>> ConnectionsDeleteManyWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionsDeleteManyOutcome>> DeleteConnectionsWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Disable a broker connection
         /// </summary>
@@ -407,7 +407,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsDisableOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionsDisableOutcome> ConnectionsDisableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionsDisableOutcome> DisableConnectionAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Disable a broker connection
@@ -421,7 +421,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionsDisableOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionsDisableOutcome>> ConnectionsDisableWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionsDisableOutcome>> DisableConnectionWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Disable several broker connections
         /// </summary>
@@ -434,7 +434,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsDisableManyOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionsDisableManyOutcome> ConnectionsDisableManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionsDisableManyOutcome> DisableConnectionsAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Disable several broker connections
@@ -448,7 +448,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionsDisableManyOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionsDisableManyOutcome>> ConnectionsDisableManyWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionsDisableManyOutcome>> DisableConnectionsWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Enable a broker connection
         /// </summary>
@@ -461,7 +461,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsEnableOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionsEnableOutcome> ConnectionsEnableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionsEnableOutcome> EnableConnectionAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Enable a broker connection
@@ -475,7 +475,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionsEnableOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionsEnableOutcome>> ConnectionsEnableWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionsEnableOutcome>> EnableConnectionWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Enable several broker connections
         /// </summary>
@@ -488,7 +488,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsEnableManyOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionsEnableManyOutcome> ConnectionsEnableManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionsEnableManyOutcome> EnableConnectionsAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Enable several broker connections
@@ -502,7 +502,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionsEnableManyOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionsEnableManyOutcome>> ConnectionsEnableManyWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionsEnableManyOutcome>> EnableConnectionsWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Get a connection
         /// </summary>
@@ -513,7 +513,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the connection.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Connection</returns>
-        System.Threading.Tasks.Task<Connection> ConnectionsGetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<Connection> GetConnectionAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get a connection
@@ -525,7 +525,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the connection.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Connection)</returns>
-        System.Threading.Tasks.Task<ApiResponse<Connection>> ConnectionsGetWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<Connection>> GetConnectionWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// List connections
         /// </summary>
@@ -540,7 +540,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionList</returns>
-        System.Threading.Tasks.Task<ConnectionList> ConnectionsListAsync(string? name = default, string? broker = default, bool? enabled = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionList> ListConnectionsAsync(string? name = default, string? broker = default, bool? enabled = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// List connections
@@ -556,7 +556,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionList)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionList>> ConnectionsListWithHttpInfoAsync(string? name = default, string? broker = default, bool? enabled = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionList>> ListConnectionsWithHttpInfoAsync(string? name = default, string? broker = default, bool? enabled = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Lock the entries of a connection
         /// </summary>
@@ -570,7 +570,7 @@ namespace TradersPost.Api
         /// <param name="lockConnectionInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsLockOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionsLockOutcome> ConnectionsLockAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionsLockOutcome> LockConnectionAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Lock the entries of a connection
@@ -585,7 +585,7 @@ namespace TradersPost.Api
         /// <param name="lockConnectionInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionsLockOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionsLockOutcome>> ConnectionsLockWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionsLockOutcome>> LockConnectionWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Lock the entries of several connections
         /// </summary>
@@ -598,7 +598,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsLockManyOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionsLockManyOutcome> ConnectionsLockManyAsync(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionsLockManyOutcome> LockConnectionsAsync(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Lock the entries of several connections
@@ -612,7 +612,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionsLockManyOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionsLockManyOutcome>> ConnectionsLockManyWithHttpInfoAsync(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionsLockManyOutcome>> LockConnectionsWithHttpInfoAsync(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         #endregion Asynchronous Operations
     }
 
@@ -834,9 +834,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsCreatePreviewed</returns>
-        public ConnectionsCreatePreviewed ConnectionsCreate(CreateConnectionInput createConnectionInput, string? idempotencyKey = default, bool? dryRun = default)
+        public ConnectionsCreatePreviewed CreateConnection(CreateConnectionInput createConnectionInput, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionsCreatePreviewed> localVarResponse = ConnectionsCreateWithHttpInfo(createConnectionInput, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<ConnectionsCreatePreviewed> localVarResponse = CreateConnectionWithHttpInfo(createConnectionInput, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -848,11 +848,11 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionsCreatePreviewed</returns>
-        public TradersPost.Client.ApiResponse<ConnectionsCreatePreviewed> ConnectionsCreateWithHttpInfo(CreateConnectionInput createConnectionInput, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<ConnectionsCreatePreviewed> CreateConnectionWithHttpInfo(CreateConnectionInput createConnectionInput, string? idempotencyKey = default, bool? dryRun = default)
         {
             // verify the required parameter 'createConnectionInput' is set
             if (createConnectionInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'createConnectionInput' when calling ConnectionsApi->ConnectionsCreate");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'createConnectionInput' when calling ConnectionsApi->CreateConnection");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -900,7 +900,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsCreate", localVarResponse);
+                Exception _exception = this.ExceptionFactory("CreateConnection", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -916,9 +916,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsCreatePreviewed</returns>
-        public async System.Threading.Tasks.Task<ConnectionsCreatePreviewed> ConnectionsCreateAsync(CreateConnectionInput createConnectionInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionsCreatePreviewed> CreateConnectionAsync(CreateConnectionInput createConnectionInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionsCreatePreviewed> localVarResponse = await ConnectionsCreateWithHttpInfoAsync(createConnectionInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionsCreatePreviewed> localVarResponse = await CreateConnectionWithHttpInfoAsync(createConnectionInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -931,11 +931,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionsCreatePreviewed)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionsCreatePreviewed>> ConnectionsCreateWithHttpInfoAsync(CreateConnectionInput createConnectionInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionsCreatePreviewed>> CreateConnectionWithHttpInfoAsync(CreateConnectionInput createConnectionInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'createConnectionInput' is set
             if (createConnectionInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'createConnectionInput' when calling ConnectionsApi->ConnectionsCreate");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'createConnectionInput' when calling ConnectionsApi->CreateConnection");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -986,7 +986,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsCreate", localVarResponse);
+                Exception _exception = this.ExceptionFactory("CreateConnection", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1001,9 +1001,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsDeleteOutcome</returns>
-        public ConnectionsDeleteOutcome ConnectionsDelete(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public ConnectionsDeleteOutcome DeleteConnection(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionsDeleteOutcome> localVarResponse = ConnectionsDeleteWithHttpInfo(id, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<ConnectionsDeleteOutcome> localVarResponse = DeleteConnectionWithHttpInfo(id, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1015,7 +1015,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionsDeleteOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionsDeleteOutcome> ConnectionsDeleteWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<ConnectionsDeleteOutcome> DeleteConnectionWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1062,7 +1062,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsDelete", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DeleteConnection", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1078,9 +1078,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsDeleteOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionsDeleteOutcome> ConnectionsDeleteAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionsDeleteOutcome> DeleteConnectionAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionsDeleteOutcome> localVarResponse = await ConnectionsDeleteWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionsDeleteOutcome> localVarResponse = await DeleteConnectionWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1093,7 +1093,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionsDeleteOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionsDeleteOutcome>> ConnectionsDeleteWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionsDeleteOutcome>> DeleteConnectionWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1143,7 +1143,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsDelete", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DeleteConnection", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1158,9 +1158,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsDeleteManyOutcome</returns>
-        public ConnectionsDeleteManyOutcome ConnectionsDeleteMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public ConnectionsDeleteManyOutcome DeleteConnections(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionsDeleteManyOutcome> localVarResponse = ConnectionsDeleteManyWithHttpInfo(idsInput, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<ConnectionsDeleteManyOutcome> localVarResponse = DeleteConnectionsWithHttpInfo(idsInput, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1172,11 +1172,11 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionsDeleteManyOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionsDeleteManyOutcome> ConnectionsDeleteManyWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<ConnectionsDeleteManyOutcome> DeleteConnectionsWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
             // verify the required parameter 'idsInput' is set
             if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling ConnectionsApi->ConnectionsDeleteMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling ConnectionsApi->DeleteConnections");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1224,7 +1224,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsDeleteMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DeleteConnections", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1240,9 +1240,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsDeleteManyOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionsDeleteManyOutcome> ConnectionsDeleteManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionsDeleteManyOutcome> DeleteConnectionsAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionsDeleteManyOutcome> localVarResponse = await ConnectionsDeleteManyWithHttpInfoAsync(idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionsDeleteManyOutcome> localVarResponse = await DeleteConnectionsWithHttpInfoAsync(idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1255,11 +1255,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionsDeleteManyOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionsDeleteManyOutcome>> ConnectionsDeleteManyWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionsDeleteManyOutcome>> DeleteConnectionsWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'idsInput' is set
             if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling ConnectionsApi->ConnectionsDeleteMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling ConnectionsApi->DeleteConnections");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1310,7 +1310,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsDeleteMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DeleteConnections", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1325,9 +1325,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsDisableOutcome</returns>
-        public ConnectionsDisableOutcome ConnectionsDisable(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public ConnectionsDisableOutcome DisableConnection(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionsDisableOutcome> localVarResponse = ConnectionsDisableWithHttpInfo(id, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<ConnectionsDisableOutcome> localVarResponse = DisableConnectionWithHttpInfo(id, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1339,7 +1339,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionsDisableOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionsDisableOutcome> ConnectionsDisableWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<ConnectionsDisableOutcome> DisableConnectionWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1386,7 +1386,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsDisable", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DisableConnection", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1402,9 +1402,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsDisableOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionsDisableOutcome> ConnectionsDisableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionsDisableOutcome> DisableConnectionAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionsDisableOutcome> localVarResponse = await ConnectionsDisableWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionsDisableOutcome> localVarResponse = await DisableConnectionWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1417,7 +1417,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionsDisableOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionsDisableOutcome>> ConnectionsDisableWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionsDisableOutcome>> DisableConnectionWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1467,7 +1467,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsDisable", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DisableConnection", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1482,9 +1482,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsDisableManyOutcome</returns>
-        public ConnectionsDisableManyOutcome ConnectionsDisableMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public ConnectionsDisableManyOutcome DisableConnections(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionsDisableManyOutcome> localVarResponse = ConnectionsDisableManyWithHttpInfo(idsInput, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<ConnectionsDisableManyOutcome> localVarResponse = DisableConnectionsWithHttpInfo(idsInput, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1496,11 +1496,11 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionsDisableManyOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionsDisableManyOutcome> ConnectionsDisableManyWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<ConnectionsDisableManyOutcome> DisableConnectionsWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
             // verify the required parameter 'idsInput' is set
             if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling ConnectionsApi->ConnectionsDisableMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling ConnectionsApi->DisableConnections");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1548,7 +1548,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsDisableMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DisableConnections", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1564,9 +1564,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsDisableManyOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionsDisableManyOutcome> ConnectionsDisableManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionsDisableManyOutcome> DisableConnectionsAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionsDisableManyOutcome> localVarResponse = await ConnectionsDisableManyWithHttpInfoAsync(idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionsDisableManyOutcome> localVarResponse = await DisableConnectionsWithHttpInfoAsync(idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1579,11 +1579,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionsDisableManyOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionsDisableManyOutcome>> ConnectionsDisableManyWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionsDisableManyOutcome>> DisableConnectionsWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'idsInput' is set
             if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling ConnectionsApi->ConnectionsDisableMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling ConnectionsApi->DisableConnections");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1634,7 +1634,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsDisableMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("DisableConnections", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1649,9 +1649,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsEnableOutcome</returns>
-        public ConnectionsEnableOutcome ConnectionsEnable(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public ConnectionsEnableOutcome EnableConnection(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionsEnableOutcome> localVarResponse = ConnectionsEnableWithHttpInfo(id, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<ConnectionsEnableOutcome> localVarResponse = EnableConnectionWithHttpInfo(id, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1663,7 +1663,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionsEnableOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionsEnableOutcome> ConnectionsEnableWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<ConnectionsEnableOutcome> EnableConnectionWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1710,7 +1710,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsEnable", localVarResponse);
+                Exception _exception = this.ExceptionFactory("EnableConnection", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1726,9 +1726,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsEnableOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionsEnableOutcome> ConnectionsEnableAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionsEnableOutcome> EnableConnectionAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionsEnableOutcome> localVarResponse = await ConnectionsEnableWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionsEnableOutcome> localVarResponse = await EnableConnectionWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1741,7 +1741,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionsEnableOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionsEnableOutcome>> ConnectionsEnableWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionsEnableOutcome>> EnableConnectionWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1791,7 +1791,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsEnable", localVarResponse);
+                Exception _exception = this.ExceptionFactory("EnableConnection", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1806,9 +1806,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsEnableManyOutcome</returns>
-        public ConnectionsEnableManyOutcome ConnectionsEnableMany(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public ConnectionsEnableManyOutcome EnableConnections(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionsEnableManyOutcome> localVarResponse = ConnectionsEnableManyWithHttpInfo(idsInput, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<ConnectionsEnableManyOutcome> localVarResponse = EnableConnectionsWithHttpInfo(idsInput, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1820,11 +1820,11 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionsEnableManyOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionsEnableManyOutcome> ConnectionsEnableManyWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<ConnectionsEnableManyOutcome> EnableConnectionsWithHttpInfo(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
             // verify the required parameter 'idsInput' is set
             if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling ConnectionsApi->ConnectionsEnableMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling ConnectionsApi->EnableConnections");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1872,7 +1872,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsEnableMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("EnableConnections", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1888,9 +1888,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsEnableManyOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionsEnableManyOutcome> ConnectionsEnableManyAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionsEnableManyOutcome> EnableConnectionsAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionsEnableManyOutcome> localVarResponse = await ConnectionsEnableManyWithHttpInfoAsync(idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionsEnableManyOutcome> localVarResponse = await EnableConnectionsWithHttpInfoAsync(idsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1903,11 +1903,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionsEnableManyOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionsEnableManyOutcome>> ConnectionsEnableManyWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionsEnableManyOutcome>> EnableConnectionsWithHttpInfoAsync(IdsInput idsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'idsInput' is set
             if (idsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling ConnectionsApi->ConnectionsEnableMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'idsInput' when calling ConnectionsApi->EnableConnections");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1958,7 +1958,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsEnableMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("EnableConnections", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1971,9 +1971,9 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the connection.</param>
         /// <returns>Connection</returns>
-        public Connection ConnectionsGet(Guid id)
+        public Connection GetConnection(Guid id)
         {
-            TradersPost.Client.ApiResponse<Connection> localVarResponse = ConnectionsGetWithHttpInfo(id);
+            TradersPost.Client.ApiResponse<Connection> localVarResponse = GetConnectionWithHttpInfo(id);
             return localVarResponse.Data;
         }
 
@@ -1983,7 +1983,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the connection.</param>
         /// <returns>ApiResponse of Connection</returns>
-        public TradersPost.Client.ApiResponse<Connection> ConnectionsGetWithHttpInfo(Guid id)
+        public TradersPost.Client.ApiResponse<Connection> GetConnectionWithHttpInfo(Guid id)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -2022,7 +2022,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetConnection", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2036,9 +2036,9 @@ namespace TradersPost.Api
         /// <param name="id">The id of the connection.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Connection</returns>
-        public async System.Threading.Tasks.Task<Connection> ConnectionsGetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<Connection> GetConnectionAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<Connection> localVarResponse = await ConnectionsGetWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<Connection> localVarResponse = await GetConnectionWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -2049,7 +2049,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the connection.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Connection)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Connection>> ConnectionsGetWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Connection>> GetConnectionWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -2091,7 +2091,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetConnection", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2108,9 +2108,9 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ConnectionList</returns>
-        public ConnectionList ConnectionsList(string? name = default, string? broker = default, bool? enabled = default, int? limit = default, string? cursor = default)
+        public ConnectionList ListConnections(string? name = default, string? broker = default, bool? enabled = default, int? limit = default, string? cursor = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionList> localVarResponse = ConnectionsListWithHttpInfo(name, broker, enabled, limit, cursor);
+            TradersPost.Client.ApiResponse<ConnectionList> localVarResponse = ListConnectionsWithHttpInfo(name, broker, enabled, limit, cursor);
             return localVarResponse.Data;
         }
 
@@ -2124,7 +2124,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of ConnectionList</returns>
-        public TradersPost.Client.ApiResponse<ConnectionList> ConnectionsListWithHttpInfo(string? name = default, string? broker = default, bool? enabled = default, int? limit = default, string? cursor = default)
+        public TradersPost.Client.ApiResponse<ConnectionList> ListConnectionsWithHttpInfo(string? name = default, string? broker = default, bool? enabled = default, int? limit = default, string? cursor = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -2182,7 +2182,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListConnections", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2200,9 +2200,9 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionList</returns>
-        public async System.Threading.Tasks.Task<ConnectionList> ConnectionsListAsync(string? name = default, string? broker = default, bool? enabled = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionList> ListConnectionsAsync(string? name = default, string? broker = default, bool? enabled = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionList> localVarResponse = await ConnectionsListWithHttpInfoAsync(name, broker, enabled, limit, cursor, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionList> localVarResponse = await ListConnectionsWithHttpInfoAsync(name, broker, enabled, limit, cursor, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -2217,7 +2217,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionList)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionList>> ConnectionsListWithHttpInfoAsync(string? name = default, string? broker = default, bool? enabled = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionList>> ListConnectionsWithHttpInfoAsync(string? name = default, string? broker = default, bool? enabled = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -2278,7 +2278,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListConnections", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2294,9 +2294,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="lockConnectionInput"> (optional)</param>
         /// <returns>ConnectionsLockOutcome</returns>
-        public ConnectionsLockOutcome ConnectionsLock(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default)
+        public ConnectionsLockOutcome LockConnection(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionsLockOutcome> localVarResponse = ConnectionsLockWithHttpInfo(id, idempotencyKey, dryRun, lockConnectionInput);
+            TradersPost.Client.ApiResponse<ConnectionsLockOutcome> localVarResponse = LockConnectionWithHttpInfo(id, idempotencyKey, dryRun, lockConnectionInput);
             return localVarResponse.Data;
         }
 
@@ -2309,7 +2309,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="lockConnectionInput"> (optional)</param>
         /// <returns>ApiResponse of ConnectionsLockOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionsLockOutcome> ConnectionsLockWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default)
+        public TradersPost.Client.ApiResponse<ConnectionsLockOutcome> LockConnectionWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -2358,7 +2358,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsLock", localVarResponse);
+                Exception _exception = this.ExceptionFactory("LockConnection", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2375,9 +2375,9 @@ namespace TradersPost.Api
         /// <param name="lockConnectionInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsLockOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionsLockOutcome> ConnectionsLockAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionsLockOutcome> LockConnectionAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionsLockOutcome> localVarResponse = await ConnectionsLockWithHttpInfoAsync(id, idempotencyKey, dryRun, lockConnectionInput, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionsLockOutcome> localVarResponse = await LockConnectionWithHttpInfoAsync(id, idempotencyKey, dryRun, lockConnectionInput, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -2391,7 +2391,7 @@ namespace TradersPost.Api
         /// <param name="lockConnectionInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionsLockOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionsLockOutcome>> ConnectionsLockWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionsLockOutcome>> LockConnectionWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, LockConnectionInput? lockConnectionInput = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -2443,7 +2443,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsLock", localVarResponse);
+                Exception _exception = this.ExceptionFactory("LockConnection", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2458,9 +2458,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionsLockManyOutcome</returns>
-        public ConnectionsLockManyOutcome ConnectionsLockMany(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public ConnectionsLockManyOutcome LockConnections(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionsLockManyOutcome> localVarResponse = ConnectionsLockManyWithHttpInfo(lockConnectionsInput, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<ConnectionsLockManyOutcome> localVarResponse = LockConnectionsWithHttpInfo(lockConnectionsInput, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -2472,11 +2472,11 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionsLockManyOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionsLockManyOutcome> ConnectionsLockManyWithHttpInfo(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<ConnectionsLockManyOutcome> LockConnectionsWithHttpInfo(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default)
         {
             // verify the required parameter 'lockConnectionsInput' is set
             if (lockConnectionsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'lockConnectionsInput' when calling ConnectionsApi->ConnectionsLockMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'lockConnectionsInput' when calling ConnectionsApi->LockConnections");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -2524,7 +2524,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsLockMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("LockConnections", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2540,9 +2540,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionsLockManyOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionsLockManyOutcome> ConnectionsLockManyAsync(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionsLockManyOutcome> LockConnectionsAsync(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionsLockManyOutcome> localVarResponse = await ConnectionsLockManyWithHttpInfoAsync(lockConnectionsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionsLockManyOutcome> localVarResponse = await LockConnectionsWithHttpInfoAsync(lockConnectionsInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -2555,11 +2555,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionsLockManyOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionsLockManyOutcome>> ConnectionsLockManyWithHttpInfoAsync(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionsLockManyOutcome>> LockConnectionsWithHttpInfoAsync(LockConnectionsInput lockConnectionsInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'lockConnectionsInput' is set
             if (lockConnectionsInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'lockConnectionsInput' when calling ConnectionsApi->ConnectionsLockMany");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'lockConnectionsInput' when calling ConnectionsApi->LockConnections");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -2610,7 +2610,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionsLockMany", localVarResponse);
+                Exception _exception = this.ExceptionFactory("LockConnections", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 

@@ -37,7 +37,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="buildSignalInput"></param>
         /// <returns>SignalBuild</returns>
-        SignalBuild SignalsBuild(BuildSignalInput buildSignalInput);
+        SignalBuild BuildSignal(BuildSignalInput buildSignalInput);
 
         /// <summary>
         /// Build a signal alert
@@ -48,7 +48,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="buildSignalInput"></param>
         /// <returns>ApiResponse of SignalBuild</returns>
-        ApiResponse<SignalBuild> SignalsBuildWithHttpInfo(BuildSignalInput buildSignalInput);
+        ApiResponse<SignalBuild> BuildSignalWithHttpInfo(BuildSignalInput buildSignalInput);
         /// <summary>
         /// Get a signal
         /// </summary>
@@ -58,7 +58,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the signal.</param>
         /// <returns>Signal</returns>
-        Signal SignalsGet(Guid id);
+        Signal GetSignal(Guid id);
 
         /// <summary>
         /// Get a signal
@@ -69,7 +69,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the signal.</param>
         /// <returns>ApiResponse of Signal</returns>
-        ApiResponse<Signal> SignalsGetWithHttpInfo(Guid id);
+        ApiResponse<Signal> GetSignalWithHttpInfo(Guid id);
         /// <summary>
         /// List signals
         /// </summary>
@@ -88,7 +88,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>SignalList</returns>
-        SignalList SignalsList(Guid? strategyId = default, Guid? webhookId = default, string? symbol = default, string? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, int? limit = default, string? cursor = default);
+        SignalList ListSignals(Guid? strategyId = default, Guid? webhookId = default, string? symbol = default, string? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, int? limit = default, string? cursor = default);
 
         /// <summary>
         /// List signals
@@ -108,7 +108,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of SignalList</returns>
-        ApiResponse<SignalList> SignalsListWithHttpInfo(Guid? strategyId = default, Guid? webhookId = default, string? symbol = default, string? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, int? limit = default, string? cursor = default);
+        ApiResponse<SignalList> ListSignalsWithHttpInfo(Guid? strategyId = default, Guid? webhookId = default, string? symbol = default, string? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, int? limit = default, string? cursor = default);
         /// <summary>
         /// Submit a signal
         /// </summary>
@@ -120,7 +120,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SignalsSubmitPreviewed</returns>
-        SignalsSubmitPreviewed SignalsSubmit(SubmitSignalInput submitSignalInput, string? idempotencyKey = default, bool? dryRun = default);
+        SignalsSubmitPreviewed SubmitSignal(SubmitSignalInput submitSignalInput, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Submit a signal
@@ -133,7 +133,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of SignalsSubmitPreviewed</returns>
-        ApiResponse<SignalsSubmitPreviewed> SignalsSubmitWithHttpInfo(SubmitSignalInput submitSignalInput, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<SignalsSubmitPreviewed> SubmitSignalWithHttpInfo(SubmitSignalInput submitSignalInput, string? idempotencyKey = default, bool? dryRun = default);
         #endregion Synchronous Operations
     }
 
@@ -153,7 +153,7 @@ namespace TradersPost.Api
         /// <param name="buildSignalInput"></param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SignalBuild</returns>
-        System.Threading.Tasks.Task<SignalBuild> SignalsBuildAsync(BuildSignalInput buildSignalInput, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<SignalBuild> BuildSignalAsync(BuildSignalInput buildSignalInput, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Build a signal alert
@@ -165,7 +165,7 @@ namespace TradersPost.Api
         /// <param name="buildSignalInput"></param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SignalBuild)</returns>
-        System.Threading.Tasks.Task<ApiResponse<SignalBuild>> SignalsBuildWithHttpInfoAsync(BuildSignalInput buildSignalInput, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<SignalBuild>> BuildSignalWithHttpInfoAsync(BuildSignalInput buildSignalInput, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Get a signal
         /// </summary>
@@ -176,7 +176,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the signal.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Signal</returns>
-        System.Threading.Tasks.Task<Signal> SignalsGetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<Signal> GetSignalAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get a signal
@@ -188,7 +188,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the signal.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Signal)</returns>
-        System.Threading.Tasks.Task<ApiResponse<Signal>> SignalsGetWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<Signal>> GetSignalWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// List signals
         /// </summary>
@@ -208,7 +208,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SignalList</returns>
-        System.Threading.Tasks.Task<SignalList> SignalsListAsync(Guid? strategyId = default, Guid? webhookId = default, string? symbol = default, string? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<SignalList> ListSignalsAsync(Guid? strategyId = default, Guid? webhookId = default, string? symbol = default, string? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// List signals
@@ -229,7 +229,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SignalList)</returns>
-        System.Threading.Tasks.Task<ApiResponse<SignalList>> SignalsListWithHttpInfoAsync(Guid? strategyId = default, Guid? webhookId = default, string? symbol = default, string? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<SignalList>> ListSignalsWithHttpInfoAsync(Guid? strategyId = default, Guid? webhookId = default, string? symbol = default, string? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Submit a signal
         /// </summary>
@@ -242,7 +242,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SignalsSubmitPreviewed</returns>
-        System.Threading.Tasks.Task<SignalsSubmitPreviewed> SignalsSubmitAsync(SubmitSignalInput submitSignalInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<SignalsSubmitPreviewed> SubmitSignalAsync(SubmitSignalInput submitSignalInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Submit a signal
@@ -256,7 +256,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SignalsSubmitPreviewed)</returns>
-        System.Threading.Tasks.Task<ApiResponse<SignalsSubmitPreviewed>> SignalsSubmitWithHttpInfoAsync(SubmitSignalInput submitSignalInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<SignalsSubmitPreviewed>> SubmitSignalWithHttpInfoAsync(SubmitSignalInput submitSignalInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         #endregion Asynchronous Operations
     }
 
@@ -476,9 +476,9 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="buildSignalInput"></param>
         /// <returns>SignalBuild</returns>
-        public SignalBuild SignalsBuild(BuildSignalInput buildSignalInput)
+        public SignalBuild BuildSignal(BuildSignalInput buildSignalInput)
         {
-            TradersPost.Client.ApiResponse<SignalBuild> localVarResponse = SignalsBuildWithHttpInfo(buildSignalInput);
+            TradersPost.Client.ApiResponse<SignalBuild> localVarResponse = BuildSignalWithHttpInfo(buildSignalInput);
             return localVarResponse.Data;
         }
 
@@ -488,11 +488,11 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="buildSignalInput"></param>
         /// <returns>ApiResponse of SignalBuild</returns>
-        public TradersPost.Client.ApiResponse<SignalBuild> SignalsBuildWithHttpInfo(BuildSignalInput buildSignalInput)
+        public TradersPost.Client.ApiResponse<SignalBuild> BuildSignalWithHttpInfo(BuildSignalInput buildSignalInput)
         {
             // verify the required parameter 'buildSignalInput' is set
             if (buildSignalInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'buildSignalInput' when calling SignalsApi->SignalsBuild");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'buildSignalInput' when calling SignalsApi->BuildSignal");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -532,7 +532,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SignalsBuild", localVarResponse);
+                Exception _exception = this.ExceptionFactory("BuildSignal", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -546,9 +546,9 @@ namespace TradersPost.Api
         /// <param name="buildSignalInput"></param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SignalBuild</returns>
-        public async System.Threading.Tasks.Task<SignalBuild> SignalsBuildAsync(BuildSignalInput buildSignalInput, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<SignalBuild> BuildSignalAsync(BuildSignalInput buildSignalInput, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<SignalBuild> localVarResponse = await SignalsBuildWithHttpInfoAsync(buildSignalInput, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<SignalBuild> localVarResponse = await BuildSignalWithHttpInfoAsync(buildSignalInput, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -559,11 +559,11 @@ namespace TradersPost.Api
         /// <param name="buildSignalInput"></param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SignalBuild)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SignalBuild>> SignalsBuildWithHttpInfoAsync(BuildSignalInput buildSignalInput, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SignalBuild>> BuildSignalWithHttpInfoAsync(BuildSignalInput buildSignalInput, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'buildSignalInput' is set
             if (buildSignalInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'buildSignalInput' when calling SignalsApi->SignalsBuild");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'buildSignalInput' when calling SignalsApi->BuildSignal");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -606,7 +606,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SignalsBuild", localVarResponse);
+                Exception _exception = this.ExceptionFactory("BuildSignal", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -619,9 +619,9 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the signal.</param>
         /// <returns>Signal</returns>
-        public Signal SignalsGet(Guid id)
+        public Signal GetSignal(Guid id)
         {
-            TradersPost.Client.ApiResponse<Signal> localVarResponse = SignalsGetWithHttpInfo(id);
+            TradersPost.Client.ApiResponse<Signal> localVarResponse = GetSignalWithHttpInfo(id);
             return localVarResponse.Data;
         }
 
@@ -631,7 +631,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the signal.</param>
         /// <returns>ApiResponse of Signal</returns>
-        public TradersPost.Client.ApiResponse<Signal> SignalsGetWithHttpInfo(Guid id)
+        public TradersPost.Client.ApiResponse<Signal> GetSignalWithHttpInfo(Guid id)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -670,7 +670,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SignalsGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetSignal", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -684,9 +684,9 @@ namespace TradersPost.Api
         /// <param name="id">The id of the signal.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Signal</returns>
-        public async System.Threading.Tasks.Task<Signal> SignalsGetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<Signal> GetSignalAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<Signal> localVarResponse = await SignalsGetWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<Signal> localVarResponse = await GetSignalWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -697,7 +697,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the signal.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Signal)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Signal>> SignalsGetWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Signal>> GetSignalWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -739,7 +739,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SignalsGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetSignal", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -761,9 +761,9 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>SignalList</returns>
-        public SignalList SignalsList(Guid? strategyId = default, Guid? webhookId = default, string? symbol = default, string? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, int? limit = default, string? cursor = default)
+        public SignalList ListSignals(Guid? strategyId = default, Guid? webhookId = default, string? symbol = default, string? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, int? limit = default, string? cursor = default)
         {
-            TradersPost.Client.ApiResponse<SignalList> localVarResponse = SignalsListWithHttpInfo(strategyId, webhookId, symbol, status, assetClass, dateRange, start, end, limit, cursor);
+            TradersPost.Client.ApiResponse<SignalList> localVarResponse = ListSignalsWithHttpInfo(strategyId, webhookId, symbol, status, assetClass, dateRange, start, end, limit, cursor);
             return localVarResponse.Data;
         }
 
@@ -782,7 +782,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of SignalList</returns>
-        public TradersPost.Client.ApiResponse<SignalList> SignalsListWithHttpInfo(Guid? strategyId = default, Guid? webhookId = default, string? symbol = default, string? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, int? limit = default, string? cursor = default)
+        public TradersPost.Client.ApiResponse<SignalList> ListSignalsWithHttpInfo(Guid? strategyId = default, Guid? webhookId = default, string? symbol = default, string? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, int? limit = default, string? cursor = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -860,7 +860,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SignalsList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListSignals", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -883,9 +883,9 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SignalList</returns>
-        public async System.Threading.Tasks.Task<SignalList> SignalsListAsync(Guid? strategyId = default, Guid? webhookId = default, string? symbol = default, string? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<SignalList> ListSignalsAsync(Guid? strategyId = default, Guid? webhookId = default, string? symbol = default, string? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<SignalList> localVarResponse = await SignalsListWithHttpInfoAsync(strategyId, webhookId, symbol, status, assetClass, dateRange, start, end, limit, cursor, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<SignalList> localVarResponse = await ListSignalsWithHttpInfoAsync(strategyId, webhookId, symbol, status, assetClass, dateRange, start, end, limit, cursor, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -905,7 +905,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SignalList)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SignalList>> SignalsListWithHttpInfoAsync(Guid? strategyId = default, Guid? webhookId = default, string? symbol = default, string? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SignalList>> ListSignalsWithHttpInfoAsync(Guid? strategyId = default, Guid? webhookId = default, string? symbol = default, string? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -986,7 +986,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SignalsList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListSignals", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1001,9 +1001,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>SignalsSubmitPreviewed</returns>
-        public SignalsSubmitPreviewed SignalsSubmit(SubmitSignalInput submitSignalInput, string? idempotencyKey = default, bool? dryRun = default)
+        public SignalsSubmitPreviewed SubmitSignal(SubmitSignalInput submitSignalInput, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<SignalsSubmitPreviewed> localVarResponse = SignalsSubmitWithHttpInfo(submitSignalInput, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<SignalsSubmitPreviewed> localVarResponse = SubmitSignalWithHttpInfo(submitSignalInput, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1015,11 +1015,11 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of SignalsSubmitPreviewed</returns>
-        public TradersPost.Client.ApiResponse<SignalsSubmitPreviewed> SignalsSubmitWithHttpInfo(SubmitSignalInput submitSignalInput, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<SignalsSubmitPreviewed> SubmitSignalWithHttpInfo(SubmitSignalInput submitSignalInput, string? idempotencyKey = default, bool? dryRun = default)
         {
             // verify the required parameter 'submitSignalInput' is set
             if (submitSignalInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'submitSignalInput' when calling SignalsApi->SignalsSubmit");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'submitSignalInput' when calling SignalsApi->SubmitSignal");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1067,7 +1067,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SignalsSubmit", localVarResponse);
+                Exception _exception = this.ExceptionFactory("SubmitSignal", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1083,9 +1083,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of SignalsSubmitPreviewed</returns>
-        public async System.Threading.Tasks.Task<SignalsSubmitPreviewed> SignalsSubmitAsync(SubmitSignalInput submitSignalInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<SignalsSubmitPreviewed> SubmitSignalAsync(SubmitSignalInput submitSignalInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<SignalsSubmitPreviewed> localVarResponse = await SignalsSubmitWithHttpInfoAsync(submitSignalInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<SignalsSubmitPreviewed> localVarResponse = await SubmitSignalWithHttpInfoAsync(submitSignalInput, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1098,11 +1098,11 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (SignalsSubmitPreviewed)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SignalsSubmitPreviewed>> SignalsSubmitWithHttpInfoAsync(SubmitSignalInput submitSignalInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<SignalsSubmitPreviewed>> SubmitSignalWithHttpInfoAsync(SubmitSignalInput submitSignalInput, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'submitSignalInput' is set
             if (submitSignalInput == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'submitSignalInput' when calling SignalsApi->SignalsSubmit");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'submitSignalInput' when calling SignalsApi->SubmitSignal");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1153,7 +1153,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("SignalsSubmit", localVarResponse);
+                Exception _exception = this.ExceptionFactory("SubmitSignal", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 

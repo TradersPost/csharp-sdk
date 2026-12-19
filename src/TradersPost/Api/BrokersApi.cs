@@ -29,6 +29,27 @@ namespace TradersPost.Api
     {
         #region Synchronous Operations
         /// <summary>
+        /// Get a broker
+        /// </summary>
+        /// <remarks>
+        /// One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the broker.</param>
+        /// <returns>Broker</returns>
+        Broker GetBroker(string id);
+
+        /// <summary>
+        /// Get a broker
+        /// </summary>
+        /// <remarks>
+        /// One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the broker.</param>
+        /// <returns>ApiResponse of Broker</returns>
+        ApiResponse<Broker> GetBrokerWithHttpInfo(string id);
+        /// <summary>
         /// Get what a broker supports
         /// </summary>
         /// <remarks>
@@ -38,7 +59,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the broker.</param>
         /// <param name="assetClass">Narrow the capabilities (order types, time in force, order classes, bracket orders, trailing stops and trailing stop legs, extended hours, quotes, shorting, fractional quantity) to one asset class: us_equity, futures, option, index_options, crypto, crypto_futures, forex. Left out, the capabilities of the broker as a whole. (optional)</param>
         /// <returns>BrokerCapabilities</returns>
-        BrokerCapabilities BrokersCapabilitiesGet(string id, AssetClass? assetClass = default);
+        BrokerCapabilities GetBrokerCapabilities(string id, AssetClass? assetClass = default);
 
         /// <summary>
         /// Get what a broker supports
@@ -50,28 +71,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the broker.</param>
         /// <param name="assetClass">Narrow the capabilities (order types, time in force, order classes, bracket orders, trailing stops and trailing stop legs, extended hours, quotes, shorting, fractional quantity) to one asset class: us_equity, futures, option, index_options, crypto, crypto_futures, forex. Left out, the capabilities of the broker as a whole. (optional)</param>
         /// <returns>ApiResponse of BrokerCapabilities</returns>
-        ApiResponse<BrokerCapabilities> BrokersCapabilitiesGetWithHttpInfo(string id, AssetClass? assetClass = default);
-        /// <summary>
-        /// Get a broker
-        /// </summary>
-        /// <remarks>
-        /// One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the broker.</param>
-        /// <returns>Broker</returns>
-        Broker BrokersGet(string id);
-
-        /// <summary>
-        /// Get a broker
-        /// </summary>
-        /// <remarks>
-        /// One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the broker.</param>
-        /// <returns>ApiResponse of Broker</returns>
-        ApiResponse<Broker> BrokersGetWithHttpInfo(string id);
+        ApiResponse<BrokerCapabilities> GetBrokerCapabilitiesWithHttpInfo(string id, AssetClass? assetClass = default);
         /// <summary>
         /// List brokers
         /// </summary>
@@ -82,7 +82,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>BrokerList</returns>
-        BrokerList BrokersList(int? limit = default, string? cursor = default);
+        BrokerList ListBrokers(int? limit = default, string? cursor = default);
 
         /// <summary>
         /// List brokers
@@ -94,7 +94,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of BrokerList</returns>
-        ApiResponse<BrokerList> BrokersListWithHttpInfo(int? limit = default, string? cursor = default);
+        ApiResponse<BrokerList> ListBrokersWithHttpInfo(int? limit = default, string? cursor = default);
         #endregion Synchronous Operations
     }
 
@@ -104,6 +104,29 @@ namespace TradersPost.Api
     public interface IBrokersApiAsync : IApiAccessor
     {
         #region Asynchronous Operations
+        /// <summary>
+        /// Get a broker
+        /// </summary>
+        /// <remarks>
+        /// One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the broker.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of Broker</returns>
+        System.Threading.Tasks.Task<Broker> GetBrokerAsync(string id, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Get a broker
+        /// </summary>
+        /// <remarks>
+        /// One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the broker.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (Broker)</returns>
+        System.Threading.Tasks.Task<ApiResponse<Broker>> GetBrokerWithHttpInfoAsync(string id, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Get what a broker supports
         /// </summary>
@@ -115,7 +138,7 @@ namespace TradersPost.Api
         /// <param name="assetClass">Narrow the capabilities (order types, time in force, order classes, bracket orders, trailing stops and trailing stop legs, extended hours, quotes, shorting, fractional quantity) to one asset class: us_equity, futures, option, index_options, crypto, crypto_futures, forex. Left out, the capabilities of the broker as a whole. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of BrokerCapabilities</returns>
-        System.Threading.Tasks.Task<BrokerCapabilities> BrokersCapabilitiesGetAsync(string id, AssetClass? assetClass = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<BrokerCapabilities> GetBrokerCapabilitiesAsync(string id, AssetClass? assetClass = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get what a broker supports
@@ -128,30 +151,7 @@ namespace TradersPost.Api
         /// <param name="assetClass">Narrow the capabilities (order types, time in force, order classes, bracket orders, trailing stops and trailing stop legs, extended hours, quotes, shorting, fractional quantity) to one asset class: us_equity, futures, option, index_options, crypto, crypto_futures, forex. Left out, the capabilities of the broker as a whole. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (BrokerCapabilities)</returns>
-        System.Threading.Tasks.Task<ApiResponse<BrokerCapabilities>> BrokersCapabilitiesGetWithHttpInfoAsync(string id, AssetClass? assetClass = default, System.Threading.CancellationToken cancellationToken = default);
-        /// <summary>
-        /// Get a broker
-        /// </summary>
-        /// <remarks>
-        /// One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the broker.</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of Broker</returns>
-        System.Threading.Tasks.Task<Broker> BrokersGetAsync(string id, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Get a broker
-        /// </summary>
-        /// <remarks>
-        /// One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the broker.</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (Broker)</returns>
-        System.Threading.Tasks.Task<ApiResponse<Broker>> BrokersGetWithHttpInfoAsync(string id, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<BrokerCapabilities>> GetBrokerCapabilitiesWithHttpInfoAsync(string id, AssetClass? assetClass = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// List brokers
         /// </summary>
@@ -163,7 +163,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of BrokerList</returns>
-        System.Threading.Tasks.Task<BrokerList> BrokersListAsync(int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<BrokerList> ListBrokersAsync(int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// List brokers
@@ -176,7 +176,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (BrokerList)</returns>
-        System.Threading.Tasks.Task<ApiResponse<BrokerList>> BrokersListWithHttpInfoAsync(int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<BrokerList>> ListBrokersWithHttpInfoAsync(int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
         #endregion Asynchronous Operations
     }
 
@@ -391,15 +391,156 @@ namespace TradersPost.Api
         }
 
         /// <summary>
+        /// Get a broker One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the broker.</param>
+        /// <returns>Broker</returns>
+        public Broker GetBroker(string id)
+        {
+            TradersPost.Client.ApiResponse<Broker> localVarResponse = GetBrokerWithHttpInfo(id);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Get a broker One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the broker.</param>
+        /// <returns>ApiResponse of Broker</returns>
+        public TradersPost.Client.ApiResponse<Broker> GetBrokerWithHttpInfo(string id)
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'id' when calling BrokersApi->GetBroker");
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Get<Broker>("/v1/brokers/{id}", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("GetBroker", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Get a broker One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the broker.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of Broker</returns>
+        public async System.Threading.Tasks.Task<Broker> GetBrokerAsync(string id, System.Threading.CancellationToken cancellationToken = default)
+        {
+            TradersPost.Client.ApiResponse<Broker> localVarResponse = await GetBrokerWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Get a broker One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the broker.</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (Broker)</returns>
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Broker>> GetBrokerWithHttpInfoAsync(string id, System.Threading.CancellationToken cancellationToken = default)
+        {
+            // verify the required parameter 'id' is set
+            if (id == null)
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'id' when calling BrokersApi->GetBroker");
+
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.GetAsync<Broker>("/v1/brokers/{id}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("GetBroker", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
         /// Get what a broker supports The order types, time in force values, order classes, bracket and trailing stop support, extended hours, options, index options and futures support, shorting, fractional quantity and quotes of a broker that can be connected to the account (&#x60;{id}&#x60; is its &#x60;id&#x60; or its &#x60;slug&#x60;), so an order can be built to fit it. Send &#x60;asset_class&#x60; to narrow them to one asset class. A new order through the API is sent as simple, bracket or oto, whatever else &#x60;order_classes&#x60; lists.  Needs the &#x60;read:account&#x60; scope.
         /// </summary>
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the broker.</param>
         /// <param name="assetClass">Narrow the capabilities (order types, time in force, order classes, bracket orders, trailing stops and trailing stop legs, extended hours, quotes, shorting, fractional quantity) to one asset class: us_equity, futures, option, index_options, crypto, crypto_futures, forex. Left out, the capabilities of the broker as a whole. (optional)</param>
         /// <returns>BrokerCapabilities</returns>
-        public BrokerCapabilities BrokersCapabilitiesGet(string id, AssetClass? assetClass = default)
+        public BrokerCapabilities GetBrokerCapabilities(string id, AssetClass? assetClass = default)
         {
-            TradersPost.Client.ApiResponse<BrokerCapabilities> localVarResponse = BrokersCapabilitiesGetWithHttpInfo(id, assetClass);
+            TradersPost.Client.ApiResponse<BrokerCapabilities> localVarResponse = GetBrokerCapabilitiesWithHttpInfo(id, assetClass);
             return localVarResponse.Data;
         }
 
@@ -410,11 +551,11 @@ namespace TradersPost.Api
         /// <param name="id">The id of the broker.</param>
         /// <param name="assetClass">Narrow the capabilities (order types, time in force, order classes, bracket orders, trailing stops and trailing stop legs, extended hours, quotes, shorting, fractional quantity) to one asset class: us_equity, futures, option, index_options, crypto, crypto_futures, forex. Left out, the capabilities of the broker as a whole. (optional)</param>
         /// <returns>ApiResponse of BrokerCapabilities</returns>
-        public TradersPost.Client.ApiResponse<BrokerCapabilities> BrokersCapabilitiesGetWithHttpInfo(string id, AssetClass? assetClass = default)
+        public TradersPost.Client.ApiResponse<BrokerCapabilities> GetBrokerCapabilitiesWithHttpInfo(string id, AssetClass? assetClass = default)
         {
             // verify the required parameter 'id' is set
             if (id == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'id' when calling BrokersApi->BrokersCapabilitiesGet");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'id' when calling BrokersApi->GetBrokerCapabilities");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -457,7 +598,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("BrokersCapabilitiesGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetBrokerCapabilities", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -472,9 +613,9 @@ namespace TradersPost.Api
         /// <param name="assetClass">Narrow the capabilities (order types, time in force, order classes, bracket orders, trailing stops and trailing stop legs, extended hours, quotes, shorting, fractional quantity) to one asset class: us_equity, futures, option, index_options, crypto, crypto_futures, forex. Left out, the capabilities of the broker as a whole. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of BrokerCapabilities</returns>
-        public async System.Threading.Tasks.Task<BrokerCapabilities> BrokersCapabilitiesGetAsync(string id, AssetClass? assetClass = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<BrokerCapabilities> GetBrokerCapabilitiesAsync(string id, AssetClass? assetClass = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<BrokerCapabilities> localVarResponse = await BrokersCapabilitiesGetWithHttpInfoAsync(id, assetClass, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<BrokerCapabilities> localVarResponse = await GetBrokerCapabilitiesWithHttpInfoAsync(id, assetClass, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -486,11 +627,11 @@ namespace TradersPost.Api
         /// <param name="assetClass">Narrow the capabilities (order types, time in force, order classes, bracket orders, trailing stops and trailing stop legs, extended hours, quotes, shorting, fractional quantity) to one asset class: us_equity, futures, option, index_options, crypto, crypto_futures, forex. Left out, the capabilities of the broker as a whole. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (BrokerCapabilities)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<BrokerCapabilities>> BrokersCapabilitiesGetWithHttpInfoAsync(string id, AssetClass? assetClass = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<BrokerCapabilities>> GetBrokerCapabilitiesWithHttpInfoAsync(string id, AssetClass? assetClass = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'id' is set
             if (id == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'id' when calling BrokersApi->BrokersCapabilitiesGet");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'id' when calling BrokersApi->GetBrokerCapabilities");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -536,148 +677,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("BrokersCapabilitiesGet", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Get a broker One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the broker.</param>
-        /// <returns>Broker</returns>
-        public Broker BrokersGet(string id)
-        {
-            TradersPost.Client.ApiResponse<Broker> localVarResponse = BrokersGetWithHttpInfo(id);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Get a broker One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the broker.</param>
-        /// <returns>ApiResponse of Broker</returns>
-        public TradersPost.Client.ApiResponse<Broker> BrokersGetWithHttpInfo(string id)
-        {
-            // verify the required parameter 'id' is set
-            if (id == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'id' when calling BrokersApi->BrokersGet");
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-            var localVarResponse = this.Client.Get<Broker>("/v1/brokers/{id}", localVarRequestOptions, this.Configuration);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("BrokersGet", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Get a broker One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the broker.</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of Broker</returns>
-        public async System.Threading.Tasks.Task<Broker> BrokersGetAsync(string id, System.Threading.CancellationToken cancellationToken = default)
-        {
-            TradersPost.Client.ApiResponse<Broker> localVarResponse = await BrokersGetWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Get a broker One broker or prop firm the account can connect. &#x60;{id}&#x60; is the &#x60;id&#x60; of the broker or its &#x60;slug&#x60; (&#x60;alpaca&#x60;), whatever the case.  Needs the &#x60;read:account&#x60; scope.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the broker.</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (Broker)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Broker>> BrokersGetWithHttpInfoAsync(string id, System.Threading.CancellationToken cancellationToken = default)
-        {
-            // verify the required parameter 'id' is set
-            if (id == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'id' when calling BrokersApi->BrokersGet");
-
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-
-            var localVarResponse = await this.AsynchronousClient.GetAsync<Broker>("/v1/brokers/{id}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("BrokersGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetBrokerCapabilities", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -691,9 +691,9 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>BrokerList</returns>
-        public BrokerList BrokersList(int? limit = default, string? cursor = default)
+        public BrokerList ListBrokers(int? limit = default, string? cursor = default)
         {
-            TradersPost.Client.ApiResponse<BrokerList> localVarResponse = BrokersListWithHttpInfo(limit, cursor);
+            TradersPost.Client.ApiResponse<BrokerList> localVarResponse = ListBrokersWithHttpInfo(limit, cursor);
             return localVarResponse.Data;
         }
 
@@ -704,7 +704,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of BrokerList</returns>
-        public TradersPost.Client.ApiResponse<BrokerList> BrokersListWithHttpInfo(int? limit = default, string? cursor = default)
+        public TradersPost.Client.ApiResponse<BrokerList> ListBrokersWithHttpInfo(int? limit = default, string? cursor = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -750,7 +750,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("BrokersList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListBrokers", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -765,9 +765,9 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of BrokerList</returns>
-        public async System.Threading.Tasks.Task<BrokerList> BrokersListAsync(int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<BrokerList> ListBrokersAsync(int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<BrokerList> localVarResponse = await BrokersListWithHttpInfoAsync(limit, cursor, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<BrokerList> localVarResponse = await ListBrokersWithHttpInfoAsync(limit, cursor, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -779,7 +779,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (BrokerList)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<BrokerList>> BrokersListWithHttpInfoAsync(int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<BrokerList>> ListBrokersWithHttpInfoAsync(int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -828,7 +828,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("BrokersList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListBrokers", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 

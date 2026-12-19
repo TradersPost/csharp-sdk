@@ -29,37 +29,6 @@ namespace TradersPost.Api
     {
         #region Synchronous Operations
         /// <summary>
-        /// Close a position of a connection account
-        /// </summary>
-        /// <remarks>
-        /// Closes the open position of the account in one symbol by sending the exit order to the broker, and answers with the position and the order as the &#x60;result&#x60;. An exit order the broker accepted is always a 200, never an error. The exit order is not read back, so its &#x60;status&#x60; is &#x60;submitted&#x60; and its fills are empty until you read the order: do not close again. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the request started, the key stays used, and the same key is then refused with 409: read the orders and positions first, and only if the position is still open send it again with a new key. A refusal before anything was sent (an account, mode or position that is not there, a broker that could not be read) says so and still keeps the key. A close of a position that another request is closing at the same moment (with another key or none) sends nothing and answers 409 &#x60;position_close_in_progress&#x60;; the other close may still place its exit order, so read the orders and positions first. A close that already finished does not stop a second one: a position whose exit order is still open (sent outside the market hours) is still open, and closing it again sends another exit order. With &#x60;dry_run&#x3D;true&#x60; it finds the position a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit. The symbol is written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair); a path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="symbol">The symbol of the position, in any form a signal ticker accepts.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ConnectionAccountsPositionsCloseOutcome</returns>
-        ConnectionAccountsPositionsCloseOutcome ConnectionAccountsPositionsClose(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, string? idempotencyKey = default, bool? dryRun = default);
-
-        /// <summary>
-        /// Close a position of a connection account
-        /// </summary>
-        /// <remarks>
-        /// Closes the open position of the account in one symbol by sending the exit order to the broker, and answers with the position and the order as the &#x60;result&#x60;. An exit order the broker accepted is always a 200, never an error. The exit order is not read back, so its &#x60;status&#x60; is &#x60;submitted&#x60; and its fills are empty until you read the order: do not close again. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the request started, the key stays used, and the same key is then refused with 409: read the orders and positions first, and only if the position is still open send it again with a new key. A refusal before anything was sent (an account, mode or position that is not there, a broker that could not be read) says so and still keeps the key. A close of a position that another request is closing at the same moment (with another key or none) sends nothing and answers 409 &#x60;position_close_in_progress&#x60;; the other close may still place its exit order, so read the orders and positions first. A close that already finished does not stop a second one: a position whose exit order is still open (sent outside the market hours) is still open, and closing it again sends another exit order. With &#x60;dry_run&#x3D;true&#x60; it finds the position a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit. The symbol is written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair); a path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="symbol">The symbol of the position, in any form a signal ticker accepts.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of ConnectionAccountsPositionsCloseOutcome</returns>
-        ApiResponse<ConnectionAccountsPositionsCloseOutcome> ConnectionAccountsPositionsCloseWithHttpInfo(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, string? idempotencyKey = default, bool? dryRun = default);
-        /// <summary>
         /// Close every position of a connection account
         /// </summary>
         /// <remarks>
@@ -73,7 +42,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsPositionsCloseAllOutcome</returns>
-        ConnectionAccountsPositionsCloseAllOutcome ConnectionAccountsPositionsCloseAll(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default);
+        ConnectionAccountsPositionsCloseAllOutcome CloseAllConnectionAccountPositions(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Close every position of a connection account
@@ -89,7 +58,38 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionAccountsPositionsCloseAllOutcome</returns>
-        ApiResponse<ConnectionAccountsPositionsCloseAllOutcome> ConnectionAccountsPositionsCloseAllWithHttpInfo(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<ConnectionAccountsPositionsCloseAllOutcome> CloseAllConnectionAccountPositionsWithHttpInfo(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default);
+        /// <summary>
+        /// Close a position of a connection account
+        /// </summary>
+        /// <remarks>
+        /// Closes the open position of the account in one symbol by sending the exit order to the broker, and answers with the position and the order as the &#x60;result&#x60;. An exit order the broker accepted is always a 200, never an error. The exit order is not read back, so its &#x60;status&#x60; is &#x60;submitted&#x60; and its fills are empty until you read the order: do not close again. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the request started, the key stays used, and the same key is then refused with 409: read the orders and positions first, and only if the position is still open send it again with a new key. A refusal before anything was sent (an account, mode or position that is not there, a broker that could not be read) says so and still keeps the key. A close of a position that another request is closing at the same moment (with another key or none) sends nothing and answers 409 &#x60;position_close_in_progress&#x60;; the other close may still place its exit order, so read the orders and positions first. A close that already finished does not stop a second one: a position whose exit order is still open (sent outside the market hours) is still open, and closing it again sends another exit order. With &#x60;dry_run&#x3D;true&#x60; it finds the position a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit. The symbol is written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair); a path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="symbol">The symbol of the position, in any form a signal ticker accepts.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ConnectionAccountsPositionsCloseOutcome</returns>
+        ConnectionAccountsPositionsCloseOutcome CloseConnectionAccountPosition(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, string? idempotencyKey = default, bool? dryRun = default);
+
+        /// <summary>
+        /// Close a position of a connection account
+        /// </summary>
+        /// <remarks>
+        /// Closes the open position of the account in one symbol by sending the exit order to the broker, and answers with the position and the order as the &#x60;result&#x60;. An exit order the broker accepted is always a 200, never an error. The exit order is not read back, so its &#x60;status&#x60; is &#x60;submitted&#x60; and its fills are empty until you read the order: do not close again. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the request started, the key stays used, and the same key is then refused with 409: read the orders and positions first, and only if the position is still open send it again with a new key. A refusal before anything was sent (an account, mode or position that is not there, a broker that could not be read) says so and still keeps the key. A close of a position that another request is closing at the same moment (with another key or none) sends nothing and answers 409 &#x60;position_close_in_progress&#x60;; the other close may still place its exit order, so read the orders and positions first. A close that already finished does not stop a second one: a position whose exit order is still open (sent outside the market hours) is still open, and closing it again sends another exit order. With &#x60;dry_run&#x3D;true&#x60; it finds the position a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit. The symbol is written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair); a path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="symbol">The symbol of the position, in any form a signal ticker accepts.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of ConnectionAccountsPositionsCloseOutcome</returns>
+        ApiResponse<ConnectionAccountsPositionsCloseOutcome> CloseConnectionAccountPositionWithHttpInfo(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Get the position of a connection account in a symbol
         /// </summary>
@@ -102,7 +102,7 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <returns>Position</returns>
-        Position ConnectionAccountsPositionsGet(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default);
+        Position GetConnectionAccountPosition(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default);
 
         /// <summary>
         /// Get the position of a connection account in a symbol
@@ -116,7 +116,7 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <returns>ApiResponse of Position</returns>
-        ApiResponse<Position> ConnectionAccountsPositionsGetWithHttpInfo(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default);
+        ApiResponse<Position> GetConnectionAccountPositionWithHttpInfo(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default);
         /// <summary>
         /// List the positions of a connection account
         /// </summary>
@@ -132,7 +132,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>PositionList</returns>
-        PositionList ConnectionAccountsPositionsList(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? quoteCurrency = default, int? limit = default, string? cursor = default);
+        PositionList ListConnectionAccountPositions(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? quoteCurrency = default, int? limit = default, string? cursor = default);
 
         /// <summary>
         /// List the positions of a connection account
@@ -149,7 +149,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of PositionList</returns>
-        ApiResponse<PositionList> ConnectionAccountsPositionsListWithHttpInfo(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? quoteCurrency = default, int? limit = default, string? cursor = default);
+        ApiResponse<PositionList> ListConnectionAccountPositionsWithHttpInfo(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? quoteCurrency = default, int? limit = default, string? cursor = default);
         #endregion Synchronous Operations
     }
 
@@ -159,39 +159,6 @@ namespace TradersPost.Api
     public interface IPositionsApiAsync : IApiAccessor
     {
         #region Asynchronous Operations
-        /// <summary>
-        /// Close a position of a connection account
-        /// </summary>
-        /// <remarks>
-        /// Closes the open position of the account in one symbol by sending the exit order to the broker, and answers with the position and the order as the &#x60;result&#x60;. An exit order the broker accepted is always a 200, never an error. The exit order is not read back, so its &#x60;status&#x60; is &#x60;submitted&#x60; and its fills are empty until you read the order: do not close again. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the request started, the key stays used, and the same key is then refused with 409: read the orders and positions first, and only if the position is still open send it again with a new key. A refusal before anything was sent (an account, mode or position that is not there, a broker that could not be read) says so and still keeps the key. A close of a position that another request is closing at the same moment (with another key or none) sends nothing and answers 409 &#x60;position_close_in_progress&#x60;; the other close may still place its exit order, so read the orders and positions first. A close that already finished does not stop a second one: a position whose exit order is still open (sent outside the market hours) is still open, and closing it again sends another exit order. With &#x60;dry_run&#x3D;true&#x60; it finds the position a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit. The symbol is written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair); a path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="symbol">The symbol of the position, in any form a signal ticker accepts.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ConnectionAccountsPositionsCloseOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionAccountsPositionsCloseOutcome> ConnectionAccountsPositionsCloseAsync(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Close a position of a connection account
-        /// </summary>
-        /// <remarks>
-        /// Closes the open position of the account in one symbol by sending the exit order to the broker, and answers with the position and the order as the &#x60;result&#x60;. An exit order the broker accepted is always a 200, never an error. The exit order is not read back, so its &#x60;status&#x60; is &#x60;submitted&#x60; and its fills are empty until you read the order: do not close again. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the request started, the key stays used, and the same key is then refused with 409: read the orders and positions first, and only if the position is still open send it again with a new key. A refusal before anything was sent (an account, mode or position that is not there, a broker that could not be read) says so and still keeps the key. A close of a position that another request is closing at the same moment (with another key or none) sends nothing and answers 409 &#x60;position_close_in_progress&#x60;; the other close may still place its exit order, so read the orders and positions first. A close that already finished does not stop a second one: a position whose exit order is still open (sent outside the market hours) is still open, and closing it again sends another exit order. With &#x60;dry_run&#x3D;true&#x60; it finds the position a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit. The symbol is written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair); a path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-        /// </remarks>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="symbol">The symbol of the position, in any form a signal ticker accepts.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (ConnectionAccountsPositionsCloseOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsPositionsCloseOutcome>> ConnectionAccountsPositionsCloseWithHttpInfoAsync(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Close every position of a connection account
         /// </summary>
@@ -207,7 +174,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsPositionsCloseAllOutcome</returns>
-        System.Threading.Tasks.Task<ConnectionAccountsPositionsCloseAllOutcome> ConnectionAccountsPositionsCloseAllAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ConnectionAccountsPositionsCloseAllOutcome> CloseAllConnectionAccountPositionsAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Close every position of a connection account
@@ -224,7 +191,40 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsPositionsCloseAllOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsPositionsCloseAllOutcome>> ConnectionAccountsPositionsCloseAllWithHttpInfoAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsPositionsCloseAllOutcome>> CloseAllConnectionAccountPositionsWithHttpInfoAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Close a position of a connection account
+        /// </summary>
+        /// <remarks>
+        /// Closes the open position of the account in one symbol by sending the exit order to the broker, and answers with the position and the order as the &#x60;result&#x60;. An exit order the broker accepted is always a 200, never an error. The exit order is not read back, so its &#x60;status&#x60; is &#x60;submitted&#x60; and its fills are empty until you read the order: do not close again. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the request started, the key stays used, and the same key is then refused with 409: read the orders and positions first, and only if the position is still open send it again with a new key. A refusal before anything was sent (an account, mode or position that is not there, a broker that could not be read) says so and still keeps the key. A close of a position that another request is closing at the same moment (with another key or none) sends nothing and answers 409 &#x60;position_close_in_progress&#x60;; the other close may still place its exit order, so read the orders and positions first. A close that already finished does not stop a second one: a position whose exit order is still open (sent outside the market hours) is still open, and closing it again sends another exit order. With &#x60;dry_run&#x3D;true&#x60; it finds the position a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit. The symbol is written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair); a path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="symbol">The symbol of the position, in any form a signal ticker accepts.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ConnectionAccountsPositionsCloseOutcome</returns>
+        System.Threading.Tasks.Task<ConnectionAccountsPositionsCloseOutcome> CloseConnectionAccountPositionAsync(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Close a position of a connection account
+        /// </summary>
+        /// <remarks>
+        /// Closes the open position of the account in one symbol by sending the exit order to the broker, and answers with the position and the order as the &#x60;result&#x60;. An exit order the broker accepted is always a 200, never an error. The exit order is not read back, so its &#x60;status&#x60; is &#x60;submitted&#x60; and its fills are empty until you read the order: do not close again. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the request started, the key stays used, and the same key is then refused with 409: read the orders and positions first, and only if the position is still open send it again with a new key. A refusal before anything was sent (an account, mode or position that is not there, a broker that could not be read) says so and still keeps the key. A close of a position that another request is closing at the same moment (with another key or none) sends nothing and answers 409 &#x60;position_close_in_progress&#x60;; the other close may still place its exit order, so read the orders and positions first. A close that already finished does not stop a second one: a position whose exit order is still open (sent outside the market hours) is still open, and closing it again sends another exit order. With &#x60;dry_run&#x3D;true&#x60; it finds the position a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit. The symbol is written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair); a path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+        /// </remarks>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="symbol">The symbol of the position, in any form a signal ticker accepts.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ConnectionAccountsPositionsCloseOutcome)</returns>
+        System.Threading.Tasks.Task<ApiResponse<ConnectionAccountsPositionsCloseOutcome>> CloseConnectionAccountPositionWithHttpInfoAsync(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Get the position of a connection account in a symbol
         /// </summary>
@@ -238,7 +238,7 @@ namespace TradersPost.Api
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Position</returns>
-        System.Threading.Tasks.Task<Position> ConnectionAccountsPositionsGetAsync(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<Position> GetConnectionAccountPositionAsync(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get the position of a connection account in a symbol
@@ -253,7 +253,7 @@ namespace TradersPost.Api
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Position)</returns>
-        System.Threading.Tasks.Task<ApiResponse<Position>> ConnectionAccountsPositionsGetWithHttpInfoAsync(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<Position>> GetConnectionAccountPositionWithHttpInfoAsync(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// List the positions of a connection account
         /// </summary>
@@ -270,7 +270,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of PositionList</returns>
-        System.Threading.Tasks.Task<PositionList> ConnectionAccountsPositionsListAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? quoteCurrency = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<PositionList> ListConnectionAccountPositionsAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? quoteCurrency = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// List the positions of a connection account
@@ -288,7 +288,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (PositionList)</returns>
-        System.Threading.Tasks.Task<ApiResponse<PositionList>> ConnectionAccountsPositionsListWithHttpInfoAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? quoteCurrency = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<PositionList>> ListConnectionAccountPositionsWithHttpInfoAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? quoteCurrency = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
         #endregion Asynchronous Operations
     }
 
@@ -503,201 +503,6 @@ namespace TradersPost.Api
         }
 
         /// <summary>
-        /// Close a position of a connection account Closes the open position of the account in one symbol by sending the exit order to the broker, and answers with the position and the order as the &#x60;result&#x60;. An exit order the broker accepted is always a 200, never an error. The exit order is not read back, so its &#x60;status&#x60; is &#x60;submitted&#x60; and its fills are empty until you read the order: do not close again. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the request started, the key stays used, and the same key is then refused with 409: read the orders and positions first, and only if the position is still open send it again with a new key. A refusal before anything was sent (an account, mode or position that is not there, a broker that could not be read) says so and still keeps the key. A close of a position that another request is closing at the same moment (with another key or none) sends nothing and answers 409 &#x60;position_close_in_progress&#x60;; the other close may still place its exit order, so read the orders and positions first. A close that already finished does not stop a second one: a position whose exit order is still open (sent outside the market hours) is still open, and closing it again sends another exit order. With &#x60;dry_run&#x3D;true&#x60; it finds the position a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit. The symbol is written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair); a path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="symbol">The symbol of the position, in any form a signal ticker accepts.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ConnectionAccountsPositionsCloseOutcome</returns>
-        public ConnectionAccountsPositionsCloseOutcome ConnectionAccountsPositionsClose(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            TradersPost.Client.ApiResponse<ConnectionAccountsPositionsCloseOutcome> localVarResponse = ConnectionAccountsPositionsCloseWithHttpInfo(id, symbol, mode, assetClass, idempotencyKey, dryRun);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Close a position of a connection account Closes the open position of the account in one symbol by sending the exit order to the broker, and answers with the position and the order as the &#x60;result&#x60;. An exit order the broker accepted is always a 200, never an error. The exit order is not read back, so its &#x60;status&#x60; is &#x60;submitted&#x60; and its fills are empty until you read the order: do not close again. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the request started, the key stays used, and the same key is then refused with 409: read the orders and positions first, and only if the position is still open send it again with a new key. A refusal before anything was sent (an account, mode or position that is not there, a broker that could not be read) says so and still keeps the key. A close of a position that another request is closing at the same moment (with another key or none) sends nothing and answers 409 &#x60;position_close_in_progress&#x60;; the other close may still place its exit order, so read the orders and positions first. A close that already finished does not stop a second one: a position whose exit order is still open (sent outside the market hours) is still open, and closing it again sends another exit order. With &#x60;dry_run&#x3D;true&#x60; it finds the position a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit. The symbol is written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair); a path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="symbol">The symbol of the position, in any form a signal ticker accepts.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <returns>ApiResponse of ConnectionAccountsPositionsCloseOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionAccountsPositionsCloseOutcome> ConnectionAccountsPositionsCloseWithHttpInfo(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, string? idempotencyKey = default, bool? dryRun = default)
-        {
-            // verify the required parameter 'symbol' is set
-            if (symbol == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling PositionsApi->ConnectionAccountsPositionsClose");
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-            localVarRequestOptions.PathParameters.Add("symbol", TradersPost.Client.ClientUtils.ParameterToString(symbol)); // path parameter
-            if (mode != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "mode", mode));
-            }
-            if (assetClass != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "asset_class", assetClass));
-            }
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-            var localVarResponse = this.Client.Delete<ConnectionAccountsPositionsCloseOutcome>("/v1/connection-accounts/{id}/positions/{symbol}", localVarRequestOptions, this.Configuration);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsPositionsClose", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
-        /// Close a position of a connection account Closes the open position of the account in one symbol by sending the exit order to the broker, and answers with the position and the order as the &#x60;result&#x60;. An exit order the broker accepted is always a 200, never an error. The exit order is not read back, so its &#x60;status&#x60; is &#x60;submitted&#x60; and its fills are empty until you read the order: do not close again. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the request started, the key stays used, and the same key is then refused with 409: read the orders and positions first, and only if the position is still open send it again with a new key. A refusal before anything was sent (an account, mode or position that is not there, a broker that could not be read) says so and still keeps the key. A close of a position that another request is closing at the same moment (with another key or none) sends nothing and answers 409 &#x60;position_close_in_progress&#x60;; the other close may still place its exit order, so read the orders and positions first. A close that already finished does not stop a second one: a position whose exit order is still open (sent outside the market hours) is still open, and closing it again sends another exit order. With &#x60;dry_run&#x3D;true&#x60; it finds the position a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit. The symbol is written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair); a path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="symbol">The symbol of the position, in any form a signal ticker accepts.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ConnectionAccountsPositionsCloseOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionAccountsPositionsCloseOutcome> ConnectionAccountsPositionsCloseAsync(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            TradersPost.Client.ApiResponse<ConnectionAccountsPositionsCloseOutcome> localVarResponse = await ConnectionAccountsPositionsCloseWithHttpInfoAsync(id, symbol, mode, assetClass, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
-            return localVarResponse.Data;
-        }
-
-        /// <summary>
-        /// Close a position of a connection account Closes the open position of the account in one symbol by sending the exit order to the broker, and answers with the position and the order as the &#x60;result&#x60;. An exit order the broker accepted is always a 200, never an error. The exit order is not read back, so its &#x60;status&#x60; is &#x60;submitted&#x60; and its fills are empty until you read the order: do not close again. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the request started, the key stays used, and the same key is then refused with 409: read the orders and positions first, and only if the position is still open send it again with a new key. A refusal before anything was sent (an account, mode or position that is not there, a broker that could not be read) says so and still keeps the key. A close of a position that another request is closing at the same moment (with another key or none) sends nothing and answers 409 &#x60;position_close_in_progress&#x60;; the other close may still place its exit order, so read the orders and positions first. A close that already finished does not stop a second one: a position whose exit order is still open (sent outside the market hours) is still open, and closing it again sends another exit order. With &#x60;dry_run&#x3D;true&#x60; it finds the position a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit. The symbol is written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair); a path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
-        /// </summary>
-        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
-        /// <param name="id">The id of the connection account.</param>
-        /// <param name="symbol">The symbol of the position, in any form a signal ticker accepts.</param>
-        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
-        /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
-        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
-        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns>Task of ApiResponse (ConnectionAccountsPositionsCloseOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsPositionsCloseOutcome>> ConnectionAccountsPositionsCloseWithHttpInfoAsync(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            // verify the required parameter 'symbol' is set
-            if (symbol == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling PositionsApi->ConnectionAccountsPositionsClose");
-
-
-            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
-
-            string[] _contentTypes = new string[] {
-            };
-
-            // to determine the Accept header
-            string[] _accepts = new string[] {
-                "application/json",
-                "application/problem+json"
-            };
-
-
-            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
-            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
-
-            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
-            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
-
-            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
-            localVarRequestOptions.PathParameters.Add("symbol", TradersPost.Client.ClientUtils.ParameterToString(symbol)); // path parameter
-            if (mode != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "mode", mode));
-            }
-            if (assetClass != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "asset_class", assetClass));
-            }
-            if (dryRun != null)
-            {
-                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
-            }
-            if (idempotencyKey != null)
-            {
-                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
-            }
-
-            // authentication (oauth2) required
-            // oauth required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-            // authentication (bearerAuth) required
-            // bearer authentication required
-            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
-            {
-                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
-            }
-
-            // make the HTTP request
-
-            var localVarResponse = await this.AsynchronousClient.DeleteAsync<ConnectionAccountsPositionsCloseOutcome>("/v1/connection-accounts/{id}/positions/{symbol}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
-
-            if (this.ExceptionFactory != null)
-            {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsPositionsClose", localVarResponse);
-                if (_exception != null) throw _exception;
-            }
-
-            return localVarResponse;
-        }
-
-        /// <summary>
         /// Close every position of a connection account Closes every open position of the account, or only the positions in the &#x60;symbols&#x60; and &#x60;asset_classes&#x60; you name (both given: a position must match both; a list that is sent but empty is a 422, never read as every position; a filter that matches no open position closes nothing and answers &#x60;applied&#x60;), by sending a market exit order to the broker for each, as the close-all of the positions page does. A broker with one call that closes everything gets that one call when no filter is sent, whatever the number of positions. Any other broker is sent one request per position, all started together before any answer is read, and more than 5 matching positions is a 422 &#x60;too_many_positions&#x60; with nothing sent: send &#x60;symbols&#x60; to close fewer at a time (a dry run is refused the same way). A close-everything call at a broker with the one call is a 409 &#x60;position_close_in_progress&#x60;, with nothing sent, when another request is closing one of the positions at the moment. It answers with the exit orders sent in &#x60;closed&#x60; and the positions that got none in &#x60;failed&#x60;; a position the broker refuses, or a request that fails, does not stop the rest. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the requests started, the key stays used, and the same key is then refused with 409: read the orders and positions first. A position in &#x60;failed&#x60; with &#x60;may_have_been_sent&#x60; false got no exit order and is still open; with &#x60;may_have_been_sent&#x60; true the request failed and its exit order may still have been placed, so read the orders before closing it again with &#x60;DELETE /v1/connection-accounts/{id}/positions/{symbol}&#x60;. A position that another request is closing at the same moment gets no exit order from this one and is listed in &#x60;failed&#x60; with &#x60;may_have_been_sent&#x60; true, as the other close may place one. If an error stops the close half way the answer is still 200 with &#x60;stopped&#x60; true: &#x60;closed&#x60; holds the exit orders sent, &#x60;unknown_symbols&#x60; the symbols whose exit order may have been placed and &#x60;not_attempted_symbols&#x60; those never tried; the key stays used. An exit order the broker accepted is not a fill: read the orders and positions to confirm. With &#x60;dry_run&#x3D;true&#x60; it lists the positions a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
         /// </summary>
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
@@ -708,9 +513,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ConnectionAccountsPositionsCloseAllOutcome</returns>
-        public ConnectionAccountsPositionsCloseAllOutcome ConnectionAccountsPositionsCloseAll(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default)
+        public ConnectionAccountsPositionsCloseAllOutcome CloseAllConnectionAccountPositions(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsPositionsCloseAllOutcome> localVarResponse = ConnectionAccountsPositionsCloseAllWithHttpInfo(id, mode, symbols, assetClasses, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<ConnectionAccountsPositionsCloseAllOutcome> localVarResponse = CloseAllConnectionAccountPositionsWithHttpInfo(id, mode, symbols, assetClasses, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -725,7 +530,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of ConnectionAccountsPositionsCloseAllOutcome</returns>
-        public TradersPost.Client.ApiResponse<ConnectionAccountsPositionsCloseAllOutcome> ConnectionAccountsPositionsCloseAllWithHttpInfo(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<ConnectionAccountsPositionsCloseAllOutcome> CloseAllConnectionAccountPositionsWithHttpInfo(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -784,7 +589,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsPositionsCloseAll", localVarResponse);
+                Exception _exception = this.ExceptionFactory("CloseAllConnectionAccountPositions", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -803,9 +608,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ConnectionAccountsPositionsCloseAllOutcome</returns>
-        public async System.Threading.Tasks.Task<ConnectionAccountsPositionsCloseAllOutcome> ConnectionAccountsPositionsCloseAllAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<ConnectionAccountsPositionsCloseAllOutcome> CloseAllConnectionAccountPositionsAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<ConnectionAccountsPositionsCloseAllOutcome> localVarResponse = await ConnectionAccountsPositionsCloseAllWithHttpInfoAsync(id, mode, symbols, assetClasses, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<ConnectionAccountsPositionsCloseAllOutcome> localVarResponse = await CloseAllConnectionAccountPositionsWithHttpInfoAsync(id, mode, symbols, assetClasses, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -821,7 +626,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (ConnectionAccountsPositionsCloseAllOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsPositionsCloseAllOutcome>> ConnectionAccountsPositionsCloseAllWithHttpInfoAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsPositionsCloseAllOutcome>> CloseAllConnectionAccountPositionsWithHttpInfoAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -883,7 +688,202 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsPositionsCloseAll", localVarResponse);
+                Exception _exception = this.ExceptionFactory("CloseAllConnectionAccountPositions", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Close a position of a connection account Closes the open position of the account in one symbol by sending the exit order to the broker, and answers with the position and the order as the &#x60;result&#x60;. An exit order the broker accepted is always a 200, never an error. The exit order is not read back, so its &#x60;status&#x60; is &#x60;submitted&#x60; and its fills are empty until you read the order: do not close again. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the request started, the key stays used, and the same key is then refused with 409: read the orders and positions first, and only if the position is still open send it again with a new key. A refusal before anything was sent (an account, mode or position that is not there, a broker that could not be read) says so and still keeps the key. A close of a position that another request is closing at the same moment (with another key or none) sends nothing and answers 409 &#x60;position_close_in_progress&#x60;; the other close may still place its exit order, so read the orders and positions first. A close that already finished does not stop a second one: a position whose exit order is still open (sent outside the market hours) is still open, and closing it again sends another exit order. With &#x60;dry_run&#x3D;true&#x60; it finds the position a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit. The symbol is written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair); a path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="symbol">The symbol of the position, in any form a signal ticker accepts.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ConnectionAccountsPositionsCloseOutcome</returns>
+        public ConnectionAccountsPositionsCloseOutcome CloseConnectionAccountPosition(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            TradersPost.Client.ApiResponse<ConnectionAccountsPositionsCloseOutcome> localVarResponse = CloseConnectionAccountPositionWithHttpInfo(id, symbol, mode, assetClass, idempotencyKey, dryRun);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Close a position of a connection account Closes the open position of the account in one symbol by sending the exit order to the broker, and answers with the position and the order as the &#x60;result&#x60;. An exit order the broker accepted is always a 200, never an error. The exit order is not read back, so its &#x60;status&#x60; is &#x60;submitted&#x60; and its fills are empty until you read the order: do not close again. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the request started, the key stays used, and the same key is then refused with 409: read the orders and positions first, and only if the position is still open send it again with a new key. A refusal before anything was sent (an account, mode or position that is not there, a broker that could not be read) says so and still keeps the key. A close of a position that another request is closing at the same moment (with another key or none) sends nothing and answers 409 &#x60;position_close_in_progress&#x60;; the other close may still place its exit order, so read the orders and positions first. A close that already finished does not stop a second one: a position whose exit order is still open (sent outside the market hours) is still open, and closing it again sends another exit order. With &#x60;dry_run&#x3D;true&#x60; it finds the position a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit. The symbol is written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair); a path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="symbol">The symbol of the position, in any form a signal ticker accepts.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <returns>ApiResponse of ConnectionAccountsPositionsCloseOutcome</returns>
+        public TradersPost.Client.ApiResponse<ConnectionAccountsPositionsCloseOutcome> CloseConnectionAccountPositionWithHttpInfo(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, string? idempotencyKey = default, bool? dryRun = default)
+        {
+            // verify the required parameter 'symbol' is set
+            if (symbol == null)
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling PositionsApi->CloseConnectionAccountPosition");
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+            localVarRequestOptions.PathParameters.Add("symbol", TradersPost.Client.ClientUtils.ParameterToString(symbol)); // path parameter
+            if (mode != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "mode", mode));
+            }
+            if (assetClass != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "asset_class", assetClass));
+            }
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+            var localVarResponse = this.Client.Delete<ConnectionAccountsPositionsCloseOutcome>("/v1/connection-accounts/{id}/positions/{symbol}", localVarRequestOptions, this.Configuration);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("CloseConnectionAccountPosition", localVarResponse);
+                if (_exception != null) throw _exception;
+            }
+
+            return localVarResponse;
+        }
+
+        /// <summary>
+        /// Close a position of a connection account Closes the open position of the account in one symbol by sending the exit order to the broker, and answers with the position and the order as the &#x60;result&#x60;. An exit order the broker accepted is always a 200, never an error. The exit order is not read back, so its &#x60;status&#x60; is &#x60;submitted&#x60; and its fills are empty until you read the order: do not close again. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the request started, the key stays used, and the same key is then refused with 409: read the orders and positions first, and only if the position is still open send it again with a new key. A refusal before anything was sent (an account, mode or position that is not there, a broker that could not be read) says so and still keeps the key. A close of a position that another request is closing at the same moment (with another key or none) sends nothing and answers 409 &#x60;position_close_in_progress&#x60;; the other close may still place its exit order, so read the orders and positions first. A close that already finished does not stop a second one: a position whose exit order is still open (sent outside the market hours) is still open, and closing it again sends another exit order. With &#x60;dry_run&#x3D;true&#x60; it finds the position a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit. The symbol is written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair); a path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="symbol">The symbol of the position, in any form a signal ticker accepts.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ConnectionAccountsPositionsCloseOutcome</returns>
+        public async System.Threading.Tasks.Task<ConnectionAccountsPositionsCloseOutcome> CloseConnectionAccountPositionAsync(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            TradersPost.Client.ApiResponse<ConnectionAccountsPositionsCloseOutcome> localVarResponse = await CloseConnectionAccountPositionWithHttpInfoAsync(id, symbol, mode, assetClass, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            return localVarResponse.Data;
+        }
+
+        /// <summary>
+        /// Close a position of a connection account Closes the open position of the account in one symbol by sending the exit order to the broker, and answers with the position and the order as the &#x60;result&#x60;. An exit order the broker accepted is always a 200, never an error. The exit order is not read back, so its &#x60;status&#x60; is &#x60;submitted&#x60; and its fills are empty until you read the order: do not close again. It needs the write scope of the side the account trades in (&#x60;write:trading:paper&#x60; or &#x60;write:trading:live&#x60;). The Idempotency-Key is optional: send one when you may retry. **It is never retried.** Whatever the failure was after the request started, the key stays used, and the same key is then refused with 409: read the orders and positions first, and only if the position is still open send it again with a new key. A refusal before anything was sent (an account, mode or position that is not there, a broker that could not be read) says so and still keeps the key. A close of a position that another request is closing at the same moment (with another key or none) sends nothing and answers 409 &#x60;position_close_in_progress&#x60;; the other close may still place its exit order, so read the orders and positions first. A close that already finished does not stop a second one: a position whose exit order is still open (sent outside the market hours) is still open, and closing it again sends another exit order. With &#x60;dry_run&#x3D;true&#x60; it finds the position a close would act on and sends nothing; a dry run needs no key and, as it reads the broker, counts against the broker read rate limit. The symbol is written in any form a signal ticker takes (&#x60;BTCUSD&#x60;, &#x60;BTC-USD&#x60; and &#x60;BTC%2FUSD&#x60; are the same crypto pair); a path that is no symbol is a 422 &#x60;invalid_symbol&#x60;. Send &#x60;asset_class&#x60; when the symbol alone is ambiguous (ES is a stock and a futures root): the position is then read in that class only.  Needs, by what the call acts on, one of: &#x60;write:trading:paper&#x60;; &#x60;write:trading:live&#x60;.
+        /// </summary>
+        /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
+        /// <param name="id">The id of the connection account.</param>
+        /// <param name="symbol">The symbol of the position, in any form a signal ticker accepts.</param>
+        /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
+        /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
+        /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A failure of this call, whatever it says, keeps the key, and the same key is then refused with 409: the call may have reached the broker. Read the state, and only then send the change again with a new key. (optional)</param>
+        /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns>Task of ApiResponse (ConnectionAccountsPositionsCloseOutcome)</returns>
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<ConnectionAccountsPositionsCloseOutcome>> CloseConnectionAccountPositionWithHttpInfoAsync(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            // verify the required parameter 'symbol' is set
+            if (symbol == null)
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling PositionsApi->CloseConnectionAccountPosition");
+
+
+            TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
+
+            string[] _contentTypes = new string[] {
+            };
+
+            // to determine the Accept header
+            string[] _accepts = new string[] {
+                "application/json",
+                "application/problem+json"
+            };
+
+
+            var localVarContentType = TradersPost.Client.ClientUtils.SelectHeaderContentType(_contentTypes);
+            if (localVarContentType != null) localVarRequestOptions.HeaderParameters.Add("Content-Type", localVarContentType);
+
+            var localVarAccept = TradersPost.Client.ClientUtils.SelectHeaderAccept(_accepts);
+            if (localVarAccept != null) localVarRequestOptions.HeaderParameters.Add("Accept", localVarAccept);
+
+            localVarRequestOptions.PathParameters.Add("id", TradersPost.Client.ClientUtils.ParameterToString(id)); // path parameter
+            localVarRequestOptions.PathParameters.Add("symbol", TradersPost.Client.ClientUtils.ParameterToString(symbol)); // path parameter
+            if (mode != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "mode", mode));
+            }
+            if (assetClass != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "asset_class", assetClass));
+            }
+            if (dryRun != null)
+            {
+                localVarRequestOptions.QueryParameters.Add(TradersPost.Client.ClientUtils.ParameterToMultiMap("", "dry_run", dryRun));
+            }
+            if (idempotencyKey != null)
+            {
+                localVarRequestOptions.HeaderParameters.Add("Idempotency-Key", TradersPost.Client.ClientUtils.ParameterToString(idempotencyKey)); // header parameter
+            }
+
+            // authentication (oauth2) required
+            // oauth required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+            // authentication (bearerAuth) required
+            // bearer authentication required
+            if (!string.IsNullOrEmpty(this.Configuration.AccessToken) && !localVarRequestOptions.HeaderParameters.ContainsKey("Authorization"))
+            {
+                localVarRequestOptions.HeaderParameters.Add("Authorization", "Bearer " + this.Configuration.AccessToken);
+            }
+
+            // make the HTTP request
+
+            var localVarResponse = await this.AsynchronousClient.DeleteAsync<ConnectionAccountsPositionsCloseOutcome>("/v1/connection-accounts/{id}/positions/{symbol}", localVarRequestOptions, this.Configuration, cancellationToken).ConfigureAwait(false);
+
+            if (this.ExceptionFactory != null)
+            {
+                Exception _exception = this.ExceptionFactory("CloseConnectionAccountPosition", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -899,9 +899,9 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <returns>Position</returns>
-        public Position ConnectionAccountsPositionsGet(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default)
+        public Position GetConnectionAccountPosition(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default)
         {
-            TradersPost.Client.ApiResponse<Position> localVarResponse = ConnectionAccountsPositionsGetWithHttpInfo(id, symbol, mode, assetClass);
+            TradersPost.Client.ApiResponse<Position> localVarResponse = GetConnectionAccountPositionWithHttpInfo(id, symbol, mode, assetClass);
             return localVarResponse.Data;
         }
 
@@ -914,11 +914,11 @@ namespace TradersPost.Api
         /// <param name="mode">Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out. (optional)</param>
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <returns>ApiResponse of Position</returns>
-        public TradersPost.Client.ApiResponse<Position> ConnectionAccountsPositionsGetWithHttpInfo(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default)
+        public TradersPost.Client.ApiResponse<Position> GetConnectionAccountPositionWithHttpInfo(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default)
         {
             // verify the required parameter 'symbol' is set
             if (symbol == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling PositionsApi->ConnectionAccountsPositionsGet");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling PositionsApi->GetConnectionAccountPosition");
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -966,7 +966,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsPositionsGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetConnectionAccountPosition", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -983,9 +983,9 @@ namespace TradersPost.Api
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Position</returns>
-        public async System.Threading.Tasks.Task<Position> ConnectionAccountsPositionsGetAsync(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<Position> GetConnectionAccountPositionAsync(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<Position> localVarResponse = await ConnectionAccountsPositionsGetWithHttpInfoAsync(id, symbol, mode, assetClass, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<Position> localVarResponse = await GetConnectionAccountPositionWithHttpInfoAsync(id, symbol, mode, assetClass, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -999,11 +999,11 @@ namespace TradersPost.Api
         /// <param name="assetClass">Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Position)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Position>> ConnectionAccountsPositionsGetWithHttpInfoAsync(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Position>> GetConnectionAccountPositionWithHttpInfoAsync(Guid id, string symbol, TradingMode? mode = default, AssetClass? assetClass = default, System.Threading.CancellationToken cancellationToken = default)
         {
             // verify the required parameter 'symbol' is set
             if (symbol == null)
-                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling PositionsApi->ConnectionAccountsPositionsGet");
+                throw new TradersPost.Client.ApiException(400, "Missing required parameter 'symbol' when calling PositionsApi->GetConnectionAccountPosition");
 
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1054,7 +1054,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsPositionsGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetConnectionAccountPosition", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1073,9 +1073,9 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>PositionList</returns>
-        public PositionList ConnectionAccountsPositionsList(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? quoteCurrency = default, int? limit = default, string? cursor = default)
+        public PositionList ListConnectionAccountPositions(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? quoteCurrency = default, int? limit = default, string? cursor = default)
         {
-            TradersPost.Client.ApiResponse<PositionList> localVarResponse = ConnectionAccountsPositionsListWithHttpInfo(id, mode, symbols, assetClasses, quoteCurrency, limit, cursor);
+            TradersPost.Client.ApiResponse<PositionList> localVarResponse = ListConnectionAccountPositionsWithHttpInfo(id, mode, symbols, assetClasses, quoteCurrency, limit, cursor);
             return localVarResponse.Data;
         }
 
@@ -1091,7 +1091,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of PositionList</returns>
-        public TradersPost.Client.ApiResponse<PositionList> ConnectionAccountsPositionsListWithHttpInfo(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? quoteCurrency = default, int? limit = default, string? cursor = default)
+        public TradersPost.Client.ApiResponse<PositionList> ListConnectionAccountPositionsWithHttpInfo(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? quoteCurrency = default, int? limit = default, string? cursor = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1154,7 +1154,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsPositionsList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListConnectionAccountPositions", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1174,9 +1174,9 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of PositionList</returns>
-        public async System.Threading.Tasks.Task<PositionList> ConnectionAccountsPositionsListAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? quoteCurrency = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<PositionList> ListConnectionAccountPositionsAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? quoteCurrency = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<PositionList> localVarResponse = await ConnectionAccountsPositionsListWithHttpInfoAsync(id, mode, symbols, assetClasses, quoteCurrency, limit, cursor, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<PositionList> localVarResponse = await ListConnectionAccountPositionsWithHttpInfoAsync(id, mode, symbols, assetClasses, quoteCurrency, limit, cursor, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1193,7 +1193,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (PositionList)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<PositionList>> ConnectionAccountsPositionsListWithHttpInfoAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? quoteCurrency = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<PositionList>> ListConnectionAccountPositionsWithHttpInfoAsync(Guid id, TradingMode? mode = default, string? symbols = default, string? assetClasses = default, string? quoteCurrency = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1259,7 +1259,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("ConnectionAccountsPositionsList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListConnectionAccountPositions", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 

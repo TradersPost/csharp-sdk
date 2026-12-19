@@ -37,7 +37,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="createStreamingSessionInput"> (optional)</param>
         /// <returns>StreamingSession</returns>
-        StreamingSession StreamingSessionsCreate(CreateStreamingSessionInput? createStreamingSessionInput = default);
+        StreamingSession CreateStreamingSession(CreateStreamingSessionInput? createStreamingSessionInput = default);
 
         /// <summary>
         /// Open a streaming session
@@ -48,7 +48,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="createStreamingSessionInput"> (optional)</param>
         /// <returns>ApiResponse of StreamingSession</returns>
-        ApiResponse<StreamingSession> StreamingSessionsCreateWithHttpInfo(CreateStreamingSessionInput? createStreamingSessionInput = default);
+        ApiResponse<StreamingSession> CreateStreamingSessionWithHttpInfo(CreateStreamingSessionInput? createStreamingSessionInput = default);
         #endregion Synchronous Operations
     }
 
@@ -68,7 +68,7 @@ namespace TradersPost.Api
         /// <param name="createStreamingSessionInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StreamingSession</returns>
-        System.Threading.Tasks.Task<StreamingSession> StreamingSessionsCreateAsync(CreateStreamingSessionInput? createStreamingSessionInput = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<StreamingSession> CreateStreamingSessionAsync(CreateStreamingSessionInput? createStreamingSessionInput = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Open a streaming session
@@ -80,7 +80,7 @@ namespace TradersPost.Api
         /// <param name="createStreamingSessionInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (StreamingSession)</returns>
-        System.Threading.Tasks.Task<ApiResponse<StreamingSession>> StreamingSessionsCreateWithHttpInfoAsync(CreateStreamingSessionInput? createStreamingSessionInput = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<StreamingSession>> CreateStreamingSessionWithHttpInfoAsync(CreateStreamingSessionInput? createStreamingSessionInput = default, System.Threading.CancellationToken cancellationToken = default);
         #endregion Asynchronous Operations
     }
 
@@ -300,9 +300,9 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="createStreamingSessionInput"> (optional)</param>
         /// <returns>StreamingSession</returns>
-        public StreamingSession StreamingSessionsCreate(CreateStreamingSessionInput? createStreamingSessionInput = default)
+        public StreamingSession CreateStreamingSession(CreateStreamingSessionInput? createStreamingSessionInput = default)
         {
-            TradersPost.Client.ApiResponse<StreamingSession> localVarResponse = StreamingSessionsCreateWithHttpInfo(createStreamingSessionInput);
+            TradersPost.Client.ApiResponse<StreamingSession> localVarResponse = CreateStreamingSessionWithHttpInfo(createStreamingSessionInput);
             return localVarResponse.Data;
         }
 
@@ -312,7 +312,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="createStreamingSessionInput"> (optional)</param>
         /// <returns>ApiResponse of StreamingSession</returns>
-        public TradersPost.Client.ApiResponse<StreamingSession> StreamingSessionsCreateWithHttpInfo(CreateStreamingSessionInput? createStreamingSessionInput = default)
+        public TradersPost.Client.ApiResponse<StreamingSession> CreateStreamingSessionWithHttpInfo(CreateStreamingSessionInput? createStreamingSessionInput = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -352,7 +352,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("StreamingSessionsCreate", localVarResponse);
+                Exception _exception = this.ExceptionFactory("CreateStreamingSession", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -366,9 +366,9 @@ namespace TradersPost.Api
         /// <param name="createStreamingSessionInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of StreamingSession</returns>
-        public async System.Threading.Tasks.Task<StreamingSession> StreamingSessionsCreateAsync(CreateStreamingSessionInput? createStreamingSessionInput = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<StreamingSession> CreateStreamingSessionAsync(CreateStreamingSessionInput? createStreamingSessionInput = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<StreamingSession> localVarResponse = await StreamingSessionsCreateWithHttpInfoAsync(createStreamingSessionInput, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<StreamingSession> localVarResponse = await CreateStreamingSessionWithHttpInfoAsync(createStreamingSessionInput, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -379,7 +379,7 @@ namespace TradersPost.Api
         /// <param name="createStreamingSessionInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (StreamingSession)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StreamingSession>> StreamingSessionsCreateWithHttpInfoAsync(CreateStreamingSessionInput? createStreamingSessionInput = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<StreamingSession>> CreateStreamingSessionWithHttpInfoAsync(CreateStreamingSessionInput? createStreamingSessionInput = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -422,7 +422,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("StreamingSessionsCreate", localVarResponse);
+                Exception _exception = this.ExceptionFactory("CreateStreamingSession", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 

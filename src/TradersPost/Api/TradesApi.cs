@@ -39,7 +39,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>TradesApproveOutcome</returns>
-        TradesApproveOutcome TradesApprove(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        TradesApproveOutcome ApproveTrade(Guid id, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Approve a trade
@@ -52,7 +52,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of TradesApproveOutcome</returns>
-        ApiResponse<TradesApproveOutcome> TradesApproveWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<TradesApproveOutcome> ApproveTradeWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Get a trade
         /// </summary>
@@ -62,7 +62,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the trade.</param>
         /// <returns>Trade</returns>
-        Trade TradesGet(Guid id);
+        Trade GetTrade(Guid id);
 
         /// <summary>
         /// Get a trade
@@ -73,7 +73,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the trade.</param>
         /// <returns>ApiResponse of Trade</returns>
-        ApiResponse<Trade> TradesGetWithHttpInfo(Guid id);
+        ApiResponse<Trade> GetTradeWithHttpInfo(Guid id);
         /// <summary>
         /// List trades
         /// </summary>
@@ -97,7 +97,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>TradeList</returns>
-        TradeList TradesList(Guid? id = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, Guid? subscriptionId = default, Guid? signalId = default, string? symbol = default, TradeStatus? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, string? fields = default, int? limit = default, string? cursor = default);
+        TradeList ListTrades(Guid? id = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, Guid? subscriptionId = default, Guid? signalId = default, string? symbol = default, TradeStatus? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, string? fields = default, int? limit = default, string? cursor = default);
 
         /// <summary>
         /// List trades
@@ -122,7 +122,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of TradeList</returns>
-        ApiResponse<TradeList> TradesListWithHttpInfo(Guid? id = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, Guid? subscriptionId = default, Guid? signalId = default, string? symbol = default, TradeStatus? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, string? fields = default, int? limit = default, string? cursor = default);
+        ApiResponse<TradeList> ListTradesWithHttpInfo(Guid? id = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, Guid? subscriptionId = default, Guid? signalId = default, string? symbol = default, TradeStatus? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, string? fields = default, int? limit = default, string? cursor = default);
         /// <summary>
         /// Mark a trade as read
         /// </summary>
@@ -134,7 +134,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>TradesMarkReadOutcome</returns>
-        TradesMarkReadOutcome TradesMarkRead(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        TradesMarkReadOutcome MarkTradeRead(Guid id, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Mark a trade as read
@@ -147,7 +147,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of TradesMarkReadOutcome</returns>
-        ApiResponse<TradesMarkReadOutcome> TradesMarkReadWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<TradesMarkReadOutcome> MarkTradeReadWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Reject a trade
         /// </summary>
@@ -159,7 +159,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>TradesRejectOutcome</returns>
-        TradesRejectOutcome TradesReject(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        TradesRejectOutcome RejectTrade(Guid id, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Reject a trade
@@ -172,7 +172,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of TradesRejectOutcome</returns>
-        ApiResponse<TradesRejectOutcome> TradesRejectWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<TradesRejectOutcome> RejectTradeWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Retry a trade
         /// </summary>
@@ -184,7 +184,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>TradesRetryOutcome</returns>
-        TradesRetryOutcome TradesRetry(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        TradesRetryOutcome RetryTrade(Guid id, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Retry a trade
@@ -197,7 +197,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of TradesRetryOutcome</returns>
-        ApiResponse<TradesRetryOutcome> TradesRetryWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<TradesRetryOutcome> RetryTradeWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Take a trade out of the queue
         /// </summary>
@@ -209,7 +209,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>TradesUnqueueOutcome</returns>
-        TradesUnqueueOutcome TradesUnqueue(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        TradesUnqueueOutcome UnqueueTrade(Guid id, string? idempotencyKey = default, bool? dryRun = default);
 
         /// <summary>
         /// Take a trade out of the queue
@@ -222,7 +222,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of TradesUnqueueOutcome</returns>
-        ApiResponse<TradesUnqueueOutcome> TradesUnqueueWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
+        ApiResponse<TradesUnqueueOutcome> UnqueueTradeWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default);
         /// <summary>
         /// Update a trade
         /// </summary>
@@ -235,7 +235,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="updateTradeInput"> (optional)</param>
         /// <returns>TradesUpdateOutcome</returns>
-        TradesUpdateOutcome TradesUpdate(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateTradeInput? updateTradeInput = default);
+        TradesUpdateOutcome UpdateTrade(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateTradeInput? updateTradeInput = default);
 
         /// <summary>
         /// Update a trade
@@ -249,7 +249,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="updateTradeInput"> (optional)</param>
         /// <returns>ApiResponse of TradesUpdateOutcome</returns>
-        ApiResponse<TradesUpdateOutcome> TradesUpdateWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateTradeInput? updateTradeInput = default);
+        ApiResponse<TradesUpdateOutcome> UpdateTradeWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateTradeInput? updateTradeInput = default);
         #endregion Synchronous Operations
     }
 
@@ -271,7 +271,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradesApproveOutcome</returns>
-        System.Threading.Tasks.Task<TradesApproveOutcome> TradesApproveAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<TradesApproveOutcome> ApproveTradeAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Approve a trade
@@ -285,7 +285,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (TradesApproveOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<TradesApproveOutcome>> TradesApproveWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<TradesApproveOutcome>> ApproveTradeWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Get a trade
         /// </summary>
@@ -296,7 +296,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the trade.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Trade</returns>
-        System.Threading.Tasks.Task<Trade> TradesGetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<Trade> GetTradeAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get a trade
@@ -308,7 +308,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the trade.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Trade)</returns>
-        System.Threading.Tasks.Task<ApiResponse<Trade>> TradesGetWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<Trade>> GetTradeWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// List trades
         /// </summary>
@@ -333,7 +333,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradeList</returns>
-        System.Threading.Tasks.Task<TradeList> TradesListAsync(Guid? id = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, Guid? subscriptionId = default, Guid? signalId = default, string? symbol = default, TradeStatus? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<TradeList> ListTradesAsync(Guid? id = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, Guid? subscriptionId = default, Guid? signalId = default, string? symbol = default, TradeStatus? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// List trades
@@ -359,7 +359,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (TradeList)</returns>
-        System.Threading.Tasks.Task<ApiResponse<TradeList>> TradesListWithHttpInfoAsync(Guid? id = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, Guid? subscriptionId = default, Guid? signalId = default, string? symbol = default, TradeStatus? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<TradeList>> ListTradesWithHttpInfoAsync(Guid? id = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, Guid? subscriptionId = default, Guid? signalId = default, string? symbol = default, TradeStatus? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Mark a trade as read
         /// </summary>
@@ -372,7 +372,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradesMarkReadOutcome</returns>
-        System.Threading.Tasks.Task<TradesMarkReadOutcome> TradesMarkReadAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<TradesMarkReadOutcome> MarkTradeReadAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Mark a trade as read
@@ -386,7 +386,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (TradesMarkReadOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<TradesMarkReadOutcome>> TradesMarkReadWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<TradesMarkReadOutcome>> MarkTradeReadWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Reject a trade
         /// </summary>
@@ -399,7 +399,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradesRejectOutcome</returns>
-        System.Threading.Tasks.Task<TradesRejectOutcome> TradesRejectAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<TradesRejectOutcome> RejectTradeAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Reject a trade
@@ -413,7 +413,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (TradesRejectOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<TradesRejectOutcome>> TradesRejectWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<TradesRejectOutcome>> RejectTradeWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Retry a trade
         /// </summary>
@@ -426,7 +426,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradesRetryOutcome</returns>
-        System.Threading.Tasks.Task<TradesRetryOutcome> TradesRetryAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<TradesRetryOutcome> RetryTradeAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Retry a trade
@@ -440,7 +440,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (TradesRetryOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<TradesRetryOutcome>> TradesRetryWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<TradesRetryOutcome>> RetryTradeWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Take a trade out of the queue
         /// </summary>
@@ -453,7 +453,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradesUnqueueOutcome</returns>
-        System.Threading.Tasks.Task<TradesUnqueueOutcome> TradesUnqueueAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<TradesUnqueueOutcome> UnqueueTradeAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Take a trade out of the queue
@@ -467,7 +467,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (TradesUnqueueOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<TradesUnqueueOutcome>> TradesUnqueueWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<TradesUnqueueOutcome>> UnqueueTradeWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
         /// Update a trade
         /// </summary>
@@ -481,7 +481,7 @@ namespace TradersPost.Api
         /// <param name="updateTradeInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradesUpdateOutcome</returns>
-        System.Threading.Tasks.Task<TradesUpdateOutcome> TradesUpdateAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateTradeInput? updateTradeInput = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<TradesUpdateOutcome> UpdateTradeAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateTradeInput? updateTradeInput = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Update a trade
@@ -496,7 +496,7 @@ namespace TradersPost.Api
         /// <param name="updateTradeInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (TradesUpdateOutcome)</returns>
-        System.Threading.Tasks.Task<ApiResponse<TradesUpdateOutcome>> TradesUpdateWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateTradeInput? updateTradeInput = default, System.Threading.CancellationToken cancellationToken = default);
+        System.Threading.Tasks.Task<ApiResponse<TradesUpdateOutcome>> UpdateTradeWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateTradeInput? updateTradeInput = default, System.Threading.CancellationToken cancellationToken = default);
         #endregion Asynchronous Operations
     }
 
@@ -718,9 +718,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>TradesApproveOutcome</returns>
-        public TradesApproveOutcome TradesApprove(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public TradesApproveOutcome ApproveTrade(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<TradesApproveOutcome> localVarResponse = TradesApproveWithHttpInfo(id, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<TradesApproveOutcome> localVarResponse = ApproveTradeWithHttpInfo(id, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -732,7 +732,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of TradesApproveOutcome</returns>
-        public TradersPost.Client.ApiResponse<TradesApproveOutcome> TradesApproveWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<TradesApproveOutcome> ApproveTradeWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -779,7 +779,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TradesApprove", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ApproveTrade", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -795,9 +795,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradesApproveOutcome</returns>
-        public async System.Threading.Tasks.Task<TradesApproveOutcome> TradesApproveAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradesApproveOutcome> ApproveTradeAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<TradesApproveOutcome> localVarResponse = await TradesApproveWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<TradesApproveOutcome> localVarResponse = await ApproveTradeWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -810,7 +810,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (TradesApproveOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<TradesApproveOutcome>> TradesApproveWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<TradesApproveOutcome>> ApproveTradeWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -860,7 +860,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TradesApprove", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ApproveTrade", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -873,9 +873,9 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the trade.</param>
         /// <returns>Trade</returns>
-        public Trade TradesGet(Guid id)
+        public Trade GetTrade(Guid id)
         {
-            TradersPost.Client.ApiResponse<Trade> localVarResponse = TradesGetWithHttpInfo(id);
+            TradersPost.Client.ApiResponse<Trade> localVarResponse = GetTradeWithHttpInfo(id);
             return localVarResponse.Data;
         }
 
@@ -885,7 +885,7 @@ namespace TradersPost.Api
         /// <exception cref="TradersPost.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="id">The id of the trade.</param>
         /// <returns>ApiResponse of Trade</returns>
-        public TradersPost.Client.ApiResponse<Trade> TradesGetWithHttpInfo(Guid id)
+        public TradersPost.Client.ApiResponse<Trade> GetTradeWithHttpInfo(Guid id)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -924,7 +924,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TradesGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetTrade", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -938,9 +938,9 @@ namespace TradersPost.Api
         /// <param name="id">The id of the trade.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of Trade</returns>
-        public async System.Threading.Tasks.Task<Trade> TradesGetAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<Trade> GetTradeAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<Trade> localVarResponse = await TradesGetWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<Trade> localVarResponse = await GetTradeWithHttpInfoAsync(id, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -951,7 +951,7 @@ namespace TradersPost.Api
         /// <param name="id">The id of the trade.</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (Trade)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Trade>> TradesGetWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<Trade>> GetTradeWithHttpInfoAsync(Guid id, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -993,7 +993,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TradesGet", localVarResponse);
+                Exception _exception = this.ExceptionFactory("GetTrade", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1020,9 +1020,9 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>TradeList</returns>
-        public TradeList TradesList(Guid? id = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, Guid? subscriptionId = default, Guid? signalId = default, string? symbol = default, TradeStatus? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, string? fields = default, int? limit = default, string? cursor = default)
+        public TradeList ListTrades(Guid? id = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, Guid? subscriptionId = default, Guid? signalId = default, string? symbol = default, TradeStatus? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, string? fields = default, int? limit = default, string? cursor = default)
         {
-            TradersPost.Client.ApiResponse<TradeList> localVarResponse = TradesListWithHttpInfo(id, connectionAccountId, mode, strategyId, subscriptionId, signalId, symbol, status, assetClass, dateRange, start, end, fields, limit, cursor);
+            TradersPost.Client.ApiResponse<TradeList> localVarResponse = ListTradesWithHttpInfo(id, connectionAccountId, mode, strategyId, subscriptionId, signalId, symbol, status, assetClass, dateRange, start, end, fields, limit, cursor);
             return localVarResponse.Data;
         }
 
@@ -1046,7 +1046,7 @@ namespace TradersPost.Api
         /// <param name="limit">How many items one page holds. (optional, default to 25)</param>
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <returns>ApiResponse of TradeList</returns>
-        public TradersPost.Client.ApiResponse<TradeList> TradesListWithHttpInfo(Guid? id = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, Guid? subscriptionId = default, Guid? signalId = default, string? symbol = default, TradeStatus? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, string? fields = default, int? limit = default, string? cursor = default)
+        public TradersPost.Client.ApiResponse<TradeList> ListTradesWithHttpInfo(Guid? id = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, Guid? subscriptionId = default, Guid? signalId = default, string? symbol = default, TradeStatus? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, string? fields = default, int? limit = default, string? cursor = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1144,7 +1144,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TradesList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListTrades", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1172,9 +1172,9 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradeList</returns>
-        public async System.Threading.Tasks.Task<TradeList> TradesListAsync(Guid? id = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, Guid? subscriptionId = default, Guid? signalId = default, string? symbol = default, TradeStatus? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradeList> ListTradesAsync(Guid? id = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, Guid? subscriptionId = default, Guid? signalId = default, string? symbol = default, TradeStatus? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<TradeList> localVarResponse = await TradesListWithHttpInfoAsync(id, connectionAccountId, mode, strategyId, subscriptionId, signalId, symbol, status, assetClass, dateRange, start, end, fields, limit, cursor, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<TradeList> localVarResponse = await ListTradesWithHttpInfoAsync(id, connectionAccountId, mode, strategyId, subscriptionId, signalId, symbol, status, assetClass, dateRange, start, end, fields, limit, cursor, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1199,7 +1199,7 @@ namespace TradersPost.Api
         /// <param name="cursor">The cursor a previous page returned as &#x60;next_cursor&#x60;. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (TradeList)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<TradeList>> TradesListWithHttpInfoAsync(Guid? id = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, Guid? subscriptionId = default, Guid? signalId = default, string? symbol = default, TradeStatus? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<TradeList>> ListTradesWithHttpInfoAsync(Guid? id = default, Guid? connectionAccountId = default, TradingMode? mode = default, Guid? strategyId = default, Guid? subscriptionId = default, Guid? signalId = default, string? symbol = default, TradeStatus? status = default, TickerAssetClass? assetClass = default, DateRange? dateRange = default, string? start = default, string? end = default, string? fields = default, int? limit = default, string? cursor = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1300,7 +1300,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TradesList", localVarResponse);
+                Exception _exception = this.ExceptionFactory("ListTrades", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1315,9 +1315,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>TradesMarkReadOutcome</returns>
-        public TradesMarkReadOutcome TradesMarkRead(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public TradesMarkReadOutcome MarkTradeRead(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<TradesMarkReadOutcome> localVarResponse = TradesMarkReadWithHttpInfo(id, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<TradesMarkReadOutcome> localVarResponse = MarkTradeReadWithHttpInfo(id, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1329,7 +1329,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of TradesMarkReadOutcome</returns>
-        public TradersPost.Client.ApiResponse<TradesMarkReadOutcome> TradesMarkReadWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<TradesMarkReadOutcome> MarkTradeReadWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1376,7 +1376,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TradesMarkRead", localVarResponse);
+                Exception _exception = this.ExceptionFactory("MarkTradeRead", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1392,9 +1392,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradesMarkReadOutcome</returns>
-        public async System.Threading.Tasks.Task<TradesMarkReadOutcome> TradesMarkReadAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradesMarkReadOutcome> MarkTradeReadAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<TradesMarkReadOutcome> localVarResponse = await TradesMarkReadWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<TradesMarkReadOutcome> localVarResponse = await MarkTradeReadWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1407,7 +1407,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (TradesMarkReadOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<TradesMarkReadOutcome>> TradesMarkReadWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<TradesMarkReadOutcome>> MarkTradeReadWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1457,7 +1457,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TradesMarkRead", localVarResponse);
+                Exception _exception = this.ExceptionFactory("MarkTradeRead", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1472,9 +1472,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>TradesRejectOutcome</returns>
-        public TradesRejectOutcome TradesReject(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public TradesRejectOutcome RejectTrade(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<TradesRejectOutcome> localVarResponse = TradesRejectWithHttpInfo(id, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<TradesRejectOutcome> localVarResponse = RejectTradeWithHttpInfo(id, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1486,7 +1486,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of TradesRejectOutcome</returns>
-        public TradersPost.Client.ApiResponse<TradesRejectOutcome> TradesRejectWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<TradesRejectOutcome> RejectTradeWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1533,7 +1533,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TradesReject", localVarResponse);
+                Exception _exception = this.ExceptionFactory("RejectTrade", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1549,9 +1549,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradesRejectOutcome</returns>
-        public async System.Threading.Tasks.Task<TradesRejectOutcome> TradesRejectAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradesRejectOutcome> RejectTradeAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<TradesRejectOutcome> localVarResponse = await TradesRejectWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<TradesRejectOutcome> localVarResponse = await RejectTradeWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1564,7 +1564,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (TradesRejectOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<TradesRejectOutcome>> TradesRejectWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<TradesRejectOutcome>> RejectTradeWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1614,7 +1614,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TradesReject", localVarResponse);
+                Exception _exception = this.ExceptionFactory("RejectTrade", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1629,9 +1629,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>TradesRetryOutcome</returns>
-        public TradesRetryOutcome TradesRetry(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public TradesRetryOutcome RetryTrade(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<TradesRetryOutcome> localVarResponse = TradesRetryWithHttpInfo(id, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<TradesRetryOutcome> localVarResponse = RetryTradeWithHttpInfo(id, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1643,7 +1643,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that is refused (a 4xx answer) does not use the key up. Any other failure keeps it, and the same key is then refused with 409: read the state, and only then send the change again with a new key. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of TradesRetryOutcome</returns>
-        public TradersPost.Client.ApiResponse<TradesRetryOutcome> TradesRetryWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<TradesRetryOutcome> RetryTradeWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1690,7 +1690,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TradesRetry", localVarResponse);
+                Exception _exception = this.ExceptionFactory("RetryTrade", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1706,9 +1706,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradesRetryOutcome</returns>
-        public async System.Threading.Tasks.Task<TradesRetryOutcome> TradesRetryAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradesRetryOutcome> RetryTradeAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<TradesRetryOutcome> localVarResponse = await TradesRetryWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<TradesRetryOutcome> localVarResponse = await RetryTradeWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1721,7 +1721,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (TradesRetryOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<TradesRetryOutcome>> TradesRetryWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<TradesRetryOutcome>> RetryTradeWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1771,7 +1771,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TradesRetry", localVarResponse);
+                Exception _exception = this.ExceptionFactory("RetryTrade", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1786,9 +1786,9 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>TradesUnqueueOutcome</returns>
-        public TradesUnqueueOutcome TradesUnqueue(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public TradesUnqueueOutcome UnqueueTrade(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
-            TradersPost.Client.ApiResponse<TradesUnqueueOutcome> localVarResponse = TradesUnqueueWithHttpInfo(id, idempotencyKey, dryRun);
+            TradersPost.Client.ApiResponse<TradesUnqueueOutcome> localVarResponse = UnqueueTradeWithHttpInfo(id, idempotencyKey, dryRun);
             return localVarResponse.Data;
         }
 
@@ -1800,7 +1800,7 @@ namespace TradersPost.Api
         /// <param name="idempotencyKey">Optional. Send a key if you may retry this request: a retry with the same key and request gets the first answer back and does nothing twice. Without a key a retried request is executed again. Kept for 24 hours. A call that fails does not use the key up: the same key runs again. The exception is a lost database connection, which may have saved the change: the answer then says the key is kept (&#x60;Idempotency-Key-Kept: true&#x60;), and the same key is refused with 409. (optional)</param>
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <returns>ApiResponse of TradesUnqueueOutcome</returns>
-        public TradersPost.Client.ApiResponse<TradesUnqueueOutcome> TradesUnqueueWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
+        public TradersPost.Client.ApiResponse<TradesUnqueueOutcome> UnqueueTradeWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -1847,7 +1847,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TradesUnqueue", localVarResponse);
+                Exception _exception = this.ExceptionFactory("UnqueueTrade", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1863,9 +1863,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradesUnqueueOutcome</returns>
-        public async System.Threading.Tasks.Task<TradesUnqueueOutcome> TradesUnqueueAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradesUnqueueOutcome> UnqueueTradeAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<TradesUnqueueOutcome> localVarResponse = await TradesUnqueueWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<TradesUnqueueOutcome> localVarResponse = await UnqueueTradeWithHttpInfoAsync(id, idempotencyKey, dryRun, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -1878,7 +1878,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (TradesUnqueueOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<TradesUnqueueOutcome>> TradesUnqueueWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<TradesUnqueueOutcome>> UnqueueTradeWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -1928,7 +1928,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TradesUnqueue", localVarResponse);
+                Exception _exception = this.ExceptionFactory("UnqueueTrade", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -1944,9 +1944,9 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="updateTradeInput"> (optional)</param>
         /// <returns>TradesUpdateOutcome</returns>
-        public TradesUpdateOutcome TradesUpdate(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateTradeInput? updateTradeInput = default)
+        public TradesUpdateOutcome UpdateTrade(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateTradeInput? updateTradeInput = default)
         {
-            TradersPost.Client.ApiResponse<TradesUpdateOutcome> localVarResponse = TradesUpdateWithHttpInfo(id, idempotencyKey, dryRun, updateTradeInput);
+            TradersPost.Client.ApiResponse<TradesUpdateOutcome> localVarResponse = UpdateTradeWithHttpInfo(id, idempotencyKey, dryRun, updateTradeInput);
             return localVarResponse.Data;
         }
 
@@ -1959,7 +1959,7 @@ namespace TradersPost.Api
         /// <param name="dryRun">When true, nothing is changed. The response says what would happen. Exactly &#x60;true&#x60;, &#x60;false&#x60;, &#x60;1&#x60; or &#x60;0&#x60;; any other value is &#x60;422&#x60; &#x60;validation_failed&#x60;. (optional, default to false)</param>
         /// <param name="updateTradeInput"> (optional)</param>
         /// <returns>ApiResponse of TradesUpdateOutcome</returns>
-        public TradersPost.Client.ApiResponse<TradesUpdateOutcome> TradesUpdateWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateTradeInput? updateTradeInput = default)
+        public TradersPost.Client.ApiResponse<TradesUpdateOutcome> UpdateTradeWithHttpInfo(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateTradeInput? updateTradeInput = default)
         {
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
 
@@ -2008,7 +2008,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TradesUpdate", localVarResponse);
+                Exception _exception = this.ExceptionFactory("UpdateTrade", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
@@ -2025,9 +2025,9 @@ namespace TradersPost.Api
         /// <param name="updateTradeInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of TradesUpdateOutcome</returns>
-        public async System.Threading.Tasks.Task<TradesUpdateOutcome> TradesUpdateAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateTradeInput? updateTradeInput = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradesUpdateOutcome> UpdateTradeAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateTradeInput? updateTradeInput = default, System.Threading.CancellationToken cancellationToken = default)
         {
-            TradersPost.Client.ApiResponse<TradesUpdateOutcome> localVarResponse = await TradesUpdateWithHttpInfoAsync(id, idempotencyKey, dryRun, updateTradeInput, cancellationToken).ConfigureAwait(false);
+            TradersPost.Client.ApiResponse<TradesUpdateOutcome> localVarResponse = await UpdateTradeWithHttpInfoAsync(id, idempotencyKey, dryRun, updateTradeInput, cancellationToken).ConfigureAwait(false);
             return localVarResponse.Data;
         }
 
@@ -2041,7 +2041,7 @@ namespace TradersPost.Api
         /// <param name="updateTradeInput"> (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
         /// <returns>Task of ApiResponse (TradesUpdateOutcome)</returns>
-        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<TradesUpdateOutcome>> TradesUpdateWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateTradeInput? updateTradeInput = default, System.Threading.CancellationToken cancellationToken = default)
+        public async System.Threading.Tasks.Task<TradersPost.Client.ApiResponse<TradesUpdateOutcome>> UpdateTradeWithHttpInfoAsync(Guid id, string? idempotencyKey = default, bool? dryRun = default, UpdateTradeInput? updateTradeInput = default, System.Threading.CancellationToken cancellationToken = default)
         {
 
             TradersPost.Client.RequestOptions localVarRequestOptions = new TradersPost.Client.RequestOptions();
@@ -2093,7 +2093,7 @@ namespace TradersPost.Api
 
             if (this.ExceptionFactory != null)
             {
-                Exception _exception = this.ExceptionFactory("TradesUpdate", localVarResponse);
+                Exception _exception = this.ExceptionFactory("UpdateTrade", localVarResponse);
                 if (_exception != null) throw _exception;
             }
 
