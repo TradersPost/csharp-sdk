@@ -1,5 +1,5 @@
-using TradersPost.Generated.Api;
-using TradersPost.Generated.Client;
+using TradersPost.Api;
+using TradersPost.Client;
 
 var configuration = new Configuration
 {

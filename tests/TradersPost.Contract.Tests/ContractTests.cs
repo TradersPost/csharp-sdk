@@ -1,9 +1,9 @@
 using System;
 using System.Net.Http;
 using System.Text.Json;
-using TradersPost.Generated.Api;
-using TradersPost.Generated.Client;
-using TradersPost.Generated.Model;
+using TradersPost.Api;
+using TradersPost.Client;
+using TradersPost.Model;
 using Xunit;
 
 namespace TradersPost.Contract.Tests;
@@ -48,6 +48,7 @@ public class ContractTests
         var seen = Get(baseUrl, "/__requests");
         Assert.Equal(1, seen.GetArrayLength());
         Assert.Equal("Bearer " + Token, seen[0].GetProperty("headers").GetProperty("authorization").GetString());
+        Assert.StartsWith("traderspost-dotnet/", seen[0].GetProperty("headers").GetProperty("user-agent").GetString());
     }
 
     [SkippableFact]

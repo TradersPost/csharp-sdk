@@ -5,14 +5,16 @@ read and change your account, strategies, subscriptions, orders and positions fr
 
 | | |
 |---|---|
-| Package | the NuGet package name is not chosen yet (the generated assembly is `TradersPost.Generated`) |
+| Package | NuGet package `TradersPost` (assembly and root namespace `TradersPost`) |
 | Requires | .NET 8 or newer |
 | API | `https://api.traderspost.io`, version 1 (`/v1`) |
 | Status | **Preview.** Not published to NuGet yet. |
 
 ## Install
 
-The NuGet package name is not chosen yet; build the project and reference the assembly.
+```bash
+dotnet add package TradersPost
+```
 
 ## Authentication
 
@@ -27,8 +29,8 @@ cover reading, configuration and paper trading. Keep tokens out of source contro
 ## Quick start
 
 ```csharp
-using TradersPost.Generated.Api;
-using TradersPost.Generated.Client;
+using TradersPost.Api;
+using TradersPost.Client;
 
 var configuration = new Configuration
 {

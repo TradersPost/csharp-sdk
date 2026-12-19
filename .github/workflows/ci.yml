@@ -32,9 +32,9 @@ jobs:
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: ${{ matrix.dotnet }}
-      - run: dotnet build src/TradersPost.Generated/TradersPost.Generated.csproj -c Release -nologo -v q
+      - run: dotnet build src/TradersPost/TradersPost.csproj -c Release -nologo -v q
       - name: The package builds
-        run: dotnet pack src/TradersPost.Generated/TradersPost.Generated.csproj -c Release -nologo -v q -o out
+        run: dotnet pack src/TradersPost/TradersPost.csproj -c Release -nologo -v q -o out
       - name: The README Quick start is the example, and it compiles
         run: |
           node contract/check-readme.js README.md examples/Quickstart/Program.cs csharp

@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\TradersPost.Generated\TradersPost.Generated.csproj" />
+    <ProjectReference Include="..\..\src\TradersPost\TradersPost.csproj" />
   </ItemGroup>
 
 </Project>
