@@ -37,6 +37,11 @@ var configuration = new Configuration
 };
 
 var strategies = new StrategiesApi(configuration).StrategiesList(owned: true);
+
+foreach (var strategy in strategies.Data)
+{
+    Console.WriteLine(strategy.Name);
+}
 ```
 
 ## Generated client

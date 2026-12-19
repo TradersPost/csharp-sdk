@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Text.Json;
 using TradersPost.Generated.Api;
 using TradersPost.Generated.Client;
+using TradersPost.Generated.Model;
 using Xunit;
 
 namespace TradersPost.Contract.Tests;
@@ -84,5 +85,29 @@ public class ContractTests
         Assert.Equal("/v1/strategies/" + id + "/enable", request.GetProperty("path").GetString());
         Assert.Equal("key-123", request.GetProperty("headers").GetProperty("idempotency-key").GetString());
         Assert.Equal("Bearer " + Token, request.GetProperty("headers").GetProperty("authorization").GetString());
+    }
+
+    [SkippableFact]
+    public void StrategiesEnableWithDryRunPicksThePreviewedBranch()
+    {
+        var baseUrl = BaseUrl();
+        Get(baseUrl, "/__reset");
+        var id = Guid.Parse("5b1f0c3e-6d2a-4e8b-9a47-0c1d2e3f4a5b");
+
+        var outcome = new StrategiesApi(Config(baseUrl, Token)).StrategiesEnable(id, dryRun: true);
+
+        Assert.IsType<StrategiesEnablePreviewed>(outcome.ActualInstance);
+        var previewed = outcome.GetStrategiesEnablePreviewed();
+        Assert.True(previewed.DryRun);
+        Assert.Null(previewed.Result);
+        Assert.Single(previewed.Preview.WouldChange);
+        Assert.Equal("b80bb774-0288-4fda-81f2-01890375a60c", previewed.Preview.WouldChange[0].Id.ToString());
+        Assert.Equal("Momentum", previewed.Preview.WouldChange[0].Name);
+
+        var seen = Get(baseUrl, "/__requests");
+        Assert.Equal(1, seen.GetArrayLength());
+        Assert.Equal("POST", seen[0].GetProperty("method").GetString());
+        Assert.Equal("/v1/strategies/" + id + "/enable", seen[0].GetProperty("path").GetString());
+        Assert.Equal("true", seen[0].GetProperty("query").GetProperty("dry_run").GetString());
     }
 }
