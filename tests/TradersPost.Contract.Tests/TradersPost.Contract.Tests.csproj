@@ -22,6 +22,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Frames recorded from the real gateway (ids replaced): the fakes replay these, not a shape made up here. -->
+    <None Include="real-frames.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\TradersPost\TradersPost.csproj" />
   </ItemGroup>
 

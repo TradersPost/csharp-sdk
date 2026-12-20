@@ -317,6 +317,25 @@ public class StreamTests
     }
 
     [Fact]
+    public async Task AGatewayRefusalOfASubscriptionIsAStreamErrorMessageAndTheSocketStaysOpen()
+    {
+        var rig = new Rig();
+        await using var stream = rig.Open(StreamSubscription.Trading());
+        var messages = rig.Read(stream);
+        var socket = await rig.Gateway.Next();
+        socket.Push(Hello.Replace("\"quotes\"", "\"orders\",\"positions\""));
+        await socket.NextSent();
+
+        socket.Push("""{"type":"error","code":"not_found","message":"Unknown account."}""");
+        socket.Push("""{"type":"pong","ts":"2026-01-02T15:04:07Z"}""");
+
+        var error = Assert.IsType<StreamErrorMessage>(await messages.Skip(typeof(HelloMessage)).Next());
+        Assert.Equal("not_found", error.Code);
+        Assert.Equal("Unknown account.", error.Text);
+        Assert.IsType<PongMessage>(await messages.Next());
+    }
+
+    [Fact]
     public async Task OrdersAndPositionsComeFromTheTradingEndpointAsTypedMessages()
     {
         var rig = new Rig();
@@ -372,6 +391,105 @@ public class StreamTests
         Assert.Equal(422, error.Status);
         Assert.False(error.Retryable);
         Assert.Null(error.CloseCode);
+    }
+
+    private static List<string> RealFrames(string endpoint) =>
+        JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "real-frames.json"))).RootElement
+            .EnumerateArray().Where(frame => frame.GetProperty("endpoint").GetString() == endpoint).Select(frame => frame.GetRawText()).ToList();
+
+    [Fact]
+    public async Task EveryFrameTheRealGatewaySentOnTheTradingEndpointDecodesToItsTypedMessage()
+    {
+        var frames = RealFrames("trading");
+        var rig = new Rig();
+        await using var stream = rig.Open(StreamSubscription.Trading());
+        var messages = rig.Read(stream);
+        var socket = await rig.Gateway.Next();
+
+        foreach (var frame in frames)
+        {
+            socket.Push(frame);
+        }
+
+        var seen = new List<StreamMessage>();
+        for (var index = 0; index < frames.Count; index++)
+        {
+            seen.Add(await messages.Next());
+        }
+
+        Assert.DoesNotContain(seen, message => message is UnknownMessage);
+        Assert.IsType<HelloMessage>(seen[0]);
+        Assert.IsType<SubscribedMessage>(seen[1]);
+
+        var orders = seen.OfType<SnapshotMessage>().Single(snapshot => snapshot.Stream == "orders");
+        Assert.Equal(SnapshotReason.Subscribe, orders.Reason);
+        Assert.NotEmpty(orders.Orders);
+        Assert.All(orders.Orders, order => Assert.False(string.IsNullOrEmpty(order.Id)));
+        Assert.Equal("limit", orders.Orders[0].Type.Value);
+
+        var positions = seen.OfType<SnapshotMessage>().Single(snapshot => snapshot.Stream == "positions");
+        Assert.Equal("BTC-USD", Assert.Single(positions.Positions).Symbol);
+        Assert.Equal("0.001995", positions.Positions[0].Quantity);
+
+        var updates = seen.OfType<OrderMessage>().ToList();
+        Assert.Equal(new[] { "created", "updated", "updated", "created", "replaced", "canceled", "created", "updated", "filled", "created", "updated", "filled" }, updates.Select(update => update.Event.Value).ToArray());
+        Assert.All(updates, update =>
+        {
+            Assert.False(string.IsNullOrEmpty(update.Data.Id));
+            Assert.Equal("BTC-USD", update.Data.Symbol);
+            Assert.Equal("paper", update.Account.Mode.Value);
+            Assert.Equal("alpaca", update.Account.BrokerSlug);
+            Assert.True(update.Seq > 0);
+        });
+        Assert.Equal(OrderStatus.PendingNew, updates[0].Data.Status);
+        Assert.Null(updates[0].Fill);
+        var filled = updates[8];
+        Assert.Equal(OrderStatus.Filled, filled.Data.Status);
+        Assert.Equal("0.001", filled.Data.FilledQuantity);
+        Assert.Equal("46548", filled.Data.AverageFillPrice);
+        Assert.Equal("46548", filled.Fill!.Value.GetProperty("price").GetString());
+
+        var changes = seen.OfType<PositionMessage>().ToList();
+        Assert.Equal(2, changes.Count);
+        Assert.False(changes[0].Data.Closed);
+        Assert.Equal("0.0029925", changes[0].Data.Quantity);
+        Assert.Equal("long", changes[0].Data.Side);
+        Assert.Null(changes[0].Data.AverageEntryPrice);
+        Assert.True(changes[1].Data.Closed);
+        Assert.Equal("0", changes[1].Data.Quantity);
+    }
+
+    [Fact]
+    public async Task EveryFrameTheRealGatewaySentOnTheMarketEndpointDecodesToItsTypedMessage()
+    {
+        var frames = RealFrames("market");
+        var rig = new Rig();
+        await using var stream = rig.Open(StreamSubscription.Quotes(new[] { "BTC-USD" }));
+        var messages = rig.Read(stream);
+        var socket = await rig.Gateway.Next();
+
+        foreach (var frame in frames)
+        {
+            socket.Push(frame);
+        }
+
+        var seen = new List<StreamMessage>();
+        for (var index = 0; index < frames.Count; index++)
+        {
+            seen.Add(await messages.Next());
+        }
+
+        Assert.DoesNotContain(seen, message => message is UnknownMessage);
+        Assert.IsType<HelloMessage>(seen[0]);
+        Assert.IsType<SubscribedMessage>(seen[1]);
+        var quotes = seen.OfType<QuoteMessage>().ToList();
+        Assert.NotEmpty(quotes);
+        Assert.All(quotes, quote =>
+        {
+            Assert.Equal("BTC-USD", quote.Data.Symbol);
+            Assert.False(string.IsNullOrEmpty(quote.Data.Bid));
+            Assert.Equal("crypto-com", quote.Source.Account!.BrokerSlug);
+        });
     }
 
     [Fact]
