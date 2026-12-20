@@ -1,0 +1,901 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Channels;
+using System.Threading.Tasks;
+using NSubstitute;
+using TradersPost;
+using TradersPost.Model;
+using TradersPost.Streaming;
+using Xunit;
+
+namespace TradersPost.Contract.Tests;
+
+/// <summary>The stream against a fake socket, a fake clock and a double of the client: no network, no real time.</summary>
+public class StreamTests
+{
+    private const string Hello = """{"type":"hello","ts":"2026-01-02T15:04:06Z","protocol":"traderspost.stream.v1","session_id":"ses_1","expires_at":"2026-01-02T15:19:06Z","heartbeat_interval_ms":25000,"limits":{"max_subscriptions":25,"max_symbols":100,"max_message_bytes":16384},"accounts":[{"connection_account_id":"5d1a7c93-0b8e-4a26-b7f4-6e3c9d02a148","mode":"paper","broker_slug":"alpaca","platform_broker_slug":"alpaca","channels":["quotes"]}],"sources":[]}""";
+
+    private const string Quote = """{"type":"quote","ts":"2026-01-02T15:04:07Z","subscriptions":["sub_1"],"source":{"connection_account_id":"5d1a7c93-0b8e-4a26-b7f4-6e3c9d02a148","mode":"paper","broker_slug":"alpaca","platform_broker_slug":"alpaca"},"data":{"symbol":"AAPL","asset_class":"us_equity","bid":"100.10","ask":"100.12","last":"100.11","mark":null,"quoted_at":"2026-01-02T15:04:07Z","status":"realtime","source":"sip"},"new_field":1}""";
+
+    private static readonly DateTimeOffset Start = new DateTimeOffset(2026, 1, 2, 15, 4, 5, TimeSpan.Zero);
+
+    [Fact]
+    public async Task ItConnectsWithTheSubprotocolAndTheTicketThenSubscribesAndReadsTypedMessages()
+    {
+        var rig = new Rig();
+        await using var stream = rig.Open(StreamSubscription.Quotes(new[] { "AAPL" }, TimeSpan.FromMilliseconds(250)));
+        var messages = rig.Read(stream);
+
+        var socket = await rig.Gateway.Next();
+        Assert.Equal("traderspost.v1", socket.Subprotocol);
+        Assert.Equal("market-ticket-1", socket.Ticket);
+        Assert.Equal("wss://stream.example.test/stream/market", socket.Url.ToString());
+
+        socket.Push(Hello);
+        var subscribe = JsonDocument.Parse(await socket.NextSent()).RootElement;
+        Assert.Equal("subscribe", subscribe.GetProperty("op").GetString());
+        Assert.Equal("AAPL", subscribe.GetProperty("symbols")[0].GetString());
+        Assert.Equal(250, subscribe.GetProperty("min_interval_ms").GetInt32());
+        var id = subscribe.GetProperty("id").GetString();
+
+        socket.Push("""{"type":"subscribed","ts":"2026-01-02T15:04:06Z","id":"%ID%","subscription_id":"sub_1","channels":["quotes"],"accounts":[{"connection_account_id":"5d1a7c93-0b8e-4a26-b7f4-6e3c9d02a148","mode":"paper","broker_slug":"alpaca","platform_broker_slug":"alpaca","state":"active"}],"sources":[]}""".Replace("%ID%", id));
+        socket.Push(Quote);
+        socket.Push("""{"type":"some_future_message","x":1}""");
+        socket.Push("not json at all");
+
+        var hello = Assert.IsType<HelloMessage>(await messages.Next());
+        Assert.Equal("alpaca", hello.Accounts[0].Account.BrokerSlug);
+        Assert.Equal(TimeSpan.FromSeconds(25), hello.HeartbeatInterval);
+        Assert.Equal("sub_1", Assert.IsType<SubscribedMessage>(await messages.Next()).SubscriptionId);
+        var quote = Assert.IsType<QuoteMessage>(await messages.Next());
+        Assert.Equal("AAPL", quote.Data.Symbol);
+        Assert.Equal("100.10", quote.Data.Bid);
+        Assert.Null(quote.Data.Mark);
+        Assert.Equal("alpaca", quote.Source.Account!.BrokerSlug);
+        Assert.Equal("sub_1", Assert.Single(quote.Subscriptions));
+        Assert.Equal("some_future_message", Assert.IsType<UnknownMessage>(await messages.Next()).Type);
+        Assert.IsType<UnknownMessage>(await messages.Next());
+        Assert.Equal("sub_1", stream.Subscriptions[0].SubscriptionId);
+    }
+
+    [Fact]
+    public async Task AGoodbyeThenAReconnectWaitsWhatTheServerSaidOpensANewSessionAndSubscribesAgain()
+    {
+        var rig = new Rig();
+        await using var stream = rig.Open(StreamSubscription.Quotes(new[] { "AAPL" }));
+        var messages = rig.Read(stream);
+
+        var first = await rig.Gateway.Next();
+        first.Push(Hello);
+        await first.NextSent();
+        first.Push("""{"type":"goodbye","ts":"2026-01-02T15:04:06Z","reason":"going_away","reconnect_after_ms":5000}""");
+        first.Close(4503);
+
+        Assert.Equal("going_away", Assert.IsType<GoodbyeMessage>(await messages.Skip(typeof(HelloMessage)).Next()).Reason.Value);
+        var closed = Assert.IsType<ClosedMessage>(await messages.Next());
+        Assert.Equal(4503, closed.Code);
+        Assert.True(closed.Reconnecting);
+        Assert.InRange(closed.Delay, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(12.5));
+
+        await rig.Settle();
+        rig.Clock.Advance(TimeSpan.FromSeconds(4));
+        await rig.Settle();
+        Assert.Equal(1, rig.Gateway.Count);
+
+        rig.Clock.Advance(TimeSpan.FromSeconds(9));
+        var second = await rig.Gateway.Next();
+        Assert.Equal("market-ticket-2", second.Ticket); // a new session, a new ticket
+        Assert.Equal(2, rig.Sessions);
+        second.Push(Hello);
+        Assert.Equal("subscribe", JsonDocument.Parse(await second.NextSent()).RootElement.GetProperty("op").GetString());
+    }
+
+    [Fact]
+    public async Task ItPingsAndReconnectsAfterSixtySecondsOfSilence()
+    {
+        var rig = new Rig();
+        await using var stream = rig.Open(StreamSubscription.Quotes(new[] { "AAPL" }));
+        var messages = rig.Read(stream);
+        var socket = await rig.Gateway.Next();
+        socket.Push(Hello);
+        await socket.NextSent();
+        await rig.Settle();
+
+        rig.Clock.Advance(TimeSpan.FromSeconds(20));
+        var ping = JsonDocument.Parse(await socket.NextSent()).RootElement;
+        Assert.Equal("ping", ping.GetProperty("op").GetString());
+        Assert.Equal("p", ping.GetProperty("id").GetString());
+
+        rig.Clock.Advance(TimeSpan.FromSeconds(20));
+        await socket.NextSent();
+        rig.Clock.Advance(TimeSpan.FromSeconds(20));
+        await socket.NextSent();
+        rig.Clock.Advance(TimeSpan.FromSeconds(20)); // 80 s since the last frame
+        await Rig.Until(() => socket.Aborted);
+
+        Assert.Equal(1006, Assert.IsType<ClosedMessage>(await messages.Skip(typeof(HelloMessage)).Next()).Code);
+    }
+
+    [Fact]
+    public async Task ItReauthorizesWithANewTicketBeforeTheSessionEndsAndSchedulesTheNextFromTheAnswer()
+    {
+        var rig = new Rig();
+        await using var stream = rig.Open(StreamSubscription.Quotes(new[] { "AAPL" }));
+        var messages = rig.Read(stream);
+        var socket = await rig.Gateway.Next();
+        socket.Push(Hello); // expires in 15 minutes
+        await socket.NextSent();
+        await rig.Settle();
+
+        for (var elapsed = 0; elapsed < 12 * 60; elapsed += 20)
+        {
+            rig.Clock.Advance(TimeSpan.FromSeconds(20));
+            try
+            {
+                Assert.Equal("ping", JsonDocument.Parse(await socket.NextSent()).RootElement.GetProperty("op").GetString());
+            }
+            catch (OperationCanceledException)
+            {
+                throw new Exception("no ping at " + elapsed + " aborted=" + socket.Aborted + " count=" + rig.Gateway.Count);
+            }
+
+            socket.Push("""{"type":"pong","id":"p"}""");
+            await Rig.Until(() => socket.Backlog == 0);
+            await Task.Delay(10); // the stream has read the pong before the clock moves again
+        }
+
+        rig.Clock.Advance(TimeSpan.FromSeconds(20));
+        await socket.NextSent(); // the ping
+        var reauthorize = JsonDocument.Parse(await socket.NextSent()).RootElement;
+        Assert.Equal("reauthorize", reauthorize.GetProperty("op").GetString());
+        Assert.Equal("market-ticket-2", reauthorize.GetProperty("ticket").GetString());
+        Assert.Equal(2, rig.Sessions);
+        socket.Push("""{"type":"reauthorized","ts":"2026-01-02T15:16:00Z","id":"r1","expires_at":"2026-01-02T15:34:06Z"}""");
+
+        Assert.IsType<ReauthorizedMessage>(await messages.Skip(typeof(HelloMessage), typeof(PongMessage)).Next());
+    }
+
+    [Fact]
+    public async Task AnAccessRemovedCloseEndsTheStreamWithAnExceptionAndDoesNotReconnect()
+    {
+        foreach (var code in new[] { 4403, 4400 })
+        {
+            var rig = new Rig();
+            await using var stream = rig.Open(StreamSubscription.Quotes(new[] { "AAPL" }));
+            var messages = rig.Read(stream);
+            var socket = await rig.Gateway.Next();
+            socket.Push(Hello);
+            socket.Close(code);
+
+            var error = await Assert.ThrowsAsync<TradersPostStreamException>(async () =>
+            {
+                while (true)
+                {
+                    await messages.Next();
+                }
+            });
+
+            Assert.Equal(code, error.CloseCode);
+            Assert.Equal(code == 4403 ? StreamEndReason.AccessRemoved : StreamEndReason.ProtocolError, error.Reason);
+            Assert.Equal(code == 4403 ? "access_removed" : "protocol_error", error.Code);
+            Assert.False(error.Retryable);
+            Assert.Equal(1, rig.Gateway.Count);
+            Assert.DoesNotContain("market-ticket", error.Message);
+        }
+    }
+
+    [Fact]
+    public async Task AnIdleCloseEndsTheEndpointWithoutAnErrorAnd4409IsNotReopenedUnlessAsked()
+    {
+        var idle = new Rig();
+        await using (var stream = idle.Open(StreamSubscription.Quotes(new[] { "AAPL" })))
+        {
+            var messages = idle.Read(stream);
+            var socket = await idle.Gateway.Next();
+            socket.Push("""{"type":"goodbye","reason":"idle","reconnect_after_ms":1000}""");
+            socket.Close(4410);
+
+            var closed = Assert.IsType<ClosedMessage>(await messages.Skip(typeof(GoodbyeMessage)).Next());
+            Assert.False(closed.Reconnecting);
+            await messages.Ended();
+        }
+
+        var replaced = new Rig();
+        await using (var stream = replaced.Open(StreamSubscription.Quotes(new[] { "AAPL" })))
+        {
+            var messages = replaced.Read(stream);
+            var socket = await replaced.Gateway.Next();
+            socket.Push("""{"type":"goodbye","reason":"replaced"}""");
+            socket.Close(4409);
+
+            var closed = Assert.IsType<ClosedMessage>(await messages.Skip(typeof(GoodbyeMessage)).Next());
+            Assert.Equal(4409, closed.Code);
+            Assert.False(closed.Reconnecting);
+            await messages.Ended();
+            Assert.Equal(1, replaced.Gateway.Count);
+        }
+
+        var optIn = new Rig();
+        await using (var stream = optIn.Open(options => options.ReconnectWhenReplaced = true, StreamSubscription.Quotes(new[] { "AAPL" })))
+        {
+            var messages = optIn.Read(stream);
+            var socket = await optIn.Gateway.Next();
+            socket.Close(4409);
+            await Rig.Until(() => messages.Seen.OfType<ClosedMessage>().Any(message => message.Reconnecting));
+            await optIn.Settle();
+            optIn.Clock.Advance(TimeSpan.FromSeconds(3));
+            await optIn.Gateway.Next();
+        }
+    }
+
+    [Fact]
+    public async Task DisposingInterruptsTheBackoffAndClosesTheSocketOnce()
+    {
+        var rig = new Rig();
+        var stream = rig.Open(StreamSubscription.Quotes(new[] { "AAPL" }));
+        var messages = rig.Read(stream);
+        var first = await rig.Gateway.Next();
+        first.Push(Hello);
+        first.Close(4500);
+        await Rig.Until(() => messages.Seen.OfType<ClosedMessage>().Any());
+        await rig.Settle();
+
+        await stream.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5)); // the clock never moved: the wait was cut short
+        await stream.DisposeAsync();
+
+        await messages.Ended();
+        Assert.Equal(1, rig.Gateway.Count);
+
+        var live = new Rig();
+        var open = live.Open(StreamSubscription.Quotes(new[] { "AAPL" }));
+        var reading = live.Read(open);
+        var socket = await live.Gateway.Next();
+        socket.Push(Hello);
+        await socket.NextSent();
+        await open.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(1000, socket.ClosedWith);
+    }
+
+    [Fact]
+    public async Task ASlowReaderEitherBlocksTheStreamOrLosesTheOldest()
+    {
+        var wait = new Rig();
+        await using (var stream = wait.Open(options => options.QueueCapacity = 2, StreamSubscription.Quotes(new[] { "AAPL" })))
+        {
+            await using var messages = stream.ReadAllAsync().GetAsyncEnumerator();
+            var first = messages.MoveNextAsync().AsTask();
+            var socket = await wait.Gateway.Next();
+            socket.Push(Hello);
+            Assert.True(await first);
+            Assert.IsType<HelloMessage>(messages.Current);
+
+            for (var number = 0; number < 5; number++)
+            {
+                socket.Push(Quote.Replace("100.10", "1" + number));
+            }
+
+            await Rig.Until(() => socket.Backlog == 2); // two queued, one waiting to be queued: the stream stopped taking frames off the socket
+            await wait.Settle();
+            Assert.Equal(2, socket.Backlog);
+
+            for (var number = 0; number < 5; number++)
+            {
+                Assert.True(await messages.MoveNextAsync());
+                Assert.Equal("1" + number, Assert.IsType<QuoteMessage>(messages.Current).Data.Bid); // nothing is lost, nothing is reordered
+            }
+        }
+
+        var drop = new Rig();
+        await using (var stream = drop.Open(options =>
+        {
+            options.QueueCapacity = 2;
+            options.Backpressure = StreamBackpressure.DropOldest;
+        }, StreamSubscription.Quotes(new[] { "AAPL" })))
+        {
+            await using var messages = stream.ReadAllAsync().GetAsyncEnumerator();
+            var first = messages.MoveNextAsync().AsTask();
+            var socket = await drop.Gateway.Next();
+            socket.Push(Hello);
+            Assert.True(await first);
+
+            for (var number = 0; number < 5; number++)
+            {
+                socket.Push(Quote.Replace("100.10", "1" + number));
+            }
+
+            await Rig.Until(() => socket.Backlog == 0);
+            await drop.Settle();
+
+            Assert.True(await messages.MoveNextAsync());
+            Assert.Equal("13", Assert.IsType<QuoteMessage>(messages.Current).Data.Bid);
+            Assert.True(await messages.MoveNextAsync());
+            Assert.Equal("14", Assert.IsType<QuoteMessage>(messages.Current).Data.Bid);
+        }
+    }
+
+    [Fact]
+    public async Task OrdersAndPositionsComeFromTheTradingEndpointAsTypedMessages()
+    {
+        var rig = new Rig();
+        await using var stream = rig.Open(StreamSubscription.Trading());
+        var messages = rig.Read(stream);
+        var socket = await rig.Gateway.Next();
+        Assert.Equal("trading-ticket-1", socket.Ticket);
+        socket.Push(Hello.Replace("\"quotes\"", "\"orders\",\"positions\""));
+        var subscribe = JsonDocument.Parse(await socket.NextSent()).RootElement;
+        Assert.Equal(new[] { "orders", "positions" }, subscribe.GetProperty("channels").EnumerateArray().Select(item => item.GetString()).ToArray());
+
+        var order = JsonDocument.Parse(Fixture("POST /v1/connection-accounts/{id}/orders")).RootElement.GetProperty("result").GetProperty("order").GetRawText();
+        socket.Push("""{"type":"order","ts":"2026-01-02T15:04:07Z","subscriptions":["sub_1"],"connection_account_id":"5d1a7c93-0b8e-4a26-b7f4-6e3c9d02a148","mode":"paper","broker_slug":"alpaca","platform_broker_slug":"alpaca","stream":"orders","seq":4,"event":"filled","data":""" + order + ""","fill":{"quantity":"1"}}""");
+        socket.Push("""{"type":"position","ts":"2026-01-02T15:04:07Z","subscriptions":["sub_1"],"connection_account_id":"5d1a7c93-0b8e-4a26-b7f4-6e3c9d02a148","mode":"paper","broker_slug":"alpaca","platform_broker_slug":"alpaca","stream":"positions","seq":5,"data":{"symbol":"AAPL","side":"short","quantity":"-3","closed":false,"average_entry_price":"100.5"}}""");
+        socket.Push("""{"type":"snapshot","ts":"2026-01-02T15:04:07Z","subscription_id":"sub_1","connection_account_id":"5d1a7c93-0b8e-4a26-b7f4-6e3c9d02a148","mode":"paper","broker_slug":"alpaca","platform_broker_slug":"alpaca","stream":"orders","seq":1,"as_of":"2026-01-02T15:04:07Z","reason":"subscribe","part":1,"parts":1,"data":[]}""");
+        socket.Push("""{"type":"account.status","ts":"2026-01-02T15:04:07Z","connection_account_id":"5d1a7c93-0b8e-4a26-b7f4-6e3c9d02a148","mode":"paper","broker_slug":"alpaca","platform_broker_slug":"alpaca","channel":"orders","state":"reconnecting","reason":"upstream"}""");
+
+        var filled = Assert.IsType<OrderMessage>(await messages.Skip(typeof(HelloMessage)).Next());
+        Assert.Equal(OrderEvent.Filled, filled.Event);
+        Assert.Equal(4, filled.Seq);
+        Assert.NotNull(filled.Data.Id);
+        Assert.Equal("1", filled.Fill!.Value.GetProperty("quantity").GetString());
+        var position = Assert.IsType<PositionMessage>(await messages.Next());
+        Assert.Equal("-3", position.Data.Quantity);
+        Assert.Equal("short", position.Data.Side);
+        var snapshot = Assert.IsType<SnapshotMessage>(await messages.Next());
+        Assert.Equal(SnapshotReason.Subscribe, snapshot.Reason);
+        Assert.Empty(snapshot.Orders);
+        var status = Assert.IsType<AccountStatusMessage>(await messages.Next());
+        Assert.Equal(StreamState.Reconnecting, status.State);
+        Assert.Equal(StreamFailureReason.Upstream, status.Reason);
+    }
+
+    [Fact]
+    public async Task ASessionTheApiRefusesEndsTheStreamWithAnExceptionThatNamesNoTicket()
+    {
+        var rig = new Rig { SessionError = new TradersPostValidationException("No account can stream.", 422, "no_streamable_accounts") };
+        await using var stream = rig.Open(StreamSubscription.Quotes(new[] { "AAPL" }));
+        var messages = rig.Read(stream);
+
+        var error = await Assert.ThrowsAsync<TradersPostStreamException>(async () =>
+        {
+            while (true)
+            {
+                await messages.Next();
+            }
+        });
+
+        Assert.Contains("no_streamable_accounts", error.Message);
+        Assert.IsType<TradersPostValidationException>(error.InnerException);
+        Assert.Equal("no_streamable_accounts", error.Code);
+        Assert.Equal(StreamEndReason.SessionRefused, error.Reason);
+        Assert.Equal(422, error.Status);
+        Assert.False(error.Retryable);
+        Assert.Null(error.CloseCode);
+    }
+
+    [Fact]
+    public async Task AMessageWithoutAValidAccountIsAnUnknownMessageThatSaysWhyAndNeverAnOrderWithEmptyIds()
+    {
+        var rig = new Rig();
+        await using var stream = rig.Open(StreamSubscription.Trading());
+        var messages = rig.Read(stream);
+        var socket = await rig.Gateway.Next();
+        socket.Push(Hello.Replace("\"quotes\"", "\"orders\",\"positions\""));
+        const string Order = """{"id":"ord_1","symbol":"AAPL","side":"buy","status":"filled"}""";
+        socket.Push("""{"type":"order","ts":"2026-01-02T15:04:07Z","subscriptions":["sub_1"],"mode":"paper","broker_slug":"alpaca","stream":"orders","seq":4,"event":"filled","data":""" + Order + "}");
+        socket.Push("""{"type":"position","ts":"2026-01-02T15:04:07Z","connection_account_id":"","mode":"paper","broker_slug":"alpaca","stream":"positions","seq":5,"data":{"symbol":"AAPL"}}""");
+        socket.Push("""{"type":"snapshot","ts":"2026-01-02T15:04:07Z","subscription_id":"sub_1","connection_account_id":7,"mode":"paper","broker_slug":"alpaca","stream":"orders","seq":1,"as_of":"2026-01-02T15:04:07Z","reason":"subscribe","part":1,"parts":1,"data":[]}""");
+        socket.Push("""{"type":"account.status","ts":"2026-01-02T15:04:07Z","mode":"paper","broker_slug":"alpaca","channel":"orders","state":"reconnecting"}""");
+
+        messages.Skip(typeof(HelloMessage));
+
+        foreach (var type in new[] { "order", "position", "snapshot", "account.status" })
+        {
+            var unknown = Assert.IsType<UnknownMessage>(await messages.Next());
+            Assert.Equal(type, unknown.Type);
+            Assert.Contains("account", unknown.Problem);
+        }
+    }
+
+    [Fact]
+    public async Task AHelloWithABadAccountEntryStillSubscribesForTheGoodOnes()
+    {
+        var rig = new Rig();
+        await using var stream = rig.Open(StreamSubscription.Quotes(new[] { "AAPL" }));
+        var messages = rig.Read(stream);
+        var socket = await rig.Gateway.Next();
+        socket.Push(Hello.Replace("\"accounts\":[", "\"accounts\":[{\"mode\":\"paper\"},"));
+
+        var hello = Assert.IsType<HelloMessage>(await messages.Next());
+        Assert.Equal("alpaca", Assert.Single(hello.Accounts).Account.BrokerSlug);
+        Assert.Equal("subscribe", JsonDocument.Parse(await socket.NextSent()).RootElement.GetProperty("op").GetString());
+    }
+
+    [Theory]
+    [InlineData("https://gateway.internal:8443", "wss://gateway.internal:8443/stream/market")]
+    [InlineData("wss://gateway.internal", "wss://gateway.internal/stream/market")]
+    [InlineData("http://localhost:8841", "ws://localhost:8841/stream/market")]
+    public async Task TheGatewayUriReplacesTheSchemeHostAndPortOfTheSessionUrlAndKeepsItsPath(string gateway, string expected)
+    {
+        var rig = new Rig();
+        await using var stream = rig.Open(options => options.GatewayUri = new Uri(gateway), StreamSubscription.Quotes(new[] { "AAPL" }));
+        var messages = rig.Read(stream);
+
+        var socket = await rig.Gateway.Next();
+
+        Assert.Equal(expected, socket.Url.ToString());
+        Assert.Equal("market-ticket-1", socket.Ticket);
+    }
+
+    [Fact]
+    public void AGatewayUriThatIsNotAWebAddressIsRefusedWhenTheStreamIsMade()
+    {
+        var rig = new Rig();
+
+        Assert.Throws<ArgumentException>(() => rig.Open(options => options.GatewayUri = new Uri("ftp://gateway.internal"), StreamSubscription.Quotes(new[] { "AAPL" })));
+    }
+
+    [Fact]
+    public async Task TheClientWebSocketAdapterSendsTheTicketAsABearerHeaderJoinsFramesAndReadsA4xxxCloseCode()
+    {
+        var port = FreePort();
+        using var listener = new System.Net.HttpListener();
+        listener.Prefixes.Add("http://127.0.0.1:" + port + "/stream/market/");
+        listener.Start();
+
+        string? authorization = null;
+        string? query = null;
+        var server = Task.Run(async () =>
+        {
+            var context = await listener.GetContextAsync();
+            authorization = context.Request.Headers["Authorization"];
+            query = context.Request.Url!.Query;
+            var accepted = await context.AcceptWebSocketAsync("traderspost.v1");
+            var socket = accepted.WebSocket;
+            var first = System.Text.Encoding.UTF8.GetBytes("{\"type\":\"po");
+            var second = System.Text.Encoding.UTF8.GetBytes("ng\"}");
+            await socket.SendAsync(first, System.Net.WebSockets.WebSocketMessageType.Text, false, CancellationToken.None);
+            await socket.SendAsync(second, System.Net.WebSockets.WebSocketMessageType.Text, true, CancellationToken.None);
+            var received = new byte[256];
+            var result = await socket.ReceiveAsync(received, CancellationToken.None);
+            Assert.Equal("{\"op\":\"ping\"}", System.Text.Encoding.UTF8.GetString(received, 0, result.Count));
+            await socket.CloseAsync((System.Net.WebSockets.WebSocketCloseStatus)4503, "restart", CancellationToken.None);
+        });
+
+        await using var adapter = new ClientWebSocketAdapter();
+        await adapter.ConnectAsync(new Uri("ws://127.0.0.1:" + port + "/stream/market/"), "traderspost.v1", "secret-ticket", CancellationToken.None);
+        var frame = await adapter.ReceiveAsync();
+        Assert.Equal("{\"type\":\"pong\"}", frame.Text);
+        await adapter.SendAsync("{\"op\":\"ping\"}", CancellationToken.None);
+        var closed = await adapter.ReceiveAsync();
+        await server;
+
+        Assert.Null(closed.Text);
+        Assert.Equal(4503, closed.CloseCode);
+        Assert.Equal("Bearer secret-ticket", authorization);
+        Assert.True(string.IsNullOrEmpty(query)); // the ticket is never in the URL
+    }
+
+    private static int FreePort()
+    {
+        var probe = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        probe.Start();
+        var port = ((System.Net.IPEndPoint)probe.LocalEndpoint).Port;
+        probe.Stop();
+
+        return port;
+    }
+
+    private static string Fixture(string operation)
+    {
+        var directory = new System.IO.DirectoryInfo(AppContext.BaseDirectory);
+
+        while (directory != null && !System.IO.File.Exists(System.IO.Path.Combine(directory.FullName, "contract", "fixtures.json")))
+        {
+            directory = directory.Parent;
+        }
+
+        var fixtures = JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(directory!.FullName, "contract", "fixtures.json")));
+
+        return JsonSerializer.Serialize(fixtures.RootElement.GetProperty("operations").GetProperty(operation).GetProperty("body"));
+    }
+
+    private sealed class Rig
+    {
+        private int sessions;
+
+        public Rig()
+        {
+            this.Clock = new ManualTimeProvider(Start);
+            this.Gateway = new FakeGateway();
+        }
+
+        public ManualTimeProvider Clock { get; }
+
+        public FakeGateway Gateway { get; }
+
+        public Exception? SessionError { get; set; }
+
+        public int Sessions => Volatile.Read(ref this.sessions);
+
+        public static async Task Until(Func<bool> condition)
+        {
+            for (var attempt = 0; attempt < 400 && !condition(); attempt++)
+            {
+                await Task.Delay(10);
+            }
+
+            Assert.True(condition(), "The condition did not become true.");
+        }
+
+        public Task Settle() => Task.Delay(50);
+
+        public TradersPostStream Open(params StreamSubscription[] subscriptions) => this.Open(_ => { }, subscriptions);
+
+        public TradersPostStream Open(Action<StreamOptions> configure, params StreamSubscription[] subscriptions)
+        {
+            var client = Substitute.For<ITradersPostClient>();
+            var resource = Substitute.For<IStreamingResource>();
+            client.Streaming.Returns(resource);
+            resource.OpenAsync(Arg.Any<CreateStreamingSessionInput?>(), Arg.Any<CancellationToken>()).Returns(call =>
+            {
+                if (this.SessionError != null)
+                {
+                    return Task.FromException<StreamingSession>(this.SessionError);
+                }
+
+                var number = Interlocked.Increment(ref this.sessions);
+
+                return Task.FromResult(Newtonsoft.Json.JsonConvert.DeserializeObject<StreamingSession>(
+                    """{"subprotocol":"traderspost.v1","endpoints":{"market":{"url":"wss://stream.example.test/stream/market","ticket":"market-ticket-%N%","expires_at":"2026-01-02T15:05:05Z"},"trading":{"url":"wss://stream.example.test/stream/trading","ticket":"trading-ticket-%N%","expires_at":"2026-01-02T15:05:05Z"}},"accounts":[],"limits":{"max_connections":2,"max_subscriptions":25,"max_symbols":100,"max_message_bytes":16384}}""".Replace("%N%", number.ToString()),
+                    new Newtonsoft.Json.JsonSerializerSettings { ConstructorHandling = Newtonsoft.Json.ConstructorHandling.AllowNonPublicDefaultConstructor })!);
+            });
+
+            var options = new StreamOptions { TimeProvider = this.Clock, SocketFactory = this.Gateway.Make, Jitter = () => 0.5 };
+
+            foreach (var subscription in subscriptions)
+            {
+                options.Subscriptions.Add(subscription);
+            }
+
+            configure(options);
+
+            return client.OpenStream(options);
+        }
+
+        public Reader Read(TradersPostStream stream) => new Reader(stream);
+    }
+
+    private sealed class Reader
+    {
+        private readonly Channel<StreamMessage> messages = Channel.CreateUnbounded<StreamMessage>();
+        private readonly List<StreamMessage> seen = new List<StreamMessage>();
+        private readonly Task pump;
+        private Type[] skip = Array.Empty<Type>();
+
+        public Reader(TradersPostStream stream)
+        {
+            this.pump = Task.Run(async () =>
+            {
+                try
+                {
+                    await foreach (var message in stream.ReadAllAsync())
+                    {
+                        lock (this.seen)
+                        {
+                            this.seen.Add(message);
+                        }
+
+                        await this.messages.Writer.WriteAsync(message);
+                    }
+
+                    this.messages.Writer.TryComplete();
+                }
+                catch (Exception exception)
+                {
+                    this.messages.Writer.TryComplete(exception);
+                }
+            });
+        }
+
+        public IReadOnlyList<StreamMessage> Seen
+        {
+            get
+            {
+                lock (this.seen)
+                {
+                    return this.seen.ToList();
+                }
+            }
+        }
+
+        public Reader Skip(params Type[] types)
+        {
+            this.skip = types;
+
+            return this;
+        }
+
+        public async Task<StreamMessage> Next()
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+
+            while (true)
+            {
+                StreamMessage message;
+
+                try
+                {
+                    message = await this.messages.Reader.ReadAsync(timeout.Token);
+                }
+                catch (ChannelClosedException exception) when (exception.InnerException != null)
+                {
+                    System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
+
+                    throw;
+                }
+
+                if (!this.skip.Contains(message.GetType()))
+                {
+                    this.skip = Array.Empty<Type>();
+
+                    return message;
+                }
+            }
+        }
+
+        public async Task Ended()
+        {
+            await this.pump.WaitAsync(TimeSpan.FromSeconds(5));
+        }
+    }
+
+    private sealed class FakeGateway
+    {
+        private readonly Channel<FakeSocket> sockets = Channel.CreateUnbounded<FakeSocket>();
+        private int count;
+
+        public int Count => Volatile.Read(ref this.count);
+
+        public IStreamSocket Make()
+        {
+            // The socket is handed to the test when it has connected, not when it was made: the stream connects it a moment after the
+            // factory returns, and a test that read its url, subprotocol or ticket in between saw them empty (a race that only a slow runner hit).
+            var socket = new FakeSocket(this.sockets.Writer);
+            Interlocked.Increment(ref this.count);
+
+            return socket;
+        }
+
+        public async Task<FakeSocket> Next()
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+
+            return await this.sockets.Reader.ReadAsync(timeout.Token);
+        }
+    }
+
+    private sealed class FakeSocket : IStreamSocket
+    {
+        private readonly ChannelWriter<FakeSocket> connected;
+        private readonly Channel<StreamFrame> inbound = Channel.CreateUnbounded<StreamFrame>();
+        private readonly Channel<string> sent = Channel.CreateUnbounded<string>();
+        private int backlog;
+
+        public FakeSocket(ChannelWriter<FakeSocket> connected) => this.connected = connected;
+
+        public Uri Url { get; private set; } = new Uri("about:blank");
+
+        public string Subprotocol { get; private set; } = string.Empty;
+
+        public string Ticket { get; private set; } = string.Empty;
+
+        public bool Aborted { get; private set; }
+
+        public int? ClosedWith { get; private set; }
+
+        public int Backlog => Volatile.Read(ref this.backlog);
+
+        public Task ConnectAsync(Uri url, string subprotocol, string ticket, CancellationToken cancellationToken)
+        {
+            this.Url = url;
+            this.Subprotocol = subprotocol;
+            this.Ticket = ticket;
+            this.connected.TryWrite(this);
+
+            return Task.CompletedTask;
+        }
+
+        public ValueTask SendAsync(string text, CancellationToken cancellationToken)
+        {
+            this.sent.Writer.TryWrite(text);
+
+            return default;
+        }
+
+        public async ValueTask<StreamFrame> ReceiveAsync()
+        {
+            var frame = await this.inbound.Reader.ReadAsync();
+            Interlocked.Decrement(ref this.backlog);
+
+            return frame;
+        }
+
+        public Task CloseAsync(int code, string reason, CancellationToken cancellationToken)
+        {
+            this.ClosedWith = code;
+            this.Close(code);
+
+            return Task.CompletedTask;
+        }
+
+        public void Abort()
+        {
+            this.Aborted = true;
+            this.Close(1006);
+        }
+
+        public ValueTask DisposeAsync() => default;
+
+        public void Push(string text)
+        {
+            Interlocked.Increment(ref this.backlog);
+            this.inbound.Writer.TryWrite(new StreamFrame(text, 0));
+        }
+
+        public void Close(int code)
+        {
+            Interlocked.Increment(ref this.backlog);
+            this.inbound.Writer.TryWrite(new StreamFrame(null, code));
+        }
+
+        public async Task<string> NextSent()
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+
+            return await this.sent.Reader.ReadAsync(timeout.Token);
+        }
+    }
+
+    private sealed class ManualTimeProvider : TimeProvider
+    {
+        private readonly object gate = new object();
+        private readonly List<ManualTimer> timers = new List<ManualTimer>();
+        private DateTimeOffset now;
+        private long ticks;
+
+        public ManualTimeProvider(DateTimeOffset start) => this.now = start;
+
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        public override DateTimeOffset GetUtcNow()
+        {
+            lock (this.gate)
+            {
+                return this.now;
+            }
+        }
+
+        public override long GetTimestamp()
+        {
+            lock (this.gate)
+            {
+                return this.ticks;
+            }
+        }
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            var timer = new ManualTimer(this, callback, state);
+            timer.Change(dueTime, period);
+
+            return timer;
+        }
+
+        public void Advance(TimeSpan span)
+        {
+            var target = this.GetUtcNow() + span;
+
+            while (true)
+            {
+                ManualTimer? next;
+                lock (this.gate)
+                {
+                    next = this.timers.Where(timer => timer.Due <= target).OrderBy(timer => timer.Due).FirstOrDefault();
+
+                    if (next == null)
+                    {
+                        this.ticks += (target - this.now).Ticks;
+                        this.now = target;
+
+                        return;
+                    }
+
+                    this.ticks += (next.Due!.Value - this.now).Ticks;
+                    this.now = next.Due!.Value;
+                }
+
+                next.Fire();
+            }
+        }
+
+        internal void Add(ManualTimer timer)
+        {
+            lock (this.gate)
+            {
+                if (!this.timers.Contains(timer))
+                {
+                    this.timers.Add(timer);
+                }
+            }
+        }
+
+        internal void Remove(ManualTimer timer)
+        {
+            lock (this.gate)
+            {
+                this.timers.Remove(timer);
+            }
+        }
+    }
+
+    private sealed class ManualTimer : ITimer
+    {
+        private readonly ManualTimeProvider clock;
+        private readonly TimerCallback callback;
+        private readonly object? state;
+        private TimeSpan period;
+
+        public ManualTimer(ManualTimeProvider clock, TimerCallback callback, object? state)
+        {
+            this.clock = clock;
+            this.callback = callback;
+            this.state = state;
+        }
+
+        public DateTimeOffset? Due { get; private set; }
+
+        public bool Change(TimeSpan dueTime, TimeSpan period)
+        {
+            this.period = period;
+
+            if (dueTime == Timeout.InfiniteTimeSpan)
+            {
+                this.Due = null;
+                this.clock.Remove(this);
+
+                return true;
+            }
+
+            this.Due = this.clock.GetUtcNow() + dueTime;
+            this.clock.Add(this);
+
+            return true;
+        }
+
+        public void Fire()
+        {
+            if (this.period != Timeout.InfiniteTimeSpan && this.period > TimeSpan.Zero)
+            {
+                this.Due += this.period;
+            }
+            else
+            {
+                this.Due = null;
+                this.clock.Remove(this);
+            }
+
+            this.callback(this.state);
+        }
+
+        public void Dispose() => this.clock.Remove(this);
+
+        public ValueTask DisposeAsync()
+        {
+            this.Dispose();
+
+            return default;
+        }
+    }
+}
