@@ -1,0 +1,132 @@
+#nullable enable
+
+using System;
+using System.Buffers;
+using System.IO;
+using System.Net.WebSockets;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace TradersPost.Streaming;
+
+/// <summary>What a socket delivered: a text message, or its close (<see cref="Text"/> is null; <see cref="CloseCode"/> is 1006 when it dropped without a close).</summary>
+/// <param name="Text">The text of a message, null when the socket closed.</param>
+/// <param name="CloseCode">The close code, meaningful when <paramref name="Text"/> is null.</param>
+public readonly record struct StreamFrame(string? Text, int CloseCode);
+
+/// <summary>
+/// The WebSocket the stream talks through: <see cref="ClientWebSocketAdapter"/> in production, a fake in a test. One socket serves one connection:
+/// a new session means a new socket.
+/// </summary>
+public interface IStreamSocket : IAsyncDisposable
+{
+    /// <summary>Connects with the subprotocol and the ticket as <c>Authorization: Bearer</c>; throws when the upgrade fails or the subprotocol is not negotiated.</summary>
+    Task ConnectAsync(Uri url, string subprotocol, string ticket, CancellationToken cancellationToken);
+
+    /// <summary>Sends one text message. The stream never calls it twice at once.</summary>
+    ValueTask SendAsync(string text, CancellationToken cancellationToken);
+
+    /// <summary>The next message, whole (a message in several frames is joined), or the close. It does not take a token: a pending receive ends by <see cref="CloseAsync"/> or <see cref="Abort"/>, because cancelling a receive aborts a ClientWebSocket.</summary>
+    ValueTask<StreamFrame> ReceiveAsync();
+
+    /// <summary>Starts the close handshake; a pending <see cref="ReceiveAsync"/> then returns the close.</summary>
+    Task CloseAsync(int code, string reason, CancellationToken cancellationToken);
+
+    /// <summary>Drops the connection without a handshake; a pending <see cref="ReceiveAsync"/> returns a close of 1006.</summary>
+    void Abort();
+}
+
+/// <summary>An <see cref="IStreamSocket"/> over <see cref="ClientWebSocket"/>: no dependency beyond the platform.</summary>
+public sealed class ClientWebSocketAdapter : IStreamSocket
+{
+    private readonly ClientWebSocket socket = new ClientWebSocket();
+
+    /// <inheritdoc/>
+    public async Task ConnectAsync(Uri url, string subprotocol, string ticket, CancellationToken cancellationToken)
+    {
+        this.socket.Options.AddSubProtocol(subprotocol);
+        this.socket.Options.SetRequestHeader("Authorization", "Bearer " + ticket);
+        await this.socket.ConnectAsync(url, cancellationToken).ConfigureAwait(false);
+
+        if (!string.Equals(this.socket.SubProtocol, subprotocol, StringComparison.Ordinal))
+        {
+            this.socket.Abort();
+
+            throw new WebSocketException("The server did not accept the " + subprotocol + " subprotocol.");
+        }
+    }
+
+    /// <inheritdoc/>
+    public async ValueTask SendAsync(string text, CancellationToken cancellationToken)
+    {
+        await this.socket.SendAsync(Encoding.UTF8.GetBytes(text), WebSocketMessageType.Text, true, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc/>
+    public async ValueTask<StreamFrame> ReceiveAsync()
+    {
+        var buffer = new byte[16 * 1024];
+
+        using var message = new MemoryStream();
+
+        try
+        {
+            while (true)
+            {
+                // No token: cancelling a receive aborts the socket with no close handshake.
+                var result = await this.socket.ReceiveAsync(buffer.AsMemory(), CancellationToken.None).ConfigureAwait(false);
+
+                if (result.MessageType == WebSocketMessageType.Close)
+                {
+                    // The code of a close, 4xxx included, is the close status as a number.
+                    var code = (int)(this.socket.CloseStatus ?? (WebSocketCloseStatus)1005);
+
+                    try
+                    {
+                        if (this.socket.State == WebSocketState.CloseReceived)
+                        {
+                            await this.socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, string.Empty, CancellationToken.None).ConfigureAwait(false);
+                        }
+                    }
+                    catch (Exception exception) when (exception is WebSocketException or ObjectDisposedException or OperationCanceledException)
+                    {
+                    }
+
+                    return new StreamFrame(null, code);
+                }
+
+                message.Write(buffer, 0, result.Count);
+
+                if (result.EndOfMessage)
+                {
+                    return new StreamFrame(Encoding.UTF8.GetString(message.GetBuffer(), 0, (int)message.Length), 0);
+                }
+            }
+        }
+        catch (Exception exception) when (exception is WebSocketException or ObjectDisposedException or OperationCanceledException or IOException or InvalidOperationException)
+        {
+            return new StreamFrame(null, 1006);
+        }
+    }
+
+    /// <inheritdoc/>
+    public async Task CloseAsync(int code, string reason, CancellationToken cancellationToken)
+    {
+        if (this.socket.State is WebSocketState.Open or WebSocketState.CloseReceived)
+        {
+            await this.socket.CloseOutputAsync((WebSocketCloseStatus)code, reason, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <inheritdoc/>
+    public void Abort() => this.socket.Abort();
+
+    /// <inheritdoc/>
+    public ValueTask DisposeAsync()
+    {
+        this.socket.Dispose();
+
+        return default;
+    }
+}

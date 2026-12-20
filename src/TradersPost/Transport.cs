@@ -23,7 +23,7 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
 
     private static readonly TimeSpan MaxRetryAfter = TimeSpan.FromSeconds(30);
 
-    private static readonly JsonSerializerSettings Settings = new JsonSerializerSettings
+    internal static readonly JsonSerializerSettings Settings = new JsonSerializerSettings
     {
         // The settings of the generated client (the models hide their default constructors); a null does not overwrite what a model keeps for a field the API left out.
         ConstructorHandling = ConstructorHandling.AllowNonPublicDefaultConstructor,

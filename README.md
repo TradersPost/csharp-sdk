@@ -133,6 +133,74 @@ await foreach (var strategy in client.Strategies.ListAllAsync(owned: true, limit
 }
 ```
 
+## Streaming
+
+`client.OpenStream(options)` streams quotes (the market endpoint) and orders and positions (the trading endpoint) over WebSockets, with
+the platform `ClientWebSocket`: no extra package. It opens one socket per endpoint your subscriptions need, subscribes, and keeps
+them alive: a new session for every connection, a ping every 20 seconds, a reconnect after 60 seconds of silence, `reauthorize` before
+the session ends, and a back-off with jitter between attempts (it honours `goodbye.reconnect_after_ms`). Subscriptions are sent again
+after every reconnect, and a reconnect brings fresh snapshots.
+
+```csharp
+using TradersPost;
+using TradersPost.Streaming;
+
+using var cancellation = new CancellationTokenSource();
+Console.CancelKeyPress += (_, args) => { args.Cancel = true; cancellation.Cancel(); };
+
+var client = new TradersPostClient(Environment.GetEnvironmentVariable("TRADERSPOST_API_KEY")!);
+
+var quotes = StreamSubscription.Quotes(new[] { "AAPL", "BTC-USD" }, minInterval: TimeSpan.FromMilliseconds(250));
+var trading = StreamSubscription.Trading(orders: true, positions: true);
+
+await using var stream = client.OpenStream(new StreamOptions { Subscriptions = { quotes, trading } });
+
+try
+{
+    await foreach (var message in stream.ReadAllAsync(cancellation.Token))
+    {
+        switch (message)
+        {
+            case QuoteMessage quote:
+                Console.WriteLine($"{quote.Data.Symbol} {quote.Data.Bid} / {quote.Data.Ask}");
+                break;
+            case OrderMessage order:
+                Console.WriteLine($"order {order.Data.Id} {order.Event}");
+                break;
+            case SnapshotMessage snapshot:
+                Console.WriteLine($"{snapshot.Stream}: {snapshot.Orders.Count + snapshot.Positions.Count} items ({snapshot.Reason})");
+                break;
+            case ClosedMessage closed:
+                Console.WriteLine($"socket closed with {closed.Code}, reconnecting: {closed.Reconnecting}");
+                break;
+        }
+    }
+}
+catch (OperationCanceledException)
+{
+}
+```
+
+`ReadAllAsync` is an `IAsyncEnumerable<StreamMessage>`: the messages arrive in order and the sequence ends when the stream is
+disposed, when every endpoint has ended, or with a `TradersPostStreamException` for something that retrying cannot fix. Cancelling
+the token you pass ends your loop; dispose the stream to close the sockets. A message type or a field this version does not know is
+an `UnknownMessage` (or ignored), never an error; `Raw` on any message is the whole JSON. Decimals stay strings, as in REST.
+
+Close codes: `4403` (access removed) and `4400` (a protocol error) end the stream with a `TradersPostStreamException`; `4410`
+(idle) ends that endpoint; `4409` (a newer connection of the same credential replaced this one) ends that endpoint unless you set
+`ReconnectWhenReplaced`; every other close, including `4401`, `4408`, `4429`, `4500`, `4503` and `4509`, reconnects. Each close is a
+`ClosedMessage` with the code and whether the stream will reconnect. At most two connections per endpoint can be open for one
+credential.
+
+Change what you receive while it runs with `stream.ModifyAsync(quotes, addSymbols: new[] { "MSFT" })`, `stream.SubscribeAsync`,
+`stream.UnsubscribeAsync` and `stream.ResyncAsync` (after a gap in `Seq`). If the reader is slower than the server, the stream stops
+reading the socket once `QueueCapacity` messages wait (nothing is lost; the server closes a socket that stays behind and the stream
+reconnects); set `Backpressure = StreamBackpressure.DropOldest` to drop the oldest message instead. Types such as `OrderEvent` and
+`StreamState` are open: a value this version does not know is kept in `.Value` and `IsKnown` is false.
+
+For tests, pass `StreamOptions.SocketFactory` (an `IStreamSocket`) and `StreamOptions.TimeProvider`: no network and no waiting.
+The stream never writes a ticket or a token to a log or an exception message.
+
 ## Dry runs
 
 Operations that change something can be previewed first. Each has two methods: `EnableAsync` does it and answers what was
