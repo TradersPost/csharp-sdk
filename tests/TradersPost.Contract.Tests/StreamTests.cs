@@ -590,9 +590,10 @@ public class StreamTests
 
         public IStreamSocket Make()
         {
-            var socket = new FakeSocket();
+            // The socket is handed to the test when it has connected, not when it was made: the stream connects it a moment after the
+            // factory returns, and a test that read its url, subprotocol or ticket in between saw them empty (a race that only a slow runner hit).
+            var socket = new FakeSocket(this.sockets.Writer);
             Interlocked.Increment(ref this.count);
-            this.sockets.Writer.TryWrite(socket);
 
             return socket;
         }
@@ -607,9 +608,12 @@ public class StreamTests
 
     private sealed class FakeSocket : IStreamSocket
     {
+        private readonly ChannelWriter<FakeSocket> connected;
         private readonly Channel<StreamFrame> inbound = Channel.CreateUnbounded<StreamFrame>();
         private readonly Channel<string> sent = Channel.CreateUnbounded<string>();
         private int backlog;
+
+        public FakeSocket(ChannelWriter<FakeSocket> connected) => this.connected = connected;
 
         public Uri Url { get; private set; } = new Uri("about:blank");
 
@@ -628,6 +632,7 @@ public class StreamTests
             this.Url = url;
             this.Subprotocol = subprotocol;
             this.Ticket = ticket;
+            this.connected.TryWrite(this);
 
             return Task.CompletedTask;
         }
