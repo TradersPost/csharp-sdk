@@ -428,12 +428,48 @@ public class StreamTests
         Assert.Equal("market-ticket-1", socket.Ticket);
     }
 
-    [Fact]
-    public void AGatewayUriThatIsNotAWebAddressIsRefusedWhenTheStreamIsMade()
+    [Theory]
+    [InlineData("ftp://gateway.internal")]
+    [InlineData("wss://gateway.internal/stream")]
+    [InlineData("wss://gateway.internal?x=1")]
+    [InlineData("wss://user:pw@gateway.internal")]
+    public void AGatewayAddressThatIsNotASchemeHostAndPortIsRefusedWhenTheStreamIsMade(string address)
     {
         var rig = new Rig();
 
-        Assert.Throws<ArgumentException>(() => rig.Open(options => options.GatewayUri = new Uri("ftp://gateway.internal"), StreamSubscription.Quotes(new[] { "AAPL" })));
+        Assert.Throws<ArgumentException>(() => rig.Open(options => options.GatewayUri = new Uri(address), StreamSubscription.Quotes(new[] { "AAPL" })));
+
+        Environment.SetEnvironmentVariable("TRADERSPOST_GATEWAY_URL", address);
+        try
+        {
+            Assert.Contains("TRADERSPOST_GATEWAY_URL", Assert.Throws<ArgumentException>(() => rig.Open(StreamSubscription.Quotes(new[] { "AAPL" }))).Message);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("TRADERSPOST_GATEWAY_URL", null);
+        }
+    }
+
+    [Fact]
+    public async Task TheGatewayEnvironmentVariableIsTheFallbackAndTheOptionWins()
+    {
+        Environment.SetEnvironmentVariable("TRADERSPOST_GATEWAY_URL", "https://from-env.internal:9443");
+        try
+        {
+            var rig = new Rig();
+            await using var viaEnvironment = rig.Open(StreamSubscription.Quotes(new[] { "AAPL" }));
+            rig.Read(viaEnvironment);
+            Assert.Equal("wss://from-env.internal:9443/stream/market", (await rig.Gateway.Next()).Url.ToString());
+
+            var other = new Rig();
+            await using var viaOption = other.Open(options => options.GatewayUri = new Uri("wss://from-option.internal"), StreamSubscription.Quotes(new[] { "AAPL" }));
+            other.Read(viaOption);
+            Assert.Equal("wss://from-option.internal/stream/market", (await other.Gateway.Next()).Url.ToString());
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("TRADERSPOST_GATEWAY_URL", null);
+        }
     }
 
     [Fact]

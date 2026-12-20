@@ -45,6 +45,7 @@ public sealed class TradersPostStream : IAsyncDisposable
     private readonly Dictionary<StreamEndpoint, EndpointRunner> runners = new Dictionary<StreamEndpoint, EndpointRunner>();
     private readonly List<Task> tasks = new List<Task>();
     private readonly Func<double> jitter;
+    private readonly Uri? gateway;
     private int counter;
     private bool started;
     private int disposed;
@@ -61,10 +62,7 @@ public sealed class TradersPostStream : IAsyncDisposable
             throw new ArgumentOutOfRangeException(nameof(options), "QueueCapacity must be at least 1.");
         }
 
-        if (options.GatewayUri != null && options.GatewayUri.Scheme is not ("ws" or "wss" or "http" or "https"))
-        {
-            throw new ArgumentException("StreamOptions.GatewayUri must be a ws, wss, http or https address.", nameof(options));
-        }
+        this.gateway = ResolveGateway(options);
 
         this.time = options.TimeProvider ?? TimeProvider.System;
         this.jitter = options.Jitter ?? (() => Random.Shared.NextDouble());
@@ -247,6 +245,40 @@ public sealed class TradersPostStream : IAsyncDisposable
         {
             return this.runners.TryGetValue(endpoint, out var runner) ? runner : null;
         }
+    }
+
+    internal Uri? Gateway => this.gateway;
+
+    /// <summary><see cref="StreamOptions.GatewayUri"/>, else the <c>TRADERSPOST_GATEWAY_URL</c> environment variable; a bare web address (no path, query, fragment or credentials) or an <see cref="ArgumentException"/>.</summary>
+    private static Uri? ResolveGateway(StreamOptions options)
+    {
+        var fromEnvironment = options.GatewayUri == null;
+        var text = fromEnvironment ? Environment.GetEnvironmentVariable("TRADERSPOST_GATEWAY_URL") : null;
+
+        if (fromEnvironment && string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        var source = fromEnvironment ? "The TRADERSPOST_GATEWAY_URL environment variable" : "StreamOptions.GatewayUri";
+        Uri? uri = options.GatewayUri;
+
+        if (fromEnvironment && !Uri.TryCreate(text!.Trim(), UriKind.Absolute, out uri))
+        {
+            throw new ArgumentException(source + " is not an address: " + text);
+        }
+
+        if (uri!.Scheme is not ("ws" or "wss" or "http" or "https"))
+        {
+            throw new ArgumentException(source + " must be a ws, wss, http or https address.");
+        }
+
+        if (uri.UserInfo.Length > 0 || uri.Query.Length > 0 || uri.Fragment.Length > 0 || (uri.AbsolutePath != "/" && uri.AbsolutePath.Length > 0))
+        {
+            throw new ArgumentException(source + " must be a scheme, host and port only: no path, query, fragment or credentials (the session names the path, and the ticket is never put in an address).");
+        }
+
+        return uri;
     }
 
     private void ThrowIfDisposed()
@@ -506,7 +538,7 @@ public sealed class TradersPostStream : IAsyncDisposable
         /// <summary>The address of the session, on <see cref="StreamOptions.GatewayUri"/> when that is set: its scheme, host and port, the path and query of the session.</summary>
         private Uri Gateway(Uri url)
         {
-            if (this.Options.GatewayUri is not { } gateway)
+            if (this.owner.Gateway is not { } gateway)
             {
                 return url;
             }

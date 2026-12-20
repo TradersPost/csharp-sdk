@@ -60,7 +60,7 @@ public sealed class StreamOptions
     /// <summary>
     /// Connects to this host instead of the one the session names: the scheme (<c>wss</c>, <c>ws</c>, or <c>https</c>, <c>http</c> for the same), host and port of
     /// the address replace those of the session's <c>url</c>; its path and query stay. For a gateway behind your own proxy or a local or staging
-    /// environment whose session answers an address you cannot reach. Production needs none: use the address the session gives.
+    /// environment whose session answers an address you cannot reach. Production needs none: use the address the session gives. When it is not set, the <c>TRADERSPOST_GATEWAY_URL</c> environment variable is used (the option wins). Only a scheme, host and port are accepted: an address with a path, query, fragment or credentials throws an <see cref="ArgumentException"/>.
     /// </summary>
     public Uri? GatewayUri { get; set; }
 

@@ -304,7 +304,7 @@ while (!cancellation.IsCancellationRequested)
 
 By default the stream connects to the address the API's session names. `StreamOptions.GatewayUri` makes it connect to another host
 (a gateway behind your own proxy, a local or staging stack): its scheme (`wss` or `ws`; `https` and `http` mean the same), host and port
-replace those of the session's address, and the path stays. `StreamOptions.ConfigureWebSocket` sets up the `ClientWebSocketOptions` of every
+replace those of the session's address, and the path stays. Without the option, the `TRADERSPOST_GATEWAY_URL` environment variable is used (the option wins). Only a scheme, host and port are accepted: an address with a path, query, fragment or credentials, or another scheme, throws an `ArgumentException` when the stream is made. `StreamOptions.ConfigureWebSocket` sets up the `ClientWebSocketOptions` of every
 connection: a proxy, client certificates, or a certificate check. To trust a certificate authority of your own for both transports, make
 one callback with `TradersPostTls.TrustCertificateAuthority` (it accepts a chain that ends at the authority in the PEM file, and still refuses a wrong
 host name or an expired certificate) and give it to the `HttpClient` of the client and to the stream:
