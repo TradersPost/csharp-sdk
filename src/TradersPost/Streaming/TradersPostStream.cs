@@ -1,0 +1,725 @@
+#nullable enable
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Net.WebSockets;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Threading;
+using System.Threading.Channels;
+using System.Threading.Tasks;
+
+namespace TradersPost.Streaming;
+
+/// <summary>Opens streams from a client: <c>await using var stream = client.OpenStream(options)</c>.</summary>
+public static class TradersPostStreamExtensions
+{
+    /// <summary>A stream of the quotes, orders and positions the options subscribe to. Nothing is opened until you read it.</summary>
+    /// <param name="client">The client whose token opens the sessions.</param>
+    /// <param name="options">What to subscribe to and how the stream behaves.</param>
+    public static TradersPostStream OpenStream(this ITradersPostClient client, StreamOptions options)
+    {
+        return new TradersPostStream(client, options);
+    }
+}
+
+/// <summary>
+/// Real-time quotes (market endpoint) and orders and positions (trading endpoint), over one WebSocket for each endpoint the subscriptions need.
+/// Read the messages with <c>await foreach (var message in stream.ReadAllAsync(token))</c>. The stream does everything the protocol asks: a new session for
+/// every connection, <c>hello</c> then the subscriptions (again after every reconnect), a JSON ping every 20 s, a reconnect after 60 s of silence,
+/// <c>reauthorize</c> before the session ends, a back-off with jitter that honours <c>goodbye.reconnect_after_ms</c> and <c>Retry-After</c> and that
+/// <see cref="DisposeAsync"/> or the token interrupts. Unknown messages and fields never stop it. It never writes a ticket or a token anywhere.
+/// </summary>
+public sealed class TradersPostStream : IAsyncDisposable
+{
+    private readonly ITradersPostClient client;
+    private readonly StreamOptions options;
+    private readonly TimeProvider time;
+    private readonly Channel<StreamMessage> queue;
+    private readonly CancellationTokenSource stop = new CancellationTokenSource();
+    private readonly object gate = new object();
+    private readonly List<StreamSubscription> subscriptions = new List<StreamSubscription>();
+    private readonly Dictionary<StreamEndpoint, EndpointRunner> runners = new Dictionary<StreamEndpoint, EndpointRunner>();
+    private readonly List<Task> tasks = new List<Task>();
+    private readonly Func<double> jitter;
+    private readonly Uri? gateway;
+    private int counter;
+    private bool started;
+    private int disposed;
+    private int open;
+
+    /// <summary>A stream. Use <see cref="TradersPostStreamExtensions.OpenStream"/>.</summary>
+    public TradersPostStream(ITradersPostClient client, StreamOptions options)
+    {
+        this.client = client ?? throw new ArgumentNullException(nameof(client));
+        this.options = options ?? throw new ArgumentNullException(nameof(options));
+
+        if (options.QueueCapacity < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(options), "QueueCapacity must be at least 1.");
+        }
+
+        this.gateway = ResolveGateway(options);
+
+        this.time = options.TimeProvider ?? TimeProvider.System;
+        this.jitter = options.Jitter ?? (() => Random.Shared.NextDouble());
+        this.queue = Channel.CreateBounded<StreamMessage>(new BoundedChannelOptions(options.QueueCapacity)
+        {
+            FullMode = options.Backpressure == StreamBackpressure.Wait ? BoundedChannelFullMode.Wait : BoundedChannelFullMode.DropOldest,
+            SingleReader = true,
+            SingleWriter = false,
+        });
+
+        foreach (var subscription in options.Subscriptions)
+        {
+            this.Register(subscription);
+        }
+    }
+
+    /// <summary>The subscriptions the stream holds.</summary>
+    public IReadOnlyList<StreamSubscription> Subscriptions
+    {
+        get
+        {
+            lock (this.gate)
+            {
+                return this.subscriptions.ToList();
+            }
+        }
+    }
+
+    /// <summary>
+    /// The messages, in the order they arrived, until the stream is disposed or every endpoint has ended (4410, 4409 unless you asked to reconnect,
+    /// a fatal error). The first call starts the sockets. A fatal condition ends the sequence with a <see cref="TradersPostStreamException"/> after the
+    /// messages that came before it. Cancelling <paramref name="cancellationToken"/> ends your loop and not the stream: dispose it to close the sockets.
+    /// One reader only.
+    /// </summary>
+    public async IAsyncEnumerable<StreamMessage> ReadAllAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        this.Start();
+
+        await using var messages = this.queue.Reader.ReadAllAsync(cancellationToken).GetAsyncEnumerator(cancellationToken);
+
+        while (true)
+        {
+            try
+            {
+                if (!await messages.MoveNextAsync().ConfigureAwait(false))
+                {
+                    yield break;
+                }
+            }
+            catch (ChannelClosedException exception) when (exception.InnerException != null)
+            {
+                // The channel wraps the failure that ended the stream: the reader gets the failure itself.
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
+            }
+
+            yield return messages.Current;
+        }
+    }
+
+    /// <summary>Adds a subscription. It is sent when the socket says hello (at once when it is already connected) and again after every reconnect.</summary>
+    public async Task SubscribeAsync(StreamSubscription subscription, CancellationToken cancellationToken = default)
+    {
+        this.ThrowIfDisposed();
+        this.Register(subscription);
+
+        EndpointRunner? runner;
+        lock (this.gate)
+        {
+            runner = this.started ? this.EnsureEndpointRunner(subscription.Endpoint) : null;
+        }
+
+        if (runner != null)
+        {
+            await runner.TrySendAsync(subscription.Command(), cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Stops a subscription and forgets it (it is not sent again after a reconnect).</summary>
+    public async Task UnsubscribeAsync(StreamSubscription subscription, CancellationToken cancellationToken = default)
+    {
+        lock (this.gate)
+        {
+            this.subscriptions.Remove(subscription);
+        }
+
+        if (subscription.SubscriptionId is { } id && this.RunnerFor(subscription.Endpoint) is { } runner)
+        {
+            await runner.TrySendAsync(new JsonObject { ["op"] = "unsubscribe", ["id"] = this.NextId("u"), ["subscription_id"] = id }, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Adds and removes symbols of a quotes subscription, for now and for every reconnect.</summary>
+    public async Task ModifyAsync(StreamSubscription subscription, IEnumerable<string>? addSymbols = null, IEnumerable<string>? removeSymbols = null, CancellationToken cancellationToken = default)
+    {
+        var add = (addSymbols ?? Array.Empty<string>()).ToList();
+        var remove = (removeSymbols ?? Array.Empty<string>()).ToList();
+        subscription.ChangeSymbols(add, remove);
+
+        if (subscription.SubscriptionId is { } id && this.RunnerFor(subscription.Endpoint) is { } runner)
+        {
+            var command = new JsonObject { ["op"] = "modify", ["id"] = this.NextId("m"), ["subscription_id"] = id };
+
+            if (add.Count > 0)
+            {
+                command["add_symbols"] = new JsonArray(add.Select(symbol => (JsonNode?)JsonValue.Create(symbol)).ToArray());
+            }
+
+            if (remove.Count > 0)
+            {
+                command["remove_symbols"] = new JsonArray(remove.Select(symbol => (JsonNode?)JsonValue.Create(symbol)).ToArray());
+            }
+
+            await runner.TrySendAsync(command, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Asks for a new snapshot of the orders or positions of a subscription, after a gap in <c>seq</c>.</summary>
+    public async Task ResyncAsync(StreamSubscription subscription, string? connectionAccountId = null, CancellationToken cancellationToken = default)
+    {
+        if (subscription.SubscriptionId is { } id && this.RunnerFor(subscription.Endpoint) is { } runner)
+        {
+            var command = new JsonObject { ["op"] = "resync", ["id"] = this.NextId("r"), ["subscription_id"] = id };
+
+            if (connectionAccountId != null)
+            {
+                command["connection_account_id"] = connectionAccountId;
+            }
+
+            await runner.TrySendAsync(command, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Closes the sockets with a normal close, interrupts every wait and releases everything. Safe to call twice.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        if (Interlocked.Exchange(ref this.disposed, 1) == 1)
+        {
+            return;
+        }
+
+        this.stop.Cancel();
+
+        Task[] pending;
+        lock (this.gate)
+        {
+            pending = this.tasks.ToArray();
+        }
+
+        try
+        {
+            await Task.WhenAll(pending).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is OperationCanceledException or TradersPostStreamException)
+        {
+        }
+
+        this.queue.Writer.TryComplete();
+        this.stop.Dispose();
+    }
+
+    private void Register(StreamSubscription subscription)
+    {
+        lock (this.gate)
+        {
+            if (this.subscriptions.Contains(subscription))
+            {
+                return;
+            }
+
+            subscription.ClientId = this.NextId("s");
+            this.subscriptions.Add(subscription);
+        }
+    }
+
+    private string NextId(string prefix) => prefix + Interlocked.Increment(ref this.counter).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private EndpointRunner? RunnerFor(StreamEndpoint endpoint)
+    {
+        lock (this.gate)
+        {
+            return this.runners.TryGetValue(endpoint, out var runner) ? runner : null;
+        }
+    }
+
+    internal Uri? Gateway => this.gateway;
+
+    /// <summary><see cref="StreamOptions.GatewayUri"/>, else the <c>TRADERSPOST_GATEWAY_URL</c> environment variable; a bare web address (no path, query, fragment or credentials) or an <see cref="ArgumentException"/>.</summary>
+    private static Uri? ResolveGateway(StreamOptions options)
+    {
+        var fromEnvironment = options.GatewayUri == null;
+        var text = fromEnvironment ? Environment.GetEnvironmentVariable("TRADERSPOST_GATEWAY_URL") : null;
+
+        if (fromEnvironment && string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        var source = fromEnvironment ? "The TRADERSPOST_GATEWAY_URL environment variable" : "StreamOptions.GatewayUri";
+        Uri? uri = options.GatewayUri;
+
+        if (fromEnvironment && !Uri.TryCreate(text!.Trim(), UriKind.Absolute, out uri))
+        {
+            throw new ArgumentException(source + " is not an address: " + text);
+        }
+
+        if (uri!.Scheme is not ("ws" or "wss" or "http" or "https"))
+        {
+            throw new ArgumentException(source + " must be a ws, wss, http or https address.");
+        }
+
+        if (uri.UserInfo.Length > 0 || uri.Query.Length > 0 || uri.Fragment.Length > 0 || (uri.AbsolutePath != "/" && uri.AbsolutePath.Length > 0))
+        {
+            throw new ArgumentException(source + " must be a scheme, host and port only: no path, query, fragment or credentials (the session names the path, and the ticket is never put in an address).");
+        }
+
+        return uri;
+    }
+
+    private void ThrowIfDisposed()
+    {
+        if (Volatile.Read(ref this.disposed) == 1)
+        {
+            throw new ObjectDisposedException(nameof(TradersPostStream));
+        }
+    }
+
+    private void Start()
+    {
+        this.ThrowIfDisposed();
+
+        lock (this.gate)
+        {
+            if (this.started)
+            {
+                return;
+            }
+
+            if (this.subscriptions.Count == 0)
+            {
+                throw new InvalidOperationException("The stream has nothing to subscribe to: add a StreamSubscription to the options before reading.");
+            }
+
+            this.started = true;
+
+            foreach (var endpoint in this.subscriptions.Select(subscription => subscription.Endpoint).Distinct().ToList())
+            {
+                this.EnsureEndpointRunner(endpoint);
+            }
+        }
+    }
+
+    private EndpointRunner EnsureEndpointRunner(StreamEndpoint endpoint)
+    {
+        if (this.runners.TryGetValue(endpoint, out var existing))
+        {
+            return existing;
+        }
+
+        var runner = new EndpointRunner(this, endpoint);
+        this.runners[endpoint] = runner;
+        Interlocked.Increment(ref this.open);
+        this.tasks.Add(Task.Run(() => this.Run(runner)));
+
+        return runner;
+    }
+
+    private async Task Run(EndpointRunner runner)
+    {
+        Exception? failure = null;
+
+        try
+        {
+            await runner.RunAsync(this.stop.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (this.stop.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            failure = exception;
+        }
+        finally
+        {
+            if (failure != null)
+            {
+                // An endpoint failed for good: the stream ends with the failure, after the messages that came before it, and the other endpoint is closed.
+                this.queue.Writer.TryComplete(failure);
+
+                try
+                {
+                    this.stop.Cancel();
+                }
+                catch (ObjectDisposedException)
+                {
+                }
+            }
+            else if (Interlocked.Decrement(ref this.open) == 0)
+            {
+                this.queue.Writer.TryComplete();
+            }
+        }
+    }
+
+    private sealed class EndpointRunner
+    {
+        private readonly TradersPostStream owner;
+        private readonly StreamEndpoint endpoint;
+        private readonly SemaphoreSlim sendLock = new SemaphoreSlim(1, 1);
+        private volatile IStreamSocket? current;
+
+        internal EndpointRunner(TradersPostStream owner, StreamEndpoint endpoint)
+        {
+            this.owner = owner;
+            this.endpoint = endpoint;
+        }
+
+        private StreamOptions Options => this.owner.options;
+
+        private TimeProvider Time => this.owner.time;
+
+        internal async Task TrySendAsync(JsonObject command, CancellationToken cancellationToken)
+        {
+            var socket = this.current;
+
+            if (socket == null)
+            {
+                return;
+            }
+
+            await this.sendLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+            try
+            {
+                await socket.SendAsync(command.ToJsonString(), cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception exception) when (exception is WebSocketException or ObjectDisposedException or InvalidOperationException)
+            {
+                // The socket is going: the subscription is in the list and is sent again on the next hello.
+            }
+            finally
+            {
+                this.sendLock.Release();
+            }
+        }
+
+        internal async Task RunAsync(CancellationToken cancellationToken)
+        {
+            TimeSpan? serverWait = null;
+
+            for (var attempt = 0; !cancellationToken.IsCancellationRequested; attempt++)
+            {
+                var opened = this.Time.GetTimestamp();
+                var code = 1006;
+                TimeSpan? retryAfter = null;
+
+                try
+                {
+                    var outcome = await this.ConnectOnceAsync(cancellationToken).ConfigureAwait(false);
+                    code = outcome.Code;
+                    serverWait = outcome.Wait;
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    return;
+                }
+                catch (TradersPostException exception) when (exception.Status is 400 or 401 or 402 or 403 or 404 or 422)
+                {
+                    throw new TradersPostStreamException("The " + this.endpoint + " stream was refused: " + exception.Message + (exception.Code != null ? " (" + exception.Code + ")" : string.Empty), this.endpoint, null, exception);
+                }
+                catch (TradersPostException exception)
+                {
+                    retryAfter = exception.RetryAfter;
+                }
+                catch (Exception exception) when (exception is WebSocketException or HttpRequestException or System.IO.IOException or TimeoutException or OperationCanceledException or InvalidOperationException)
+                {
+                    // The connection failed (a handshake answered 503 or 429, the network): back off and try again.
+                }
+
+                if (code is 4403 or 4400)
+                {
+                    await this.Emit(new ClosedMessage(this.endpoint, Empty, code, false, TimeSpan.Zero), cancellationToken).ConfigureAwait(false);
+
+                    throw new TradersPostStreamException(code == 4403 ? "Access to the " + this.endpoint + " stream was removed (4403): the token lost the scope or was revoked." : "The " + this.endpoint + " stream closed with 4400: the client sent something the protocol does not allow.", this.endpoint, code);
+                }
+
+                var finished = code == 4410 || (code == 4409 && !this.Options.ReconnectWhenReplaced);
+
+                if (this.Time.GetElapsedTime(opened) > this.Options.StableAfter && code != 1006)
+                {
+                    attempt = 0;
+                }
+
+                var delay = this.Delay(attempt, serverWait ?? retryAfter, serverWait != null);
+                serverWait = null;
+
+                await this.Emit(new ClosedMessage(this.endpoint, Empty, code, !finished && !cancellationToken.IsCancellationRequested, finished ? TimeSpan.Zero : delay), cancellationToken).ConfigureAwait(false);
+
+                if (finished)
+                {
+                    return;
+                }
+
+                try
+                {
+                    await Task.Delay(delay, this.Time, cancellationToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+            }
+        }
+
+        private static JsonElement Empty { get; } = JsonDocument.Parse("{}").RootElement.Clone();
+
+        private TimeSpan Delay(int attempt, TimeSpan? wait, bool fromGoodbye)
+        {
+            var jitter = this.owner.jitter();
+
+            if (wait is { } given)
+            {
+                // goodbye.reconnect_after_ms: add jitter of up to 1.5 times it, so the clients that were connected do not return together.
+                return fromGoodbye ? given + TimeSpan.FromTicks((long)(given.Ticks * 1.5 * jitter)) : given + TimeSpan.FromSeconds(jitter);
+            }
+
+            var step = Math.Min(this.Options.MaxBackoff.TotalSeconds, this.Options.BaseBackoff.TotalSeconds * Math.Pow(2, Math.Min(attempt, 16)));
+
+            return TimeSpan.FromSeconds(step + (jitter * this.Options.BaseBackoff.TotalSeconds));
+        }
+
+        private async ValueTask Emit(StreamMessage message, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await this.owner.queue.Writer.WriteAsync(message, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception exception) when (exception is OperationCanceledException or ChannelClosedException)
+            {
+            }
+        }
+
+        private async Task<(int Code, TimeSpan? Wait)> ConnectOnceAsync(CancellationToken outer)
+        {
+            var (url, subprotocol, ticket) = await this.OpenSessionAsync(outer).ConfigureAwait(false);
+            var socket = (this.Options.SocketFactory ?? (() => new ClientWebSocketAdapter(this.Options.ConfigureWebSocket)))();
+
+            try
+            {
+                using (var timeout = new CancellationTokenSource(this.Options.ConnectTimeout, this.Time))
+                using (var linked = CancellationTokenSource.CreateLinkedTokenSource(outer, timeout.Token))
+                {
+                    try
+                    {
+                        await socket.ConnectAsync(url, subprotocol, ticket, linked.Token).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException) when (timeout.IsCancellationRequested && !outer.IsCancellationRequested)
+                    {
+                        throw new TimeoutException("The stream did not connect in time.");
+                    }
+                }
+
+                this.current = socket;
+
+                return await this.ReadAsync(socket, outer).ConfigureAwait(false);
+            }
+            finally
+            {
+                this.current = null;
+                await socket.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+
+        /// <summary>The address of the session, on <see cref="StreamOptions.GatewayUri"/> when that is set: its scheme, host and port, the path and query of the session.</summary>
+        private Uri Gateway(Uri url)
+        {
+            if (this.owner.Gateway is not { } gateway)
+            {
+                return url;
+            }
+
+            var scheme = gateway.Scheme switch
+            {
+                "https" or "wss" => "wss",
+                "http" or "ws" => "ws",
+                _ => throw new ArgumentException("StreamOptions.GatewayUri must be a ws, wss, http or https address."),
+            };
+
+            return new UriBuilder(url) { Scheme = scheme, Host = gateway.Host, Port = gateway.Port }.Uri;
+        }
+
+        private async Task<(Uri Url, string Subprotocol, string Ticket)> OpenSessionAsync(CancellationToken cancellationToken)
+        {
+            var session = await this.owner.client.Streaming.OpenAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
+            var endpoint = this.endpoint == StreamEndpoint.Market ? session.Endpoints?.Market : session.Endpoints?.Trading;
+
+            if (endpoint == null)
+            {
+                throw new TradersPostStreamException("The token has no scope for the " + this.endpoint + " stream (" + (this.endpoint == StreamEndpoint.Market ? "stream:market" : "stream:trading") + ").", this.endpoint);
+            }
+
+            return (this.Gateway(new Uri(endpoint.Url)), session.Subprotocol, endpoint.Ticket);
+        }
+
+        private async Task<(int Code, TimeSpan? Wait)> ReadAsync(IStreamSocket socket, CancellationToken outer)
+        {
+            using var connection = CancellationTokenSource.CreateLinkedTokenSource(outer);
+            var lastSeen = this.Time.GetTimestamp();
+            DateTimeOffset? renewAt = null;
+            TimeSpan? wait = null;
+            var subscribed = new Dictionary<string, StreamSubscription>();
+
+            // A cancelled receive aborts the socket: so the stream closes it from here and the receive returns the close.
+            var done = new TaskCompletionSource();
+            using var closing = outer.Register(() => _ = this.CloseGracefullyAsync(socket, done.Task));
+
+            var heartbeat = Task.Run(async () =>
+            {
+                using var timer = new PeriodicTimer(this.Options.PingInterval, this.Time);
+
+                try
+                {
+                    while (await timer.WaitForNextTickAsync(connection.Token).ConfigureAwait(false))
+                    {
+                        if (this.Time.GetElapsedTime(Volatile.Read(ref lastSeen)) > this.Options.SilenceTimeout)
+                        {
+                            socket.Abort();
+
+                            return;
+                        }
+
+                        await this.TrySendAsync(new JsonObject { ["op"] = "ping", ["id"] = "p" }, connection.Token).ConfigureAwait(false);
+
+                        if (renewAt is { } at && this.Time.GetUtcNow() >= at - this.Options.RenewBefore)
+                        {
+                            renewAt = null;
+
+                            try
+                            {
+                                var (_, _, ticket) = await this.OpenSessionAsync(connection.Token).ConfigureAwait(false);
+                                await this.TrySendAsync(new JsonObject { ["op"] = "reauthorize", ["id"] = "r1", ["ticket"] = ticket }, connection.Token).ConfigureAwait(false);
+                            }
+                            catch (Exception exception) when (exception is TradersPostException or HttpRequestException or TimeoutException or TradersPostStreamException)
+                            {
+                                // The renewal failed: try again at the next ping; the socket ends with its session and the stream reconnects.
+                                renewAt = at;
+                            }
+                        }
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                }
+            }, CancellationToken.None);
+
+            var code = 1006;
+
+            try
+            {
+                while (true)
+                {
+                    var frame = await socket.ReceiveAsync().ConfigureAwait(false);
+
+                    if (frame.Text == null)
+                    {
+                        code = frame.CloseCode;
+
+                        break;
+                    }
+
+                    Volatile.Write(ref lastSeen, this.Time.GetTimestamp());
+
+                    var message = Decode(this.endpoint, frame.Text);
+
+                    switch (message)
+                    {
+                        case HelloMessage hello:
+                            renewAt = hello.ExpiresAt;
+                            subscribed.Clear();
+
+                            foreach (var subscription in this.owner.Subscriptions.Where(item => item.Endpoint == this.endpoint))
+                            {
+                                subscription.SubscriptionId = null;
+                                await this.TrySendAsync(subscription.Command(), connection.Token).ConfigureAwait(false);
+                            }
+
+                            break;
+                        case ReauthorizedMessage reauthorized:
+                            renewAt = reauthorized.ExpiresAt;
+
+                            break;
+                        case SubscribedMessage answer when answer.Id != null:
+                            foreach (var subscription in this.owner.Subscriptions.Where(item => item.ClientId == answer.Id))
+                            {
+                                subscription.SubscriptionId = answer.SubscriptionId;
+                            }
+
+                            break;
+                        case GoodbyeMessage goodbye:
+                            wait = goodbye.ReconnectAfter;
+
+                            break;
+                    }
+
+                    await this.Emit(message, outer).ConfigureAwait(false);
+                }
+            }
+            finally
+            {
+                connection.Cancel();
+
+                foreach (var subscription in this.owner.Subscriptions.Where(item => item.Endpoint == this.endpoint))
+                {
+                    subscription.SubscriptionId = null;
+                }
+
+                await heartbeat.ConfigureAwait(false);
+                done.TrySetResult();
+            }
+
+            return (code, wait);
+        }
+
+        private async Task CloseGracefullyAsync(IStreamSocket socket, Task closed)
+        {
+            try
+            {
+                using var grace = new CancellationTokenSource(TimeSpan.FromSeconds(3), this.Time);
+                await socket.CloseAsync(1000, "bye", grace.Token).ConfigureAwait(false);
+
+                // A server that does not answer the close does not hold the stream: after the grace the connection is dropped.
+                using var wait = new CancellationTokenSource();
+
+                if (await Task.WhenAny(closed, Task.Delay(TimeSpan.FromSeconds(3), this.Time, wait.Token)).ConfigureAwait(false) != closed)
+                {
+                    socket.Abort();
+                }
+
+                wait.Cancel();
+            }
+            catch (Exception exception) when (exception is WebSocketException or OperationCanceledException or ObjectDisposedException or InvalidOperationException)
+            {
+                socket.Abort();
+            }
+        }
+
+        private static StreamMessage Decode(StreamEndpoint endpoint, string text)
+        {
+            try
+            {
+                using var document = JsonDocument.Parse(text);
+
+                return StreamParser.Parse(endpoint, document.RootElement.Clone());
+            }
+            catch (JsonException)
+            {
+                return new UnknownMessage(endpoint, JsonSerializer.SerializeToElement(new { raw = text }), "The frame is not JSON.");
+            }
+        }
+    }
+}

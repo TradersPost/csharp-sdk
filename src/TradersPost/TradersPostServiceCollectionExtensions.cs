@@ -1,0 +1,39 @@
+#nullable enable
+
+using System;
+using TradersPost;
+
+namespace Microsoft.Extensions.DependencyInjection;
+
+/// <summary>Registers the TradersPost client with dependency injection.</summary>
+public static class TradersPostServiceCollectionExtensions
+{
+    /// <summary>
+    /// Registers one <see cref="ITradersPostClient"/> for the whole application (the client is safe to share and is disposed with the container).
+    /// <paramref name="configure"/> sets the options; the token is read from <c>TRADERSPOST_TOKEN</c> when it does not.
+    /// </summary>
+    public static IServiceCollection AddTradersPost(this IServiceCollection services, Action<TradersPostClientOptions>? configure = null)
+    {
+        return AddTradersPost(services, configure == null ? null : (_, options) => configure(options));
+    }
+
+    /// <summary>
+    /// Registers one <see cref="ITradersPostClient"/> for the whole application, with the options set by <paramref name="configure"/> from the services:
+    /// <c>(services, options) =&gt; options.HttpClient = services.GetRequiredService&lt;IHttpClientFactory&gt;().CreateClient("traderspost")</c>.
+    /// </summary>
+    public static IServiceCollection AddTradersPost(this IServiceCollection services, Action<IServiceProvider, TradersPostClientOptions>? configure)
+    {
+        if (services == null)
+        {
+            throw new ArgumentNullException(nameof(services));
+        }
+
+        return services.AddSingleton<ITradersPostClient>(provider =>
+        {
+            var options = new TradersPostClientOptions();
+            configure?.Invoke(provider, options);
+
+            return new TradersPostClient(options);
+        });
+    }
+}
