@@ -24,7 +24,7 @@ public static class TradersPostTls
     {
         if (pemFile == null)
         {
-            throw new ArgumentNullException(nameof(pemFile));
+            throw new TradersPostInvalidArgumentException("The path of the PEM file is required.", nameof(pemFile));
         }
 
         var roots = new X509Certificate2Collection();
@@ -32,7 +32,7 @@ public static class TradersPostTls
 
         if (roots.Count == 0)
         {
-            throw new ArgumentException("The file has no certificate: " + pemFile, nameof(pemFile));
+            throw new TradersPostConfigurationException("The file has no certificate: " + pemFile);
         }
 
         return (_, certificate, _, errors) =>

@@ -9,17 +9,17 @@
     <Authors>TradersPost</Authors>
     <Company>TradersPost</Company>
     <AssemblyTitle>TradersPost</AssemblyTitle>
-    <Description>C# client for the TradersPost API</Description>
+    <Description>The TradersPost API client for C#.</Description>
     <Copyright>Copyright TradersPost</Copyright>
     <RootNamespace>TradersPost</RootNamespace>
     <Version>0.2.0</Version>
     <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\TradersPost.xml</DocumentationFile>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <RepositoryUrl>https://github.com/TradersPost/traderspost-dotnet.git</RepositoryUrl>
+    <RepositoryUrl>https://github.com/TradersPost/traderspost-dotnet-sdk.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://docs.traderspost.io</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>https://github.com/TradersPost/traderspost-dotnet/releases</PackageReleaseNotes>
+    <PackageReleaseNotes>https://github.com/TradersPost/traderspost-dotnet-sdk/releases</PackageReleaseNotes>
     <PackageTags>traderspost;trading;api;sdk</PackageTags>
     <Nullable>annotations</Nullable>
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>

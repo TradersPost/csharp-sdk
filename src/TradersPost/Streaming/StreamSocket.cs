@@ -41,7 +41,15 @@ public interface IStreamSocket : IAsyncDisposable
 /// <summary>An <see cref="IStreamSocket"/> over <see cref="ClientWebSocket"/>: no dependency beyond the platform.</summary>
 public sealed class ClientWebSocketAdapter : IStreamSocket
 {
+    private const int FrameSize = 16 * 1024;
+
+    // A snapshot of thousands of orders arrives in many frames, a quote in one. The stream reads one message at a time, so one buffer serves every message of the socket; the
+    // spill that joins the frames of a long message is kept for the next long one unless it grew large.
+    private const int KeepSpill = 256 * 1024;
+
     private readonly ClientWebSocket socket = new ClientWebSocket();
+    private readonly byte[] buffer = new byte[FrameSize];
+    private MemoryStream? spill;
 
     /// <summary>A socket over <see cref="ClientWebSocket"/>.</summary>
     /// <param name="configure">Sets up the <see cref="ClientWebSocketOptions"/> (a proxy, client certificates, <c>RemoteCertificateValidationCallback</c>) before the subprotocol and the ticket are added.</param>
@@ -83,9 +91,7 @@ public sealed class ClientWebSocketAdapter : IStreamSocket
     /// <inheritdoc/>
     public async ValueTask<StreamFrame> ReceiveAsync()
     {
-        var buffer = new byte[16 * 1024];
-
-        using var message = new MemoryStream();
+        var buffer = this.buffer;
 
         try
         {
@@ -113,17 +119,41 @@ public sealed class ClientWebSocketAdapter : IStreamSocket
                     return new StreamFrame(null, code);
                 }
 
+                if (result.EndOfMessage && this.spill is not { Length: > 0 })
+                {
+                    // The usual case: the whole message came in one frame, so it is read from the buffer the socket reuses, without a copy.
+                    return new StreamFrame(Encoding.UTF8.GetString(buffer, 0, result.Count), 0);
+                }
+
+                var message = this.spill ??= new MemoryStream();
                 message.Write(buffer, 0, result.Count);
 
                 if (result.EndOfMessage)
                 {
-                    return new StreamFrame(Encoding.UTF8.GetString(message.GetBuffer(), 0, (int)message.Length), 0);
+                    var text = Encoding.UTF8.GetString(message.GetBuffer(), 0, (int)message.Length);
+                    this.ReleaseSpill();
+
+                    return new StreamFrame(text, 0);
                 }
             }
         }
         catch (Exception exception) when (exception is WebSocketException or ObjectDisposedException or OperationCanceledException or IOException or InvalidOperationException)
         {
+            this.spill = null;
+
             return new StreamFrame(null, 1006);
+        }
+    }
+
+    private void ReleaseSpill()
+    {
+        if (this.spill is { Capacity: > KeepSpill })
+        {
+            this.spill = null;
+        }
+        else
+        {
+            this.spill?.SetLength(0);
         }
     }
 

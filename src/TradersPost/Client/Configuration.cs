@@ -118,7 +118,7 @@ namespace TradersPost.Client
         public Configuration()
         {
             Proxy = null;
-            UserAgent = "traderspost-dotnet/0.1.0";
+            UserAgent = "traderspost-dotnet/0.2.0";
             BasePath = "https://api.traderspost.io";
             DefaultHeaders = new ConcurrentDictionary<string, string>();
             ApiKey = new ConcurrentDictionary<string, string>();

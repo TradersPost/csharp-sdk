@@ -71,7 +71,7 @@ public class TradersPostClient : ITradersPostClient
     public virtual ITradesResource Trades { get; }
 
     /// <summary>A client with the token of the <c>TRADERSPOST_TOKEN</c> environment variable, for the production API.</summary>
-    /// <exception cref="ArgumentException">There is no token.</exception>
+    /// <exception cref="TradersPostConfigurationException">There is no token.</exception>
     public TradersPostClient()
         : this(new TradersPostClientOptions())
     {
@@ -82,7 +82,7 @@ public class TradersPostClient : ITradersPostClient
     /// <c>TRADERSPOST_GATEWAY_URL</c> (the stream gateway) are read now, and nothing else. A value set in <paramref name="options"/> wins over the variable, and an empty variable counts as unset.
     /// A customer-facing application uses the plain constructors, which never read the addresses from the environment.
     /// </summary>
-    /// <exception cref="ArgumentException">There is no token.</exception>
+    /// <exception cref="TradersPostConfigurationException">There is no token.</exception>
     public static TradersPostClient FromEnvironment(TradersPostClientOptions? options = null)
     {
         var effective = options?.Clone() ?? new TradersPostClientOptions();
@@ -112,26 +112,27 @@ public class TradersPostClient : ITradersPostClient
     internal string? GatewayUrl { get; }
 
     /// <summary>A client that authenticates with a personal API token or an OAuth access token, for the API at <paramref name="baseUrl"/> (the production API by default; the address is never read from the environment).</summary>
-    /// <exception cref="ArgumentException">The token is empty.</exception>
+    /// <exception cref="TradersPostConfigurationException">The token is empty.</exception>
     public TradersPostClient(string token, string? baseUrl = null)
         : this(OptionsFor(token, baseUrl))
     {
     }
 
     /// <summary>A client set up by <paramref name="options"/>: the token, the address, the timeout, your own HttpClient.</summary>
-    /// <exception cref="ArgumentException">There is no token in the options or in <c>TRADERSPOST_TOKEN</c>, or an option is out of range.</exception>
+    /// <exception cref="TradersPostConfigurationException">There is no token in the options or in <c>TRADERSPOST_TOKEN</c>, or an option is out of range or cannot be combined with another.</exception>
+    /// <exception cref="TradersPostInvalidArgumentException"><paramref name="options"/> is null.</exception>
     public TradersPostClient(TradersPostClientOptions options)
     {
         if (options == null)
         {
-            throw new ArgumentNullException(nameof(options));
+            throw new TradersPostInvalidArgumentException("The options are required.", nameof(options));
         }
 
         var token = string.IsNullOrWhiteSpace(options.Token) ? Environment.GetEnvironmentVariable(TradersPostClientOptions.TokenEnvironmentVariable) : options.Token;
 
         if (string.IsNullOrWhiteSpace(token))
         {
-            throw new ArgumentException("There is no API token: pass one or set the " + TradersPostClientOptions.TokenEnvironmentVariable + " environment variable.", nameof(options));
+            throw new TradersPostConfigurationException("There is no API token: pass one or set the " + TradersPostClientOptions.TokenEnvironmentVariable + " environment variable.");
         }
 
         var address = options.BaseUrl;
@@ -143,14 +144,14 @@ public class TradersPostClient : ITradersPostClient
 
         if (options.Timeout <= TimeSpan.Zero && options.Timeout != System.Threading.Timeout.InfiniteTimeSpan)
         {
-            throw new ArgumentOutOfRangeException(nameof(options), "Timeout must be positive.");
+            throw new TradersPostConfigurationException("Timeout must be positive.");
         }
 
         if (!string.IsNullOrWhiteSpace(options.CaCertificateFile))
         {
             if (options.HttpClient != null)
             {
-                throw new ArgumentException("CaCertificateFile cannot be combined with HttpClient: set TradersPostTls.TrustCertificateAuthority on the handler of your own HttpClient.", nameof(options));
+                throw new TradersPostConfigurationException("CaCertificateFile cannot be combined with HttpClient: set TradersPostTls.TrustCertificateAuthority on the handler of your own HttpClient.");
             }
 
             this.Trust = TradersPostTls.TrustCertificateAuthority(options.CaCertificateFile!);
@@ -203,7 +204,7 @@ public class TradersPostClient : ITradersPostClient
     {
         if (string.IsNullOrWhiteSpace(token))
         {
-            throw new ArgumentException("The token is empty.", nameof(token));
+            throw new TradersPostConfigurationException("The token is empty.");
         }
 
         return new TradersPostClientOptions { Token = token, BaseUrl = baseUrl };

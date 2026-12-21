@@ -14,7 +14,8 @@ namespace TradersPost;
 /// What every call of the client throws when it does not succeed, and the root of every error the SDK raises for a call. There are two branches:
 /// <see cref="TradersPostApiException"/> (the API answered: a subclass tells the kind, 400, 401, 402, 403, 404, 409, 422, 429, 5xx) and the calls that got
 /// no answer (<see cref="TradersPostConnectionException"/>, <see cref="TradersPostTimeoutException"/>, with the cause in <see cref="Exception.InnerException"/>).
-/// A bad option or argument is not one of these: it is an <see cref="ArgumentException"/>. Catch this type to handle all of them, or a subclass to handle one.
+/// Outside both are the mistakes of the caller, which are refused before anything is sent: <see cref="TradersPostConfigurationException"/> (a client or a stream that cannot be
+/// made as configured) and <see cref="TradersPostInvalidArgumentException"/> (an argument or per-call option the SDK refuses). Catch this type to handle all of them, or a subclass to handle one.
 /// <b>The SDK itself never retries a call: you decide</b>, with <see cref="Retryable"/> and <see cref="OutcomeUnknown"/> as advice.
 /// </summary>
 public class TradersPostException : Exception
@@ -348,4 +349,36 @@ public class TradersPostTimeoutException : TradersPostConnectionException
         : base(message, innerException)
     {
     }
+}
+
+/// <summary>
+/// The client or the stream was configured in a way that cannot work: there is no token, the timeout is not positive, a certificate authority file is combined with an
+/// <c>HttpClient</c> of your own, a gateway address is not one, a back-off is shorter than a second. Nothing was sent. It is not an answer of the API, so
+/// <see cref="TradersPostException.Retryable"/> and <see cref="TradersPostException.OutcomeUnknown"/> are false: fix the configuration.
+/// </summary>
+public class TradersPostConfigurationException : TradersPostException
+{
+    /// <summary>A configuration that cannot work.</summary>
+    public TradersPostConfigurationException(string message, Exception? innerException = null)
+        : base(message, innerException)
+    {
+    }
+}
+
+/// <summary>
+/// An argument or a per-call option the SDK refuses before it sends anything: a missing required argument, an id that is not a UUID, an idempotency key on a read or on a
+/// preview, a header the SDK owns, a timeout that is not positive. Nothing was sent. <see cref="TradersPostException.Retryable"/> and
+/// <see cref="TradersPostException.OutcomeUnknown"/> are false: fix the call.
+/// </summary>
+public class TradersPostInvalidArgumentException : TradersPostException
+{
+    /// <summary>An argument the SDK refuses.</summary>
+    public TradersPostInvalidArgumentException(string message, string? parameterName = null, Exception? innerException = null)
+        : base(message, innerException)
+    {
+        this.ParameterName = parameterName;
+    }
+
+    /// <summary>The name of the argument or option that was refused, when one is to blame.</summary>
+    public string? ParameterName { get; }
 }

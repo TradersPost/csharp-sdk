@@ -27,7 +27,7 @@ public readonly struct StreamState : IEquatable<StreamState>
     /// <param name="value">The value as the API writes it.</param>
     public StreamState(string value)
     {
-        this.text = value ?? throw new ArgumentNullException(nameof(value));
+        this.text = value ?? throw new TradersPostInvalidArgumentException("The value is required.", nameof(value));
     }
 
     /// <summary>The value as the API writes it.</summary>
@@ -93,7 +93,7 @@ public readonly struct OrderEvent : IEquatable<OrderEvent>
     /// <param name="value">The value as the API writes it.</param>
     public OrderEvent(string value)
     {
-        this.text = value ?? throw new ArgumentNullException(nameof(value));
+        this.text = value ?? throw new TradersPostInvalidArgumentException("The value is required.", nameof(value));
     }
 
     /// <summary>The value as the API writes it.</summary>
@@ -162,7 +162,7 @@ public readonly struct StreamFailureReason : IEquatable<StreamFailureReason>
     /// <param name="value">The value as the API writes it.</param>
     public StreamFailureReason(string value)
     {
-        this.text = value ?? throw new ArgumentNullException(nameof(value));
+        this.text = value ?? throw new TradersPostInvalidArgumentException("The value is required.", nameof(value));
     }
 
     /// <summary>The value as the API writes it.</summary>
@@ -216,7 +216,7 @@ public readonly struct SnapshotReason : IEquatable<SnapshotReason>
     /// <param name="value">The value as the API writes it.</param>
     public SnapshotReason(string value)
     {
-        this.text = value ?? throw new ArgumentNullException(nameof(value));
+        this.text = value ?? throw new TradersPostInvalidArgumentException("The value is required.", nameof(value));
     }
 
     /// <summary>The value as the API writes it.</summary>
@@ -273,7 +273,7 @@ public readonly struct GoodbyeReason : IEquatable<GoodbyeReason>
     /// <param name="value">The value as the API writes it.</param>
     public GoodbyeReason(string value)
     {
-        this.text = value ?? throw new ArgumentNullException(nameof(value));
+        this.text = value ?? throw new TradersPostInvalidArgumentException("The value is required.", nameof(value));
     }
 
     /// <summary>The value as the API writes it.</summary>

@@ -58,17 +58,17 @@ public sealed class TradersPostStream : IAsyncDisposable
     /// <summary>A stream. Use <see cref="TradersPostStreamExtensions.OpenStream"/>.</summary>
     public TradersPostStream(ITradersPostClient client, StreamOptions options)
     {
-        this.client = client ?? throw new ArgumentNullException(nameof(client));
-        this.options = options ?? throw new ArgumentNullException(nameof(options));
+        this.client = client ?? throw new TradersPostInvalidArgumentException("The client is required.", nameof(client));
+        this.options = options ?? throw new TradersPostInvalidArgumentException("The options are required.", nameof(options));
 
         if (options.QueueCapacity < 1)
         {
-            throw new ArgumentOutOfRangeException(nameof(options), "QueueCapacity must be at least 1.");
+            throw new TradersPostConfigurationException("QueueCapacity must be at least 1.");
         }
 
-        if (options.BaseBackoff <= TimeSpan.Zero || options.MaxBackoff < options.BaseBackoff)
+        if (options.BaseBackoff < StreamOptions.MinimumBackoff || options.MaxBackoff < options.BaseBackoff)
         {
-            throw new ArgumentOutOfRangeException(nameof(options), "BaseBackoff must be positive (it is the shortest wait before a reconnect) and MaxBackoff at least as long.");
+            throw new TradersPostConfigurationException("BaseBackoff must be at least one second (it is the shortest wait before a reconnect) and MaxBackoff at least as long.");
         }
 
         this.gateway = ResolveGateway(options, client);
@@ -311,7 +311,7 @@ public sealed class TradersPostStream : IAsyncDisposable
 
     /// <summary>
     /// <see cref="StreamOptions.GatewayUri"/>, else the <see cref="TradersPostClientOptions.GatewayUrl"/> of the client (the environment only through
-    /// <see cref="TradersPostClient.FromEnvironment"/>), as a bare web address (no path, query, fragment or credentials) or an <see cref="ArgumentException"/>.
+    /// <see cref="TradersPostClient.FromEnvironment"/>), as a web address with an optional path (no query, fragment or credentials) or a <see cref="TradersPostConfigurationException"/>.
     /// </summary>
     private static Uri? ResolveGateway(StreamOptions options, ITradersPostClient client)
     {
@@ -324,7 +324,7 @@ public sealed class TradersPostStream : IAsyncDisposable
 
             if (!Uri.TryCreate(configured, UriKind.Absolute, out uri))
             {
-                throw new ArgumentException(source + " is not an address.");
+                throw new TradersPostConfigurationException(source + " is not an address.");
             }
         }
 
@@ -335,12 +335,12 @@ public sealed class TradersPostStream : IAsyncDisposable
 
         if (uri.Scheme is not ("ws" or "wss" or "http" or "https"))
         {
-            throw new ArgumentException(source + " must be a ws, wss, http or https address.");
+            throw new TradersPostConfigurationException(source + " must be a ws, wss, http or https address.");
         }
 
-        if (uri.UserInfo.Length > 0 || uri.Query.Length > 0 || uri.Fragment.Length > 0 || (uri.AbsolutePath != "/" && uri.AbsolutePath.Length > 0))
+        if (uri.UserInfo.Length > 0 || uri.Query.Length > 0 || uri.Fragment.Length > 0)
         {
-            throw new ArgumentException(source + " must be a scheme, host and port only: no path, query, fragment or credentials (the session names the path, and the ticket is never put in an address).");
+            throw new TradersPostConfigurationException(source + " must be a scheme, host, port and an optional path only: no query, fragment or credentials (the session names the rest, and the ticket is never put in an address).");
         }
 
         return uri;
@@ -367,7 +367,7 @@ public sealed class TradersPostStream : IAsyncDisposable
 
             if (this.subscriptions.Count == 0)
             {
-                throw new InvalidOperationException("The stream has nothing to subscribe to: add a StreamSubscription to the options before reading.");
+                throw new TradersPostConfigurationException("The stream has nothing to subscribe to: add a StreamSubscription to the options before reading.");
             }
 
             this.started = true;
@@ -503,7 +503,7 @@ public sealed class TradersPostStream : IAsyncDisposable
                 {
                     retryAfter = exception.RetryAfter;
                 }
-                catch (TradersPostException)
+                catch (TradersPostConnectionException)
                 {
                     // No answer to the request for a session (a connection that failed, a timeout): back off and try again.
                 }
@@ -636,7 +636,7 @@ public sealed class TradersPostStream : IAsyncDisposable
             }
         }
 
-        /// <summary>The address of the session, on <see cref="StreamOptions.GatewayUri"/> when that is set: its scheme, host and port, the path and query of the session.</summary>
+        /// <summary>The address of the session, on <see cref="StreamOptions.GatewayUri"/> when that is set: its scheme, host and port, its path (if it has one) as a prefix of the path of the session, and the query of the session.</summary>
         private Uri Gateway(Uri url)
         {
             if (this.owner.Gateway is not { } gateway)
@@ -648,10 +648,13 @@ public sealed class TradersPostStream : IAsyncDisposable
             {
                 "https" or "wss" => "wss",
                 "http" or "ws" => "ws",
-                _ => throw new ArgumentException("StreamOptions.GatewayUri must be a ws, wss, http or https address."),
+                _ => throw new TradersPostConfigurationException("StreamOptions.GatewayUri must be a ws, wss, http or https address."),
             };
 
-            return new UriBuilder(url) { Scheme = scheme, Host = gateway.Host, Port = gateway.Port }.Uri;
+            // The path of the gateway is a prefix, as the path of the base URL is for the REST calls; a slash at its end does not double the one of the session's path.
+            var prefix = gateway.AbsolutePath.TrimEnd('/');
+
+            return new Uri(scheme + "://" + gateway.Authority + prefix + url.PathAndQuery);
         }
 
         private async Task<(Uri Url, string Subprotocol, string Ticket)> OpenSessionAsync(CancellationToken cancellationToken)

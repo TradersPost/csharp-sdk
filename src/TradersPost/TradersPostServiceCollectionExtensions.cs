@@ -25,7 +25,7 @@ public static class TradersPostServiceCollectionExtensions
     {
         if (services == null)
         {
-            throw new ArgumentNullException(nameof(services));
+            throw new TradersPostInvalidArgumentException("The service collection is required.", nameof(services));
         }
 
         return services.AddSingleton<ITradersPostClient>(provider =>

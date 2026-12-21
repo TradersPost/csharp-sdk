@@ -26,7 +26,7 @@ public class OrdersResource : IOrdersResource
     {
         if (orderId == null)
         {
-            throw new ArgumentNullException(nameof(orderId));
+            throw new TradersPostInvalidArgumentException("The argument orderId is required.", nameof(orderId));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.CancelConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), orderId, mode, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -45,7 +45,7 @@ public class OrdersResource : IOrdersResource
     {
         if (orderId == null)
         {
-            throw new ArgumentNullException(nameof(orderId));
+            throw new TradersPostInvalidArgumentException("The argument orderId is required.", nameof(orderId));
         }
 
         var response = await CallScope.Run(options, () => this.api.CancelConnectionAccountOrderWithHttpInfoAsync(Ids.Required(id, nameof(id)), orderId, mode, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -64,7 +64,7 @@ public class OrdersResource : IOrdersResource
     {
         if (orderId == null)
         {
-            throw new ArgumentNullException(nameof(orderId));
+            throw new TradersPostInvalidArgumentException("The argument orderId is required.", nameof(orderId));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.CancelConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), orderId, mode, null, true, cancellationToken)).ConfigureAwait(false);
@@ -125,7 +125,7 @@ public class OrdersResource : IOrdersResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.CreateConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -144,7 +144,7 @@ public class OrdersResource : IOrdersResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var response = await CallScope.Run(options, () => this.api.CreateConnectionAccountOrderWithHttpInfoAsync(Ids.Required(id, nameof(id)), body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -163,7 +163,7 @@ public class OrdersResource : IOrdersResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.CreateConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), body, null, true, cancellationToken)).ConfigureAwait(false);
@@ -182,7 +182,7 @@ public class OrdersResource : IOrdersResource
     {
         if (orderId == null)
         {
-            throw new ArgumentNullException(nameof(orderId));
+            throw new TradersPostInvalidArgumentException("The argument orderId is required.", nameof(orderId));
         }
 
         return CallScope.Run(options, () => this.api.GetConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), orderId, mode, cancellationToken));
@@ -199,7 +199,7 @@ public class OrdersResource : IOrdersResource
     {
         if (orderId == null)
         {
-            throw new ArgumentNullException(nameof(orderId));
+            throw new TradersPostInvalidArgumentException("The argument orderId is required.", nameof(orderId));
         }
 
         var response = await CallScope.Run(options, () => this.api.GetConnectionAccountOrderWithHttpInfoAsync(Ids.Required(id, nameof(id)), orderId, mode, cancellationToken)).ConfigureAwait(false);
@@ -265,7 +265,7 @@ public class OrdersResource : IOrdersResource
     {
         if (orderId == null)
         {
-            throw new ArgumentNullException(nameof(orderId));
+            throw new TradersPostInvalidArgumentException("The argument orderId is required.", nameof(orderId));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.ModifyConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), orderId, idempotencyKey, null, body, cancellationToken)).ConfigureAwait(false);
@@ -284,7 +284,7 @@ public class OrdersResource : IOrdersResource
     {
         if (orderId == null)
         {
-            throw new ArgumentNullException(nameof(orderId));
+            throw new TradersPostInvalidArgumentException("The argument orderId is required.", nameof(orderId));
         }
 
         var response = await CallScope.Run(options, () => this.api.ModifyConnectionAccountOrderWithHttpInfoAsync(Ids.Required(id, nameof(id)), orderId, idempotencyKey, null, body, cancellationToken)).ConfigureAwait(false);
@@ -303,7 +303,7 @@ public class OrdersResource : IOrdersResource
     {
         if (orderId == null)
         {
-            throw new ArgumentNullException(nameof(orderId));
+            throw new TradersPostInvalidArgumentException("The argument orderId is required.", nameof(orderId));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.ModifyConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), orderId, null, true, body, cancellationToken)).ConfigureAwait(false);

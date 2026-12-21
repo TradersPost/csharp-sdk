@@ -68,7 +68,7 @@ public class ConnectionAccountsResource : IConnectionAccountsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.DeleteConnectionAccountsAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -81,7 +81,7 @@ public class ConnectionAccountsResource : IConnectionAccountsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var response = await CallScope.Run(options, () => this.api.DeleteConnectionAccountsWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -94,7 +94,7 @@ public class ConnectionAccountsResource : IConnectionAccountsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.DeleteConnectionAccountsAsync(body, null, true, cancellationToken)).ConfigureAwait(false);
@@ -149,7 +149,7 @@ public class ConnectionAccountsResource : IConnectionAccountsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.DisableConnectionAccountsAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -162,7 +162,7 @@ public class ConnectionAccountsResource : IConnectionAccountsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var response = await CallScope.Run(options, () => this.api.DisableConnectionAccountsWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -175,7 +175,7 @@ public class ConnectionAccountsResource : IConnectionAccountsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.DisableConnectionAccountsAsync(body, null, true, cancellationToken)).ConfigureAwait(false);
@@ -230,7 +230,7 @@ public class ConnectionAccountsResource : IConnectionAccountsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.EnableConnectionAccountsAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -243,7 +243,7 @@ public class ConnectionAccountsResource : IConnectionAccountsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var response = await CallScope.Run(options, () => this.api.EnableConnectionAccountsWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -256,7 +256,7 @@ public class ConnectionAccountsResource : IConnectionAccountsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.EnableConnectionAccountsAsync(body, null, true, cancellationToken)).ConfigureAwait(false);
@@ -398,7 +398,7 @@ public class ConnectionAccountsResource : IConnectionAccountsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.LockConnectionAccountsAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -411,7 +411,7 @@ public class ConnectionAccountsResource : IConnectionAccountsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var response = await CallScope.Run(options, () => this.api.LockConnectionAccountsWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -424,7 +424,7 @@ public class ConnectionAccountsResource : IConnectionAccountsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.LockConnectionAccountsAsync(body, null, true, cancellationToken)).ConfigureAwait(false);
@@ -437,7 +437,7 @@ public class ConnectionAccountsResource : IConnectionAccountsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.ResetConnectionAccountAsync(Ids.Required(id, nameof(id)), body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -456,7 +456,7 @@ public class ConnectionAccountsResource : IConnectionAccountsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var response = await CallScope.Run(options, () => this.api.ResetConnectionAccountWithHttpInfoAsync(Ids.Required(id, nameof(id)), body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -475,7 +475,7 @@ public class ConnectionAccountsResource : IConnectionAccountsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.ResetConnectionAccountAsync(Ids.Required(id, nameof(id)), body, null, true, cancellationToken)).ConfigureAwait(false);

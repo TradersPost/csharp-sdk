@@ -37,7 +37,7 @@ public class TradersPostClientOptions
     /// The path of a PEM file with the certificate of a certificate authority of your own (a development or staging stack with its own CA), trusted <b>in addition to</b>
     /// nothing else's rules: a certificate signed by it is accepted, a wrong host name, an expired certificate or another authority is still refused. It covers both
     /// transports: the REST calls of the <see cref="HttpClient"/> this client makes, and the stream sockets this client opens. It cannot be combined with
-    /// <see cref="HttpClient"/> (set the callback on your own handler instead, see <see cref="TradersPostTls.TrustCertificateAuthority"/>): that is an <see cref="ArgumentException"/>.
+    /// <see cref="HttpClient"/> (set the callback on your own handler instead, see <see cref="TradersPostTls.TrustCertificateAuthority"/>): that is a <see cref="TradersPostConfigurationException"/>.
     /// </summary>
     public string? CaCertificateFile { get; set; }
 
@@ -53,7 +53,7 @@ public class TradersPostClientOptions
     /// <summary>
     /// False by default: a write without an <c>idempotencyKey</c> gets a random one, which protects nothing if <b>you</b> repeat the call
     /// (after a timeout, a restart or a queue redelivery; the SDK never repeats a call itself): that call carries a new random key and places a second order.
-    /// True makes every write that is not a preview refuse to be sent without a key you chose (an <see cref="ArgumentException"/>), so a program that retries
+    /// True makes every write that is not a preview refuse to be sent without a key you chose (a <see cref="TradersPostInvalidArgumentException"/>), so a program that retries
     /// orders cannot forget it: derive the key from what you are doing (a signal id, an order id of your own), the same on every attempt.
     /// </summary>
     public bool RequireIdempotencyKey { get; set; }

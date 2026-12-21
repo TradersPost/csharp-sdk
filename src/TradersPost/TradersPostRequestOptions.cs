@@ -16,13 +16,13 @@ public sealed class TradersPostRequestOptions
 
     /// <summary>
     /// For a write: the <c>Idempotency-Key</c> to send instead of the random one (the same as the <c>idempotencyKey</c> argument, which wins when both are given and
-    /// must then be the same). A read refuses it with an <see cref="ArgumentException"/>.
+    /// must then be the same). A read or a preview refuses it with a <see cref="TradersPostInvalidArgumentException"/>.
     /// </summary>
     public string? IdempotencyKey { get; set; }
 
     /// <summary>
-    /// Extra request headers (a trace id, for example). <c>Authorization</c>, <c>Content-Type</c>, <c>Accept</c>, <c>User-Agent</c> and <c>Idempotency-Key</c> are set by the SDK
-    /// and refused with an <see cref="ArgumentException"/> (use <see cref="IdempotencyKey"/>).
+    /// Extra request headers (a trace id, for example). <c>Authorization</c>, <c>Content-Type</c>, <c>Accept</c>, <c>User-Agent</c> and <c>Idempotency-Key</c> (any case) are set by the SDK
+    /// and refused with a <see cref="TradersPostInvalidArgumentException"/> (use <see cref="IdempotencyKey"/>).
     /// </summary>
     public IDictionary<string, string> Headers { get; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 

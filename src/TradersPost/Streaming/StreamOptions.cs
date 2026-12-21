@@ -34,7 +34,10 @@ public sealed class StreamOptions
     /// <summary>How long before the session ends it is renewed, 3 minutes by default.</summary>
     public TimeSpan RenewBefore { get; set; } = TimeSpan.FromMinutes(3);
 
-    /// <summary>The first wait before a reconnect, 1 second by default; it doubles for each attempt up to <see cref="MaxBackoff"/>, with up to the same again as random jitter.</summary>
+    /// <summary>The shortest <see cref="BaseBackoff"/> there can be: a stream waits at least a second before every reconnect.</summary>
+    public static readonly TimeSpan MinimumBackoff = TimeSpan.FromSeconds(1);
+
+    /// <summary>The first wait before a reconnect, 1 second by default and never less (a <see cref="TradersPostConfigurationException"/>); it doubles for each attempt up to <see cref="MaxBackoff"/>, with up to the same again as random jitter.</summary>
     public TimeSpan BaseBackoff { get; set; } = TimeSpan.FromSeconds(1);
 
     /// <summary>The longest wait before a reconnect, 30 seconds by default.</summary>
@@ -60,8 +63,9 @@ public sealed class StreamOptions
 
     /// <summary>
     /// Connects to this host instead of the one the session names: the scheme (<c>wss</c>, <c>ws</c>, or <c>https</c>, <c>http</c> for the same), host and port of
-    /// the address replace those of the session's <c>url</c>; its path and query stay. For a gateway behind your own proxy or a local or staging
-    /// environment whose session answers an address you cannot reach. Production needs none: use the address the session gives. It is an explicit option only: the stream never reads it from the environment, so a stray variable cannot send a ticket to another host. Only a scheme, host and port are accepted: an address with a path, query, fragment or credentials throws an <see cref="ArgumentException"/>.
+    /// the address replace those of the session's <c>url</c>, and its path, if it has one (<c>https://proxy.example/tp</c>), is kept in front of the path of the session, as the path of
+    /// <see cref="TradersPostClientOptions.BaseUrl"/> is for the REST calls; the query of the session stays. For a gateway behind your own proxy or a local or staging
+    /// environment whose session answers an address you cannot reach. Production needs none: use the address the session gives. It is an explicit option only: the stream never reads it from the environment, so a stray variable cannot send a ticket to another host. An address with a query, fragment or credentials throws a <see cref="TradersPostConfigurationException"/>.
     /// </summary>
     public Uri? GatewayUri { get; set; }
 
@@ -129,7 +133,7 @@ public sealed class StreamSubscription
     {
         if (symbols == null)
         {
-            throw new ArgumentNullException(nameof(symbols));
+            throw new TradersPostInvalidArgumentException("The symbols are required.", nameof(symbols));
         }
 
         var extra = new JsonObject();
@@ -179,7 +183,7 @@ public sealed class StreamSubscription
 
         if (channels.Count == 0)
         {
-            throw new ArgumentException("Subscribe to orders, positions or both.");
+            throw new TradersPostInvalidArgumentException("Subscribe to orders, positions or both.");
         }
 
         var extra = new JsonObject();
@@ -255,11 +259,11 @@ public enum StreamEndReason
 
 /// <summary>
 /// The stream cannot go on and will not try again: the session was refused (no scope, no account that streams orders and positions for a trading-only token, streaming not enabled, a bad token),
-/// access was removed (4403), or the client broke the protocol (4400). <see cref="Reason"/>, <see cref="Code"/> and <see cref="Retryable"/> say which
-/// and whether trying again can help; the stream has already retried everything that can pass (a 429, a 5xx, a dropped connection, any other close code) with a
+/// access was removed (4403), or the client broke the protocol (4400). <see cref="Reason"/> and <see cref="Code"/> say which, and <see cref="TradersPostException.Retryable"/> is always false
+/// (4400 and 4403 are fatal in the protocol, a refused session is a 4xx answer); the stream has already retried everything that can pass (a 429, a 5xx, a dropped connection, any other close code) with a
 /// back-off, so an unattended program that gets this must fix the cause or restart the stream (open a new one) after a pause.
 /// </summary>
-public sealed class TradersPostStreamException : Exception
+public sealed class TradersPostStreamException : TradersPostException
 {
     /// <summary>An error that ends one endpoint of a stream.</summary>
     public TradersPostStreamException(string message, StreamEndpoint endpoint, int? closeCode = null, Exception? innerException = null)
@@ -303,10 +307,4 @@ public sealed class TradersPostStreamException : Exception
 
     /// <summary>The request id of the refused session, to give to support.</summary>
     public string? RequestId => (this.InnerException as TradersPostApiException)?.RequestId;
-
-    /// <summary>
-    /// Always false: this error is raised only for what retrying cannot fix without a change on your side (4400 and 4403 are fatal in the protocol; a
-    /// refused session is a 4xx answer). Everything retryable was retried by the stream before it came to this.
-    /// </summary>
-    public bool Retryable => false;
 }

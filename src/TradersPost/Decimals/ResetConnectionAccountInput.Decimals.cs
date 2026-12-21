@@ -17,6 +17,6 @@ public partial class ResetConnectionAccountInput
     public decimal? ResetAmountDecimal
     {
         get => this.ResetAmount == null ? null : Decimals.Parse(this.ResetAmount);
-        set => this.ResetAmount = Decimals.Format(value) ?? throw new ArgumentNullException(nameof(value));
+        set => this.ResetAmount = Decimals.Format(value) ?? throw new TradersPostInvalidArgumentException("The amount is required.", nameof(value));
     }
 }

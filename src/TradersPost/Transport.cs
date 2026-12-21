@@ -81,13 +81,15 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
     {
         // The per-call options of the facade method that started this call (read before the first await, while its scope is current).
         var call = CallScope.Current;
-        configuration = this.Apply(call, write, options, configuration);
+        var preview = write && options.QueryParameters.ContainsKey("dry_run");
+        configuration = this.Apply(call, write, preview, options, configuration);
 
-        if (write && !HasIdempotencyKey(options))
+        // A preview changes nothing, so it carries no key at all: the API has nothing to make idempotent.
+        if (write && !preview && !HasIdempotencyKey(options))
         {
-            if (this.requireKey && !options.QueryParameters.ContainsKey("dry_run"))
+            if (this.requireKey)
             {
-                throw new ArgumentException("This client requires an idempotencyKey on every write (TradersPostClientOptions.RequireIdempotencyKey): pass one that is the same on every attempt of the same action, such as idempotencyKey: \"signal-4711\".", "idempotencyKey");
+                throw new TradersPostInvalidArgumentException("This client requires an idempotencyKey on every write (TradersPostClientOptions.RequireIdempotencyKey): pass one that is the same on every attempt of the same action, such as idempotencyKey: \"signal-4711\".", "idempotencyKey");
             }
 
             options.HeaderParameters.Add(IdempotencyKey, Guid.NewGuid().ToString());
@@ -120,9 +122,14 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
     }
 
     /// <summary>Puts the per-call options on the request: the headers and the idempotency key go in the request, the timeout in the configuration the call is sent with.</summary>
-    private IReadableConfiguration Apply(TradersPostRequestOptions? call, bool write, RequestOptions options, IReadableConfiguration? configuration)
+    private IReadableConfiguration Apply(TradersPostRequestOptions? call, bool write, bool preview, RequestOptions options, IReadableConfiguration? configuration)
     {
         configuration ??= GlobalConfiguration.Instance;
+
+        if (preview && HasIdempotencyKey(options))
+        {
+            throw new TradersPostInvalidArgumentException("An idempotency key is for a write that changes something: a preview takes none.", "idempotencyKey");
+        }
 
         if (call == null)
         {
@@ -133,17 +140,22 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
         {
             if (!write)
             {
-                throw new ArgumentException("An idempotency key is for a write: this call is a read.", nameof(call));
+                throw new TradersPostInvalidArgumentException("An idempotency key is for a write: this call is a read.", nameof(call.IdempotencyKey));
+            }
+
+            if (preview)
+            {
+                throw new TradersPostInvalidArgumentException("An idempotency key is for a write that changes something: a preview takes none.", nameof(call.IdempotencyKey));
             }
 
             if (string.IsNullOrWhiteSpace(call.IdempotencyKey))
             {
-                throw new ArgumentException("The idempotency key is empty.", nameof(call));
+                throw new TradersPostInvalidArgumentException("The idempotency key is empty.", nameof(call.IdempotencyKey));
             }
 
             if (HasIdempotencyKey(options) && !string.Equals(KeyOf(options), call.IdempotencyKey, StringComparison.Ordinal))
             {
-                throw new ArgumentException("The idempotencyKey argument and RequestOptions.IdempotencyKey are both set and differ: pass one.", nameof(call));
+                throw new TradersPostInvalidArgumentException("The idempotencyKey argument and RequestOptions.IdempotencyKey are both set and differ: pass one.", nameof(call.IdempotencyKey));
             }
 
             if (!HasIdempotencyKey(options))
@@ -156,7 +168,7 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
         {
             if (ReservedHeaders.Contains(header.Key))
             {
-                throw new ArgumentException("The header " + header.Key + " is set by the SDK and cannot be overridden" + (string.Equals(header.Key, IdempotencyKey, StringComparison.OrdinalIgnoreCase) ? " here: use the idempotencyKey option." : "."), nameof(call));
+                throw new TradersPostInvalidArgumentException("The header " + header.Key + " is set by the SDK and cannot be overridden" + (string.Equals(header.Key, IdempotencyKey, StringComparison.OrdinalIgnoreCase) ? " here: use the idempotencyKey option." : "."), nameof(call.Headers));
             }
 
             options.HeaderParameters.Remove(header.Key);
@@ -167,7 +179,7 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
         {
             if (timeout <= TimeSpan.Zero && timeout != System.Threading.Timeout.InfiniteTimeSpan)
             {
-                throw new ArgumentOutOfRangeException(nameof(call), "Timeout must be positive.");
+                throw new TradersPostInvalidArgumentException("Timeout must be positive.", nameof(call.Timeout));
             }
 
             configuration = Configuration.MergeConfigurations(configuration, new Configuration { Timeout = timeout, BasePath = configuration.BasePath, UserAgent = configuration.UserAgent });
@@ -176,7 +188,7 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
         return configuration;
     }
 
-    private static readonly HashSet<string> ReservedHeaders = new HashSet<string>(new[] { "Authorization", "Content-Type", "Accept", "Idempotency-Key", "User-Agent", "Content-Length", "Host" }, StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> ReservedHeaders = new HashSet<string>(new[] { "Authorization", "Content-Type", "Accept", "Idempotency-Key", "User-Agent" }, StringComparer.OrdinalIgnoreCase);
 
     private async Task<ApiResponse<T>> SendCoreAsync<T>(bool write, RequestOptions options, Func<IReadableConfiguration, Task<ApiResponse<string>>> send, IReadableConfiguration configuration, TradersPostRequestOptions? call, CancellationToken cancellationToken, bool brokered)
     {

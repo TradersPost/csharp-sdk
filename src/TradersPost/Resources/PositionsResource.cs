@@ -26,7 +26,7 @@ public class PositionsResource : IPositionsResource
     {
         if (symbol == null)
         {
-            throw new ArgumentNullException(nameof(symbol));
+            throw new TradersPostInvalidArgumentException("The argument symbol is required.", nameof(symbol));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.CloseConnectionAccountPositionAsync(Ids.Required(id, nameof(id)), symbol, mode, assetClass, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -45,7 +45,7 @@ public class PositionsResource : IPositionsResource
     {
         if (symbol == null)
         {
-            throw new ArgumentNullException(nameof(symbol));
+            throw new TradersPostInvalidArgumentException("The argument symbol is required.", nameof(symbol));
         }
 
         var response = await CallScope.Run(options, () => this.api.CloseConnectionAccountPositionWithHttpInfoAsync(Ids.Required(id, nameof(id)), symbol, mode, assetClass, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -64,7 +64,7 @@ public class PositionsResource : IPositionsResource
     {
         if (symbol == null)
         {
-            throw new ArgumentNullException(nameof(symbol));
+            throw new TradersPostInvalidArgumentException("The argument symbol is required.", nameof(symbol));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.CloseConnectionAccountPositionAsync(Ids.Required(id, nameof(id)), symbol, mode, assetClass, null, true, cancellationToken)).ConfigureAwait(false);
@@ -125,7 +125,7 @@ public class PositionsResource : IPositionsResource
     {
         if (symbol == null)
         {
-            throw new ArgumentNullException(nameof(symbol));
+            throw new TradersPostInvalidArgumentException("The argument symbol is required.", nameof(symbol));
         }
 
         return CallScope.Run(options, () => this.api.GetConnectionAccountPositionAsync(Ids.Required(id, nameof(id)), symbol, mode, assetClass, cancellationToken));
@@ -142,7 +142,7 @@ public class PositionsResource : IPositionsResource
     {
         if (symbol == null)
         {
-            throw new ArgumentNullException(nameof(symbol));
+            throw new TradersPostInvalidArgumentException("The argument symbol is required.", nameof(symbol));
         }
 
         var response = await CallScope.Run(options, () => this.api.GetConnectionAccountPositionWithHttpInfoAsync(Ids.Required(id, nameof(id)), symbol, mode, assetClass, cancellationToken)).ConfigureAwait(false);

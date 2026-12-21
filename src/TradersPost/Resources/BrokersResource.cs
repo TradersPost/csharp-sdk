@@ -26,7 +26,7 @@ public class BrokersResource : IBrokersResource
     {
         if (id == null)
         {
-            throw new ArgumentNullException(nameof(id));
+            throw new TradersPostInvalidArgumentException("The argument id is required.", nameof(id));
         }
 
         return CallScope.Run(options, () => this.api.GetBrokerAsync(id, cancellationToken));
@@ -37,7 +37,7 @@ public class BrokersResource : IBrokersResource
     {
         if (id == null)
         {
-            throw new ArgumentNullException(nameof(id));
+            throw new TradersPostInvalidArgumentException("The argument id is required.", nameof(id));
         }
 
         var response = await CallScope.Run(options, () => this.api.GetBrokerWithHttpInfoAsync(id, cancellationToken)).ConfigureAwait(false);
@@ -50,7 +50,7 @@ public class BrokersResource : IBrokersResource
     {
         if (id == null)
         {
-            throw new ArgumentNullException(nameof(id));
+            throw new TradersPostInvalidArgumentException("The argument id is required.", nameof(id));
         }
 
         return CallScope.Run(options, () => this.api.GetBrokerCapabilitiesAsync(id, assetClass, cancellationToken));
@@ -61,7 +61,7 @@ public class BrokersResource : IBrokersResource
     {
         if (id == null)
         {
-            throw new ArgumentNullException(nameof(id));
+            throw new TradersPostInvalidArgumentException("The argument id is required.", nameof(id));
         }
 
         var response = await CallScope.Run(options, () => this.api.GetBrokerCapabilitiesWithHttpInfoAsync(id, assetClass, cancellationToken)).ConfigureAwait(false);
