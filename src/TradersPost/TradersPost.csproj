@@ -12,7 +12,7 @@
     <Description>C# client for the TradersPost API</Description>
     <Copyright>Copyright TradersPost</Copyright>
     <RootNamespace>TradersPost</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\TradersPost.xml</DocumentationFile>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/TradersPost/traderspost-dotnet.git</RepositoryUrl>
