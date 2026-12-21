@@ -1,0 +1,351 @@
+#nullable enable
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using TradersPost.Client;
+using TradersPost.Model;
+
+namespace TradersPost;
+
+/// <summary>
+/// What every call of the client throws when it does not succeed, and the root of every error the SDK raises for a call. There are two branches:
+/// <see cref="TradersPostApiException"/> (the API answered: a subclass tells the kind, 400, 401, 402, 403, 404, 409, 422, 429, 5xx) and the calls that got
+/// no answer (<see cref="TradersPostConnectionException"/>, <see cref="TradersPostTimeoutException"/>, with the cause in <see cref="Exception.InnerException"/>).
+/// A bad option or argument is not one of these: it is an <see cref="ArgumentException"/>. Catch this type to handle all of them, or a subclass to handle one.
+/// <b>The SDK itself never retries a call: you decide</b>, with <see cref="Retryable"/> and <see cref="OutcomeUnknown"/> as advice.
+/// </summary>
+public class TradersPostException : Exception
+{
+    /// <summary>An error of a call.</summary>
+    public TradersPostException(string message, Exception? innerException = null)
+        : base(message, innerException)
+    {
+    }
+
+    /// <summary>
+    /// <b>Advice only: the SDK never retries a call, you decide.</b> Whether sending the same call again is safe, by the rule below: a read that was refused with a
+    /// 429, 502, 503 or 504 or got no answer (a timeout included); a write only where nothing was applied: a 429, a 503 with <c>Retry-After</c> that does not
+    /// say <c>outcome_unknown</c> or <c>Idempotency-Key-Kept: true</c>, or a connection that failed before the request was sent; never an order or a position
+    /// change after a 503. It is <b>false</b> for every write whose outcome is unknown (a bare 502, 503 or 504, a timeout, a reset, a stalled body) and
+    /// for every answer that repeating cannot change (a 4xx other than 429). Wait <see cref="TradersPostApiException.RetryAfter"/> when it is set.
+    /// <para>
+    /// Repeating a write by calling the method again is a new call with a new <c>Idempotency-Key</c>, unless you pass your own: only the same key makes a repeat
+    /// safe after an unknown outcome (see <see cref="IdempotencyKey"/>), or read the state first.
+    /// </para>
+    /// </summary>
+    public bool Retryable { get; internal set; }
+
+    /// <summary>
+    /// True only for a write (POST, PUT, PATCH, DELETE) that may have been applied and for which there is no definitive answer: a timeout or a lost connection after the
+    /// request was sent, a stalled body, a 408, a bare 502, 503 or 504 (a 503 without <c>Retry-After</c>, or with <c>outcome_unknown</c> or <c>Idempotency-Key-Kept: true</c>), and a
+    /// 503 of a call that reaches the broker. Never true for a read, for any other 4xx, or for a failure before the request was sent. <b>When it is true the call may have been
+    /// applied: read the state, or repeat it with the same idempotency key; never repeat it with a new key.</b> <see cref="Retryable"/> and <see cref="OutcomeUnknown"/> are never both true.
+    /// </summary>
+    public bool OutcomeUnknown { get; internal set; }
+
+    /// <summary>
+    /// The <c>Idempotency-Key</c> the failed write was sent with: the one you passed, or the random one the client made. When a write fails with no answer
+    /// (a timeout, a broken connection, a bare 502 or 504) it may have been executed: read the state, or send it again with
+    /// <b>this</b> key (<c>idempotencyKey: error.IdempotencyKey</c>) and the API answers the first call instead of doing it twice. A call repeated with a new key
+    /// is a new call: an order placed twice. Null for a read.
+    /// </summary>
+    public string? IdempotencyKey { get; internal set; }
+}
+
+/// <summary>
+/// The API answered the call with a problem. <see cref="Status"/>, <see cref="Code"/>, <see cref="Problem"/>, the raw <see cref="Body"/>, <see cref="Headers"/>,
+/// <see cref="RequestId"/> and <see cref="RetryAfter"/> are what it said; a subclass names the kind. Any status without a subclass (405, 410, 413...) is this type itself.
+/// The message is the <c>detail</c> of the problem, never the body or the headers.
+/// </summary>
+public class TradersPostApiException : TradersPostException
+{
+    /// <summary>An exception for a call the API answered; the members are what it answered.</summary>
+    public TradersPostApiException(
+        string message,
+        int status = 0,
+        string? code = null,
+        Problem? problem = null,
+        string? requestId = null,
+        TimeSpan? retryAfter = null,
+        IReadOnlyDictionary<string, IReadOnlyList<string>>? headers = null,
+        Exception? innerException = null)
+        : base(message, innerException)
+    {
+        this.Status = status;
+        this.Code = code;
+        this.Problem = problem;
+        this.RequestId = requestId;
+        this.RetryAfter = retryAfter;
+        this.Headers = headers ?? new Dictionary<string, IReadOnlyList<string>>();
+    }
+
+    /// <summary>The HTTP status of the answer.</summary>
+    public int Status { get; }
+
+    /// <summary>The stable name of the problem (<c>not_found</c>, <c>validation_failed</c>, <c>rate_limited</c>...): branch on it, not on the message.</summary>
+    public string? Code { get; }
+
+    /// <summary>The <c>application/problem+json</c> body the API answered, when it answered one.</summary>
+    public Problem? Problem { get; }
+
+    /// <summary>The id of the request (the <c>request_id</c> of the problem, else the <c>X-Request-Id</c> header): give it to TradersPost support.</summary>
+    public string? RequestId { get; }
+
+    /// <summary>How long the API asked to wait before the call is tried again: the <c>Retry-After</c> header as delta-seconds or an HTTP date, null when absent.</summary>
+    public TimeSpan? RetryAfter { get; }
+
+    /// <summary>The body of the answer exactly as received, for what <see cref="Problem"/> does not hold.</summary>
+    public string? Body { get; internal set; }
+
+    /// <summary>The headers of the answer, by name (case-insensitive).</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> Headers { get; }
+
+    internal static TradersPostApiException FromResponse(int status, string? body, IDictionary<string, IList<string>>? rawHeaders)
+    {
+        var headers = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
+
+        if (rawHeaders != null)
+        {
+            foreach (var header in rawHeaders)
+            {
+                headers[header.Key] = new List<string>(header.Value);
+            }
+        }
+
+        var problem = ParseProblem(body, out var fieldErrors);
+        var message = FirstText(problem?.Detail) ?? FirstText(problem?.Title) ?? "The API answered HTTP " + status + ".";
+        var requestId = FirstText(problem?.RequestId) ?? Header(headers, "X-Request-Id");
+        var retryAfter = ParseRetryAfter(Header(headers, "Retry-After"));
+        var code = FirstText(problem?.Code);
+
+        var exception = Create(status, message, code, problem, requestId, retryAfter, headers, fieldErrors);
+        exception.Body = body;
+
+        return exception;
+    }
+
+    private static TradersPostApiException Create(int status, string message, string? code, Problem? problem, string? requestId, TimeSpan? retryAfter, Dictionary<string, IReadOnlyList<string>> headers, IReadOnlyList<FieldError> fieldErrors)
+    {
+        return status switch
+        {
+            400 => new TradersPostBadRequestException(message, status, code, problem, requestId, retryAfter, headers),
+            401 => new TradersPostAuthenticationException(message, status, code, problem, requestId, retryAfter, headers),
+            402 => new TradersPostPaymentRequiredException(message, status, code, problem, requestId, retryAfter, headers),
+            403 => new TradersPostPermissionException(message, status, code, problem, requestId, retryAfter, headers),
+            404 => new TradersPostNotFoundException(message, status, code, problem, requestId, retryAfter, headers),
+            409 => new TradersPostConflictException(message, status, code, problem, requestId, retryAfter, headers),
+            422 => new TradersPostValidationException(message, status, code, problem, requestId, retryAfter, headers, fieldErrors),
+            429 => new TradersPostRateLimitException(message, status, code, problem, requestId, retryAfter, headers),
+            >= 500 => new TradersPostServerException(message, status, code, problem, requestId, retryAfter, headers),
+            _ => new TradersPostApiException(message, status, code, problem, requestId, retryAfter, headers),
+        };
+    }
+
+    internal static TradersPostApiException UnexpectedOutcome(string expected)
+    {
+        return new TradersPostApiException("The API answered neither the " + expected + " nor anything this client reads for the call.", 200, "unexpected_response");
+    }
+
+    private static string? Header(Dictionary<string, IReadOnlyList<string>> headers, string name)
+    {
+        return headers.TryGetValue(name, out var values) && values.Count > 0 ? FirstText(values[0]) : null;
+    }
+
+    private static string? FirstText(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? null : value;
+    }
+
+    /// <summary>The seconds or the HTTP date of a <c>Retry-After</c> header as a wait, else null.</summary>
+    internal static TimeSpan? ParseRetryAfter(string? value)
+    {
+        if (value == null)
+        {
+            return null;
+        }
+
+        if (double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var seconds) && seconds >= 0)
+        {
+            return TimeSpan.FromSeconds(seconds);
+        }
+
+        if (DateTimeOffset.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var moment))
+        {
+            var wait = moment - DateTimeOffset.UtcNow;
+
+            return wait > TimeSpan.Zero ? wait : TimeSpan.Zero;
+        }
+
+        return null;
+    }
+
+    /// <summary>The problem of the body (null when the body is not one: an HTML page of a proxy) and its <c>errors</c> that name a field.</summary>
+    private static Problem? ParseProblem(string? body, out IReadOnlyList<FieldError> fieldErrors)
+    {
+        fieldErrors = Array.Empty<FieldError>();
+
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return null;
+        }
+
+        JObject json;
+
+        try
+        {
+            json = JObject.Parse(body);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+
+        var errors = new List<FieldError>();
+
+        if (json["errors"] is JArray list)
+        {
+            foreach (var item in list)
+            {
+                if (item is JObject entry && entry["field"] != null && entry["message"] != null)
+                {
+                    errors.Add(new FieldError((string?)entry["field"] ?? string.Empty, (string?)entry["message"] ?? string.Empty));
+                }
+            }
+        }
+
+        fieldErrors = errors;
+
+        // The errors of a problem are one of two shapes, which the generated model reads as a union that may not match: the rest of the problem is kept when it does not.
+        json.Remove("errors");
+
+        try
+        {
+            return json.ToObject<Problem>();
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+}
+
+/// <summary>400: the request is malformed: a cursor that is not one (<c>invalid_cursor</c>), a body that is not JSON, a parameter that cannot be read.</summary>
+public class TradersPostBadRequestException : TradersPostApiException
+{
+    /// <summary>A request the API could not read.</summary>
+    public TradersPostBadRequestException(string message, int status = 400, string? code = null, Problem? problem = null, string? requestId = null, TimeSpan? retryAfter = null, IReadOnlyDictionary<string, IReadOnlyList<string>>? headers = null, Exception? innerException = null)
+        : base(message, status, code, problem, requestId, retryAfter, headers, innerException)
+    {
+    }
+}
+
+/// <summary>401: the token is missing, wrong, expired or revoked.</summary>
+public class TradersPostAuthenticationException : TradersPostApiException
+{
+    /// <summary>An authentication failure.</summary>
+    public TradersPostAuthenticationException(string message, int status = 401, string? code = null, Problem? problem = null, string? requestId = null, TimeSpan? retryAfter = null, IReadOnlyDictionary<string, IReadOnlyList<string>>? headers = null, Exception? innerException = null)
+        : base(message, status, code, problem, requestId, retryAfter, headers, innerException)
+    {
+    }
+}
+
+/// <summary>402: the plan of the account does not include the API or the feature (<c>api_plan_required</c>, a plan limit).</summary>
+public class TradersPostPaymentRequiredException : TradersPostApiException
+{
+    /// <summary>A refusal for the plan.</summary>
+    public TradersPostPaymentRequiredException(string message, int status = 402, string? code = null, Problem? problem = null, string? requestId = null, TimeSpan? retryAfter = null, IReadOnlyDictionary<string, IReadOnlyList<string>>? headers = null, Exception? innerException = null)
+        : base(message, status, code, problem, requestId, retryAfter, headers, innerException)
+    {
+    }
+}
+
+/// <summary>403: the token lacks a scope (<see cref="RequiredScopes"/> names them) or the account may not do it.</summary>
+public class TradersPostPermissionException : TradersPostApiException
+{
+    /// <summary>A refusal for a missing scope or plan.</summary>
+    public TradersPostPermissionException(string message, int status = 403, string? code = null, Problem? problem = null, string? requestId = null, TimeSpan? retryAfter = null, IReadOnlyDictionary<string, IReadOnlyList<string>>? headers = null, Exception? innerException = null)
+        : base(message, status, code, problem, requestId, retryAfter, headers, innerException)
+    {
+    }
+
+    /// <summary>The scopes the call needed (<c>required_scopes</c> of the problem, on a 403 for a missing scope); empty when the answer names none.</summary>
+    public IReadOnlyList<string> RequiredScopes => this.Problem?.RequiredScopes?.Select(scope => scope.Value).ToList() ?? new List<string>();
+}
+
+/// <summary>404: there is no such resource for this account.</summary>
+public class TradersPostNotFoundException : TradersPostApiException
+{
+    /// <summary>A resource that does not exist.</summary>
+    public TradersPostNotFoundException(string message, int status = 404, string? code = null, Problem? problem = null, string? requestId = null, TimeSpan? retryAfter = null, IReadOnlyDictionary<string, IReadOnlyList<string>>? headers = null, Exception? innerException = null)
+        : base(message, status, code, problem, requestId, retryAfter, headers, innerException)
+    {
+    }
+}
+
+/// <summary>409: the call conflicts with the state of the resource, or its <c>Idempotency-Key</c> is in use.</summary>
+public class TradersPostConflictException : TradersPostApiException
+{
+    /// <summary>A conflict.</summary>
+    public TradersPostConflictException(string message, int status = 409, string? code = null, Problem? problem = null, string? requestId = null, TimeSpan? retryAfter = null, IReadOnlyDictionary<string, IReadOnlyList<string>>? headers = null, Exception? innerException = null)
+        : base(message, status, code, problem, requestId, retryAfter, headers, innerException)
+    {
+    }
+}
+
+/// <summary>422: the request is well formed but a value is refused; <see cref="Errors"/> names the fields.</summary>
+public class TradersPostValidationException : TradersPostApiException
+{
+    /// <summary>A validation failure.</summary>
+    public TradersPostValidationException(string message, int status = 422, string? code = null, Problem? problem = null, string? requestId = null, TimeSpan? retryAfter = null, IReadOnlyDictionary<string, IReadOnlyList<string>>? headers = null, IReadOnlyList<FieldError>? errors = null, Exception? innerException = null)
+        : base(message, status, code, problem, requestId, retryAfter, headers, innerException)
+    {
+        this.Errors = errors ?? Array.Empty<FieldError>();
+    }
+
+    /// <summary>The fields that were refused, each with the reason.</summary>
+    public IReadOnlyList<FieldError> Errors { get; }
+}
+
+/// <summary>429: too many requests; <see cref="TradersPostApiException.RetryAfter"/> is how long to wait.</summary>
+public class TradersPostRateLimitException : TradersPostApiException
+{
+    /// <summary>A rate limit.</summary>
+    public TradersPostRateLimitException(string message, int status = 429, string? code = null, Problem? problem = null, string? requestId = null, TimeSpan? retryAfter = null, IReadOnlyDictionary<string, IReadOnlyList<string>>? headers = null, Exception? innerException = null)
+        : base(message, status, code, problem, requestId, retryAfter, headers, innerException)
+    {
+    }
+}
+
+/// <summary>5xx: the API failed. <see cref="TradersPostException.Retryable"/> depends on the call: a read after a 502, 503 or 504, a write only after a 503 that says when to come back.</summary>
+public class TradersPostServerException : TradersPostApiException
+{
+    /// <summary>A failure of the API.</summary>
+    public TradersPostServerException(string message, int status = 500, string? code = null, Problem? problem = null, string? requestId = null, TimeSpan? retryAfter = null, IReadOnlyDictionary<string, IReadOnlyList<string>>? headers = null, Exception? innerException = null)
+        : base(message, status, code, problem, requestId, retryAfter, headers, innerException)
+    {
+    }
+}
+
+/// <summary>There was no answer: the connection failed, was reset or timed out. A write may or may not have reached the API (<see cref="TradersPostException.Retryable"/> is false for it, except a connection that was never made); sending it again with the same <c>Idempotency-Key</c> (<see cref="TradersPostException.IdempotencyKey"/>) is safe, with a new one it is a new call.</summary>
+public class TradersPostConnectionException : TradersPostException
+{
+    /// <summary>A call that got no answer.</summary>
+    public TradersPostConnectionException(string message, Exception? innerException = null)
+        : base(message, innerException)
+    {
+    }
+
+}
+
+/// <summary>There was no answer within the <c>Timeout</c> of the client.</summary>
+public class TradersPostTimeoutException : TradersPostConnectionException
+{
+    /// <summary>A call that took longer than the timeout.</summary>
+    public TradersPostTimeoutException(string message, Exception? innerException = null)
+        : base(message, innerException)
+    {
+    }
+}
