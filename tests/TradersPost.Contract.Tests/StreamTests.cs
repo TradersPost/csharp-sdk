@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Channels;
@@ -625,7 +626,11 @@ public class StreamTests
     [InlineData("https://gateway.internal:8443", "wss://gateway.internal:8443/stream/market")]
     [InlineData("wss://gateway.internal", "wss://gateway.internal/stream/market")]
     [InlineData("http://localhost:8841", "ws://localhost:8841/stream/market")]
-    public async Task TheGatewayUriReplacesTheSchemeHostAndPortOfTheSessionUrlAndKeepsItsPath(string gateway, string expected)
+    [InlineData("wss://gateway.internal/", "wss://gateway.internal/stream/market")]
+    [InlineData("https://proxy.example/prefix", "wss://proxy.example/prefix/stream/market")]
+    [InlineData("https://proxy.example/prefix/", "wss://proxy.example/prefix/stream/market")]
+    [InlineData("http://localhost:8841/a/b", "ws://localhost:8841/a/b/stream/market")]
+    public async Task TheGatewayUriReplacesTheSchemeHostAndPortOfTheSessionUrlAndPutsItsPathInFrontOfThePathOfTheSession(string gateway, string expected)
     {
         var rig = new Rig();
         await using var stream = rig.Open(options => options.GatewayUri = new Uri(gateway), StreamSubscription.Quotes(new[] { "AAPL" }));
@@ -639,14 +644,77 @@ public class StreamTests
 
     [Theory]
     [InlineData("ftp://gateway.internal")]
-    [InlineData("wss://gateway.internal/stream")]
+    [InlineData("wss://gateway.internal/stream?x=1")]
     [InlineData("wss://gateway.internal?x=1")]
+    [InlineData("wss://gateway.internal/stream#top")]
     [InlineData("wss://user:pw@gateway.internal")]
-    public void AGatewayAddressThatIsNotASchemeHostAndPortIsRefusedWhenTheStreamIsMade(string address)
+    public void AGatewayAddressWithAQueryAFragmentCredentialsOrAnotherSchemeIsRefusedWhenTheStreamIsMade(string address)
     {
         var rig = new Rig();
 
-        Assert.Throws<ArgumentException>(() => rig.Open(options => options.GatewayUri = new Uri(address), StreamSubscription.Quotes(new[] { "AAPL" })));
+        Assert.Throws<TradersPostConfigurationException>(() => rig.Open(options => options.GatewayUri = new Uri(address), StreamSubscription.Quotes(new[] { "AAPL" })));
+    }
+
+    [Theory]
+    [InlineData("https://proxy.example/tp", "wss://proxy.example/tp/stream/market")]
+    [InlineData("https://proxy.example/tp/", "wss://proxy.example/tp/stream/market")]
+    public async Task TheGatewayUrlOfTheClientKeepsItsPathAsAPrefixOfTheStreamPathAsTheBaseUrlDoesForRest(string gatewayUrl, string expected)
+    {
+        var clock = new ManualTimeProvider(Start);
+        var gateway = new FakeGateway();
+        var session = "{\"subprotocol\":\"traderspost.v1\",\"endpoints\":{\"market\":{\"url\":\"wss://stream.example.test/stream/market\",\"ticket\":\"market-ticket-1\",\"expires_at\":\"2026-01-02T15:05:05Z\"}},\"accounts\":[],\"limits\":{\"max_connections\":2,\"max_subscriptions\":25,\"max_symbols\":100,\"max_message_bytes\":16384}}";
+        var http = new HttpClient(new SessionHandler(session));
+        using var client = new TradersPostClient(new TradersPostClientOptions { Token = "t", HttpClient = http, GatewayUrl = gatewayUrl });
+        var options = new StreamOptions { TimeProvider = clock, SocketFactory = gateway.Make, Jitter = () => 0.5 };
+        options.Subscriptions.Add(StreamSubscription.Quotes(new[] { "AAPL" }));
+        await using var stream = client.OpenStream(options);
+        var messages = new Reader(stream);
+
+        var socket = await gateway.Next();
+
+        Assert.Equal(expected, socket.Url.ToString());
+        Assert.NotNull(messages);
+    }
+
+    private sealed class SessionHandler : HttpMessageHandler
+    {
+        private readonly string session;
+
+        public SessionHandler(string session) => this.session = session;
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.Created) { Content = new StringContent(this.session, System.Text.Encoding.UTF8, "application/json") });
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(500)]
+    [InlineData(999)]
+    public void ABaseBackoffShorterThanASecondIsRefusedSoNoReconnectWaitsLessThanASecond(int milliseconds)
+    {
+        var rig = new Rig();
+
+        Assert.Throws<TradersPostConfigurationException>(() => rig.Open(options => options.BaseBackoff = TimeSpan.FromMilliseconds(milliseconds), StreamSubscription.Quotes(new[] { "AAPL" })));
+        Assert.Throws<TradersPostConfigurationException>(() => rig.Open(options => { options.BaseBackoff = TimeSpan.FromSeconds(2); options.MaxBackoff = TimeSpan.FromSeconds(1); }, StreamSubscription.Quotes(new[] { "AAPL" })));
+    }
+
+    [Fact]
+    public async Task AStreamThatIsMisconfiguredOrGivenNoSubscriptionIsAnSdkErrorAndAFatalStreamErrorIsOneToo()
+    {
+        var rig = new Rig();
+
+        Assert.Throws<TradersPostConfigurationException>(() => rig.Open(options => options.QueueCapacity = 0, StreamSubscription.Quotes(new[] { "AAPL" })));
+        Assert.Throws<TradersPostInvalidArgumentException>(() => StreamSubscription.Trading(orders: false, positions: false));
+        Assert.Throws<TradersPostInvalidArgumentException>(() => StreamSubscription.Quotes(null!));
+        Assert.True(typeof(TradersPostException).IsAssignableFrom(typeof(TradersPostStreamException)));
+
+        await using var empty = rig.Open();
+        await Assert.ThrowsAsync<TradersPostConfigurationException>(async () =>
+        {
+            await foreach (var _ in empty.ReadAllAsync())
+            {
+            }
+        });
     }
 
     [Fact]
@@ -710,6 +778,54 @@ public class StreamTests
         Assert.Equal(4503, closed.CloseCode);
         Assert.Equal("Bearer secret-ticket", authorization);
         Assert.True(string.IsNullOrEmpty(query)); // the ticket is never in the URL
+    }
+
+    [Fact]
+    public async Task TheClientWebSocketAdapterReusesItsBufferForEveryMessageAndReadsLongMessagesAcrossFramesIntact()
+    {
+        var port = FreePort();
+        using var listener = new System.Net.HttpListener();
+        listener.Prefixes.Add("http://127.0.0.1:" + port + "/stream/market/");
+        listener.Start();
+
+        var small = "{\"type\":\"pong\"}";
+        var long1 = "{\"pad\":\"" + new string('é', 20000) + "\"}";   // 40 KB of UTF-8: three frames, split inside a character
+        var huge = "{\"pad\":\"" + new string('x', 600 * 1024) + "\"}";  // larger than the spill the socket keeps
+        var texts = new[] { small, long1, small, huge, small, long1, small };
+        var server = Task.Run(async () =>
+        {
+            var context = await listener.GetContextAsync();
+            var accepted = await context.AcceptWebSocketAsync("traderspost.v1");
+
+            foreach (var text in texts)
+            {
+                var bytes = System.Text.Encoding.UTF8.GetBytes(text);
+
+                for (var offset = 0; offset < bytes.Length || offset == 0; offset += 10001)
+                {
+                    var count = Math.Min(10001, bytes.Length - offset);
+                    await accepted.WebSocket.SendAsync(new ArraySegment<byte>(bytes, offset, count), System.Net.WebSockets.WebSocketMessageType.Text, offset + count >= bytes.Length, CancellationToken.None);
+
+                    if (count == 0)
+                    {
+                        break;
+                    }
+                }
+            }
+
+            await accepted.WebSocket.CloseAsync(System.Net.WebSockets.WebSocketCloseStatus.NormalClosure, "bye", CancellationToken.None);
+        });
+
+        await using var adapter = new ClientWebSocketAdapter();
+        await adapter.ConnectAsync(new Uri("ws://127.0.0.1:" + port + "/stream/market/"), "traderspost.v1", "t", CancellationToken.None);
+
+        foreach (var text in texts)
+        {
+            Assert.Equal(text, (await adapter.ReceiveAsync()).Text);
+        }
+
+        Assert.Null((await adapter.ReceiveAsync()).Text);
+        await server;
     }
 
     private static int FreePort()

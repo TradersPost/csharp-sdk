@@ -242,9 +242,9 @@ public class ContractTests
 
         try
         {
-            Assert.Throws<ArgumentException>(() => new TradersPostClient());
-            Assert.Throws<ArgumentException>(() => new TradersPostClient(""));
-            Assert.Throws<ArgumentException>(() => new TradersPostClient(new TradersPostClientOptions { Token = "  " }));
+            Assert.Throws<TradersPostConfigurationException>(() => new TradersPostClient());
+            Assert.Throws<TradersPostConfigurationException>(() => new TradersPostClient(""));
+            Assert.Throws<TradersPostConfigurationException>(() => new TradersPostClient(new TradersPostClientOptions { Token = "  " }));
 
             Environment.SetEnvironmentVariable("TRADERSPOST_TOKEN", "from-the-environment");
             new TradersPostClient().Dispose();
@@ -320,8 +320,8 @@ public class ContractTests
         var handler = new StubHandler(request => Json(HttpStatusCode.OK, Fixture("GET /v1/account")));
         using var client = new TradersPostClient(new TradersPostClientOptions { Token = "t", HttpClient = new HttpClient(handler), RequireIdempotencyKey = true });
 
-        var refused = await Assert.ThrowsAsync<ArgumentException>(() => client.Strategies.EnableAsync(StrategyId));
-        Assert.Equal("idempotencyKey", refused.ParamName);
+        var refused = await Assert.ThrowsAsync<TradersPostInvalidArgumentException>(() => client.Strategies.EnableAsync(StrategyId));
+        Assert.Equal("idempotencyKey", refused.ParameterName);
         Assert.Empty(handler.Requests);
 
         await client.Account.GetAsync();
@@ -502,10 +502,12 @@ public class ContractTests
     {
         using var client = new TradersPostClient(new TradersPostClientOptions { Token = "t", HttpClient = new HttpClient(new StubHandler(request => Json(HttpStatusCode.OK, "{}"))) });
 
-        var error = await Assert.ThrowsAsync<ArgumentException>(() => client.Strategies.GetAsync("not-an-id"));
+        var error = await Assert.ThrowsAsync<TradersPostInvalidArgumentException>(() => client.Strategies.GetAsync("not-an-id"));
 
-        Assert.Equal("id", error.ParamName);
-        Assert.Equal("token", Assert.Throws<ArgumentException>(() => new TradersPostClient("")).ParamName);
+        Assert.Equal("id", error.ParameterName);
+        Assert.IsAssignableFrom<TradersPostException>(error);
+        Assert.IsNotAssignableFrom<TradersPostApiException>(error);
+        Assert.IsType<TradersPostConfigurationException>(Assert.ThrowsAny<TradersPostException>(() => new TradersPostClient("")));
         Assert.False(string.IsNullOrEmpty(TradersPostClient.Version));
     }
 
@@ -690,7 +692,7 @@ public class ContractTests
         await client.Strategies.GetAsync(StrategyId.ToUpperInvariant());
 
         Assert.All(handler.Requests, seen => Assert.EndsWith("/v1/strategies/" + StrategyId, seen.Uri));
-        Assert.Throws<ArgumentException>(() => client.Strategies.GetAsync("not-an-id").GetAwaiter().GetResult());
+        Assert.Throws<TradersPostInvalidArgumentException>(() => client.Strategies.GetAsync("not-an-id").GetAwaiter().GetResult());
     }
 
     [Fact]
@@ -724,9 +726,9 @@ public class ContractTests
         Assert.Equal("req-1", told.RequestId);
 
         await Assert.ThrowsAsync<TradersPostNotFoundException>(() => client.Strategies.EnableAsync(StrategyId, idempotencyKey: "same", options: new TradersPostRequestOptions { IdempotencyKey = "same" }));
-        await Assert.ThrowsAsync<ArgumentException>(() => client.Strategies.EnableAsync(StrategyId, idempotencyKey: "a", options: new TradersPostRequestOptions { IdempotencyKey = "b" }));
-        await Assert.ThrowsAsync<ArgumentException>(() => client.Account.GetAsync(options: new TradersPostRequestOptions { IdempotencyKey = "x" }));
-        await Assert.ThrowsAsync<ArgumentException>(() => client.Account.GetAsync(options: new TradersPostRequestOptions { Headers = { ["Authorization"] = "Bearer other" } }));
+        await Assert.ThrowsAsync<TradersPostInvalidArgumentException>(() => client.Strategies.EnableAsync(StrategyId, idempotencyKey: "a", options: new TradersPostRequestOptions { IdempotencyKey = "b" }));
+        await Assert.ThrowsAsync<TradersPostInvalidArgumentException>(() => client.Account.GetAsync(options: new TradersPostRequestOptions { IdempotencyKey = "x" }));
+        await Assert.ThrowsAsync<TradersPostInvalidArgumentException>(() => client.Account.GetAsync(options: new TradersPostRequestOptions { Headers = { ["Authorization"] = "Bearer other" } }));
     }
 
     [Fact]
@@ -772,12 +774,12 @@ public class ContractTests
             using (var fromEnvironment = TradersPostClient.FromEnvironment(new TradersPostClientOptions { HttpClient = new HttpClient(handler) }))
             {
                 await fromEnvironment.Account.GetAsync();
-                Environment.SetEnvironmentVariable("TRADERSPOST_GATEWAY_URL", "wss://stream.dev.example.test/with/a/path");
+                Environment.SetEnvironmentVariable("TRADERSPOST_GATEWAY_URL", "ftp://stream.dev.example.test");
 
                 using var badGateway = TradersPostClient.FromEnvironment();
                 var streamOptions = new TradersPost.Streaming.StreamOptions();
                 streamOptions.Subscriptions.Add(TradersPost.Streaming.StreamSubscription.Quotes(new[] { "AAPL" }));
-                Assert.Throws<ArgumentException>(() => badGateway.OpenStream(streamOptions)); // the variable reached the stream: its path is refused
+                Assert.Throws<TradersPostConfigurationException>(() => badGateway.OpenStream(streamOptions)); // the variable reached the stream: its scheme is refused
 
                 using var plainClient = new TradersPostClient(new TradersPostClientOptions());
                 await using var ignored = plainClient.OpenStream(streamOptions); // the plain constructor never read it
@@ -798,7 +800,7 @@ public class ContractTests
             Assert.Equal("Bearer mine", handler.Requests[2].Headers["Authorization"]);
 
             Environment.SetEnvironmentVariable("TRADERSPOST_TOKEN", "");
-            Assert.Throws<ArgumentException>(() => TradersPostClient.FromEnvironment());
+            Assert.Throws<TradersPostConfigurationException>(() => TradersPostClient.FromEnvironment());
         }
         finally
         {
@@ -1104,6 +1106,168 @@ public class ContractTests
         var error = await Assert.ThrowsAsync<TradersPostRateLimitException>(() => client.Account.GetAsync());
 
         Assert.InRange(error.RetryAfter!.Value.TotalSeconds, 60, 91);
+    }
+
+    [Fact]
+    public async Task AMistakeOfTheCallerIsAnSdkErrorOutsideTheApiBranchThatIsNeverRetryable()
+    {
+        var handler = new StubHandler(request => Json(HttpStatusCode.OK, "{}"));
+        using var client = this.Stubbed(handler);
+
+        var argument = await Assert.ThrowsAsync<TradersPostInvalidArgumentException>(() => client.Strategies.GetAsync("not-an-id"));
+        var configuration = Assert.Throws<TradersPostConfigurationException>(() => new TradersPostClient(new TradersPostClientOptions { Token = "t", Timeout = TimeSpan.FromSeconds(-5) }));
+        var perCall = await Assert.ThrowsAsync<TradersPostInvalidArgumentException>(() => client.Account.GetAsync(options: new TradersPostRequestOptions { Timeout = TimeSpan.FromSeconds(-1) }));
+        var missing = await Assert.ThrowsAsync<TradersPostInvalidArgumentException>(() => client.Strategies.CreateAsync(null!));
+
+        foreach (TradersPostException error in new TradersPostException[] { argument, configuration, perCall, missing })
+        {
+            Assert.IsNotAssignableFrom<TradersPostApiException>(error);
+            Assert.IsNotAssignableFrom<TradersPostConnectionException>(error);
+            Assert.False(error.Retryable);
+            Assert.False(error.OutcomeUnknown);
+            Assert.Null(error.IdempotencyKey);
+        }
+
+        Assert.Empty(handler.Requests);
+        Assert.Equal("body", missing.ParameterName);
+        Assert.Throws<TradersPostConfigurationException>(() => new TradersPostClient(new TradersPostClientOptions { Token = "t", HttpClient = new HttpClient(handler), CaCertificateFile = "ca.pem" }));
+        Assert.Throws<TradersPostInvalidArgumentException>(() => new TradersPostClient(options: null!));
+    }
+
+    [Theory]
+    [InlineData("Authorization")]
+    [InlineData("authorization")]
+    [InlineData("User-Agent")]
+    [InlineData("Accept")]
+    [InlineData("Idempotency-Key")]
+    [InlineData("Content-Type")]
+    public async Task AHeaderTheSdkOwnsIsRefusedOnAReadAndOnAWriteBeforeAnythingIsSent(string name)
+    {
+        var handler = new StubHandler(request => Json(HttpStatusCode.OK, "{}"));
+        using var client = this.Stubbed(handler);
+        var options = new TradersPostRequestOptions { Headers = { [name] = "other" } };
+
+        var read = await Assert.ThrowsAsync<TradersPostInvalidArgumentException>(() => client.Account.GetAsync(options: options));
+        var write = await Assert.ThrowsAsync<TradersPostInvalidArgumentException>(() => client.Strategies.EnableAsync(StrategyId, options: options));
+        var preview = await Assert.ThrowsAsync<TradersPostInvalidArgumentException>(() => client.Strategies.PreviewEnableAsync(StrategyId, options: options));
+
+        Assert.Empty(handler.Requests);
+        Assert.All(new[] { read, write, preview }, error => Assert.Contains(name, error.Message, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public async Task OnlyTheFiveHeadersTheSdkOwnsAreRefusedAndContentLengthAndHostCannotCorruptTheRequest()
+    {
+        var handler = new StubHandler(request => Json(HttpStatusCode.OK, Fixture("GET /v1/account")));
+        using var client = this.Stubbed(handler);
+
+        await client.Account.GetAsync(options: new TradersPostRequestOptions { Headers = { ["Content-Length"] = "999", ["Host"] = "proxy.example", ["X-Trace"] = "abc" } });
+
+        Assert.Single(handler.Requests);
+        Assert.Equal("abc", handler.Requests[0].Headers["X-Trace"]);
+        Assert.StartsWith("https://api.traderspost.io/v1/account", handler.Requests[0].Uri); // the address is not changed by a Host header
+    }
+
+    [Fact]
+    public async Task AnIdempotencyKeyOnAReadOrOnAPreviewIsRefusedAndAPreviewIsSentWithNoKeyAtAll()
+    {
+        var handler = new StubHandler(request => Json(HttpStatusCode.OK, "{}"));
+        using var client = this.Stubbed(handler);
+        var keyed = new TradersPostRequestOptions { IdempotencyKey = "signal-1" };
+
+        await Assert.ThrowsAsync<TradersPostInvalidArgumentException>(() => client.Account.GetAsync(options: keyed));
+        await Assert.ThrowsAsync<TradersPostInvalidArgumentException>(() => client.Strategies.ListAsync(options: keyed));
+        await Assert.ThrowsAsync<TradersPostInvalidArgumentException>(() => client.Strategies.PreviewEnableAsync(StrategyId, options: keyed));
+        await Assert.ThrowsAsync<TradersPostInvalidArgumentException>(() => client.Orders.PreviewCreateAsync(StrategyId, new CreateOrderInput(symbol: "AAPL", side: OrderSide.Buy, orderType: OrderType.Market), options: keyed));
+        Assert.Empty(handler.Requests);
+
+        // A preview that is allowed goes out without an Idempotency-Key header (and a client that requires keys still previews).
+        using var strict = new TradersPostClient(new TradersPostClientOptions { Token = "t", HttpClient = new HttpClient(handler), RequireIdempotencyKey = true });
+
+        foreach (var preview in new Func<Task>[] { () => client.Strategies.PreviewEnableAsync(StrategyId), () => strict.Strategies.PreviewEnableAsync(StrategyId) })
+        {
+            await Assert.ThrowsAsync<TradersPostApiException>(preview); // the stub's {} is not a preview: the answer does not matter, the request does
+        }
+
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.All(handler.Requests, seen =>
+        {
+            Assert.Contains("dry_run=true", seen.Uri);
+            Assert.DoesNotContain(seen.Headers.Keys, name => string.Equals(name, "Idempotency-Key", StringComparison.OrdinalIgnoreCase));
+        });
+    }
+
+    [Fact]
+    public void ThereIsNoWayToPassAnIdempotencyKeyToAPreviewMethod()
+    {
+        var previews = typeof(ITradersPostClient).GetProperties()
+            .SelectMany(property => property.PropertyType.GetMethods())
+            .Where(method => method.Name.StartsWith("Preview", StringComparison.Ordinal))
+            .ToList();
+
+        Assert.NotEmpty(previews);
+        Assert.All(previews, method => Assert.DoesNotContain(method.GetParameters(), parameter => string.Equals(parameter.Name, "idempotencyKey", StringComparison.OrdinalIgnoreCase)));
+    }
+
+    [Theory]
+    [InlineData("https://proxy.example/tp", "https://proxy.example/tp/v1/account")]
+    [InlineData("https://proxy.example/tp/", "https://proxy.example/tp/v1/account")]
+    [InlineData("https://proxy.example/", "https://proxy.example/v1/account")]
+    public async Task ThePathOfTheBaseUrlIsAPrefixOfEveryRestPathWithoutADoubleSlash(string baseUrl, string expected)
+    {
+        var handler = new StubHandler(request => Json(HttpStatusCode.OK, "{}"));
+        using var client = new TradersPostClient(new TradersPostClientOptions { Token = "t", BaseUrl = baseUrl, HttpClient = new HttpClient(handler) });
+
+        try
+        {
+            await client.Account.GetAsync();
+        }
+        catch (TradersPostApiException)
+        {
+            // the stub's {} is not an account: the address is what is asserted
+        }
+
+        Assert.Equal(expected, handler.Requests[0].Uri);
+    }
+
+    // The one rule of outcome_unknown (sdks/README.md), pinned the same way in every SDK.
+    [Fact]
+    public async Task OutcomeUnknownFollowsTheOneRuleForOrderWritesOtherWritesAndReads()
+    {
+        async Task<TradersPostException> Failure(string kind, int status, bool retryAfter)
+        {
+            var handler = new StubHandler(request =>
+            {
+                var response = Json((HttpStatusCode)status, "{\"status\":" + status + ",\"title\":\"x\",\"code\":\"failed\"}");
+                if (retryAfter) response.Headers.Add("Retry-After", "1");
+
+                return response;
+            });
+            using var client = this.Stubbed(handler);
+
+            return await Assert.ThrowsAnyAsync<TradersPostException>(() => Call(client, kind));
+        }
+
+        var orderFiveHundred = await Failure("order", 500, false);
+        Assert.True(orderFiveHundred.OutcomeUnknown); // a plain 500 on an order write: it may have reached the broker
+        Assert.False(orderFiveHundred.Retryable);
+
+        var otherFiveHundred = await Failure("write", 500, false);
+        Assert.False(otherFiveHundred.OutcomeUnknown); // a plain 500 on a write that is not at a broker: not unknown
+        Assert.False(otherFiveHundred.Retryable);
+
+        var bare = await Failure("write", 503, false);
+        Assert.True(bare.OutcomeUnknown); // a bare 503 on a write
+        Assert.False(bare.Retryable);
+
+        var waiting = await Failure("write", 503, true);
+        Assert.True(waiting.Retryable); // a 503 that says when to come back, on a write that is not at a broker
+        Assert.False(waiting.OutcomeUnknown);
+
+        foreach (var status in new[] { 429, 500, 502, 503, 504 })
+        {
+            Assert.False((await Failure("read", status, status == 503)).OutcomeUnknown, "a read is never unknown: " + status);
+        }
     }
 
     private sealed class StubHandler : HttpMessageHandler

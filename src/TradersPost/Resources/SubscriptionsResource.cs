@@ -66,7 +66,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.CreateSubscriptionAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -79,7 +79,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var response = await CallScope.Run(options, () => this.api.CreateSubscriptionWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -92,7 +92,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.CreateSubscriptionAsync(body, null, true, cancellationToken)).ConfigureAwait(false);
@@ -147,7 +147,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.DeleteSubscriptionsAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -160,7 +160,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var response = await CallScope.Run(options, () => this.api.DeleteSubscriptionsWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -173,7 +173,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.DeleteSubscriptionsAsync(body, null, true, cancellationToken)).ConfigureAwait(false);
@@ -228,7 +228,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.DisableSubscriptionsAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -241,7 +241,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var response = await CallScope.Run(options, () => this.api.DisableSubscriptionsWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -254,7 +254,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.DisableSubscriptionsAsync(body, null, true, cancellationToken)).ConfigureAwait(false);
@@ -309,7 +309,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.EnableSubscriptionsAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -322,7 +322,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var response = await CallScope.Run(options, () => this.api.EnableSubscriptionsWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -335,7 +335,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.EnableSubscriptionsAsync(body, null, true, cancellationToken)).ConfigureAwait(false);

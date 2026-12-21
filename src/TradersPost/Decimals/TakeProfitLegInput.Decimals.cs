@@ -17,6 +17,6 @@ public partial class TakeProfitLegInput
     public decimal? LimitPriceDecimal
     {
         get => this.LimitPrice == null ? null : Decimals.Parse(this.LimitPrice);
-        set => this.LimitPrice = Decimals.Format(value) ?? throw new ArgumentNullException(nameof(value));
+        set => this.LimitPrice = Decimals.Format(value) ?? throw new TradersPostInvalidArgumentException("The amount is required.", nameof(value));
     }
 }

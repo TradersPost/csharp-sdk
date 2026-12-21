@@ -52,7 +52,7 @@ public class TlsTests
         {
             File.WriteAllText(pem, "not a certificate");
 
-            Assert.ThrowsAny<Exception>(() => TradersPostTls.TrustCertificateAuthority(pem));
+            Assert.Throws<TradersPostConfigurationException>(() => TradersPostTls.TrustCertificateAuthority(pem));
         }
         finally
         {
@@ -138,7 +138,7 @@ public class TlsTests
     {
         using var httpClient = new System.Net.Http.HttpClient();
 
-        Assert.Throws<ArgumentException>(() => new TradersPostClient(new TradersPostClientOptions { Token = "t", HttpClient = httpClient, CaCertificateFile = "ca.pem" }));
+        Assert.Throws<TradersPostConfigurationException>(() => new TradersPostClient(new TradersPostClientOptions { Token = "t", HttpClient = httpClient, CaCertificateFile = "ca.pem" }));
     }
 
     private sealed class TlsServer : IAsyncDisposable

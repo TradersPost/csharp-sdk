@@ -26,7 +26,7 @@ public class StrategiesResource : IStrategiesResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.CreateStrategyAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -39,7 +39,7 @@ public class StrategiesResource : IStrategiesResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var response = await CallScope.Run(options, () => this.api.CreateStrategyWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -52,7 +52,7 @@ public class StrategiesResource : IStrategiesResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.CreateStrategyAsync(body, null, true, cancellationToken)).ConfigureAwait(false);
@@ -107,7 +107,7 @@ public class StrategiesResource : IStrategiesResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.DeleteStrategyAccessesAsync(Ids.Required(id, nameof(id)), body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -126,7 +126,7 @@ public class StrategiesResource : IStrategiesResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var response = await CallScope.Run(options, () => this.api.DeleteStrategyAccessesWithHttpInfoAsync(Ids.Required(id, nameof(id)), body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -145,7 +145,7 @@ public class StrategiesResource : IStrategiesResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.DeleteStrategyAccessesAsync(Ids.Required(id, nameof(id)), body, null, true, cancellationToken)).ConfigureAwait(false);
@@ -164,7 +164,7 @@ public class StrategiesResource : IStrategiesResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.DeleteStrategiesAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -177,7 +177,7 @@ public class StrategiesResource : IStrategiesResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var response = await CallScope.Run(options, () => this.api.DeleteStrategiesWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -190,7 +190,7 @@ public class StrategiesResource : IStrategiesResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.DeleteStrategiesAsync(body, null, true, cancellationToken)).ConfigureAwait(false);
@@ -245,7 +245,7 @@ public class StrategiesResource : IStrategiesResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.DisableStrategiesAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -258,7 +258,7 @@ public class StrategiesResource : IStrategiesResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var response = await CallScope.Run(options, () => this.api.DisableStrategiesWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -271,7 +271,7 @@ public class StrategiesResource : IStrategiesResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.DisableStrategiesAsync(body, null, true, cancellationToken)).ConfigureAwait(false);
@@ -326,7 +326,7 @@ public class StrategiesResource : IStrategiesResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.EnableStrategiesAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -339,7 +339,7 @@ public class StrategiesResource : IStrategiesResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var response = await CallScope.Run(options, () => this.api.EnableStrategiesWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -352,7 +352,7 @@ public class StrategiesResource : IStrategiesResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.EnableStrategiesAsync(body, null, true, cancellationToken)).ConfigureAwait(false);
@@ -417,7 +417,7 @@ public class StrategiesResource : IStrategiesResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.GrantStrategyAccessAsync(Ids.Required(id, nameof(id)), body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -436,7 +436,7 @@ public class StrategiesResource : IStrategiesResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var response = await CallScope.Run(options, () => this.api.GrantStrategyAccessWithHttpInfoAsync(Ids.Required(id, nameof(id)), body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -455,7 +455,7 @@ public class StrategiesResource : IStrategiesResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.GrantStrategyAccessAsync(Ids.Required(id, nameof(id)), body, null, true, cancellationToken)).ConfigureAwait(false);

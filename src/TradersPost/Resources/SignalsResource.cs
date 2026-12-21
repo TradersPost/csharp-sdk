@@ -26,7 +26,7 @@ public class SignalsResource : ISignalsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         return CallScope.Run(options, () => this.api.BuildSignalAsync(body, cancellationToken));
@@ -37,7 +37,7 @@ public class SignalsResource : ISignalsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var response = await CallScope.Run(options, () => this.api.BuildSignalWithHttpInfoAsync(body, cancellationToken)).ConfigureAwait(false);
@@ -111,7 +111,7 @@ public class SignalsResource : ISignalsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.SubmitSignalAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -124,7 +124,7 @@ public class SignalsResource : ISignalsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var response = await CallScope.Run(options, () => this.api.SubmitSignalWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
@@ -137,7 +137,7 @@ public class SignalsResource : ISignalsResource
     {
         if (body == null)
         {
-            throw new ArgumentNullException(nameof(body));
+            throw new TradersPostInvalidArgumentException("The argument body is required.", nameof(body));
         }
 
         var outcome = await CallScope.Run(options, () => this.api.SubmitSignalAsync(body, null, true, cancellationToken)).ConfigureAwait(false);

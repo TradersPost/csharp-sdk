@@ -3,27 +3,20 @@
 The C# client for the [TradersPost API](https://docs.traderspost.io). Use it to
 read and change your account, strategies, subscriptions, orders and positions from C# code.
 
-| | |
+| Property | Value |
 |---|---|
 | Package | NuGet package `TradersPost` (assembly and root namespace `TradersPost`) |
 | Requires | .NET 8 or newer; built and tested on .NET 8, 9 and 10 |
 | API | `https://api.traderspost.io`, version 1 (`/v1`) |
-| Status | **Preview.** Not published to NuGet yet. |
-
-> **A TradersPost Paper account streams quotes, not orders or positions.** Paper is an account like any other for quotes: a token with only a Paper account gets a market-only session, and `accounts: all` (the default) delivers its quotes tagged with the Paper account. Orders and positions need a broker account that can stream (a broker's own paper account works), or REST polling. A subscription to orders or positions on a session with no trading endpoint ends the stream with a `TradersPostStreamException` (`Reason` `MissingScope`), and a token with only `stream:trading` and nothing that streams orders or positions is refused with `Code` `no_streamable_accounts` (the API answered 422). See [Streaming](#streaming).
+| Status | **Preview.** Version 0.2.0 is published to NuGet. |
 
 ## Install
 
-The package is not on NuGet yet, so pack it once from the repository and use the folder as a package source. Then add it like any other package:
-
 ```bash
-git clone https://github.com/TradersPost/traderspost-dotnet.git
-dotnet pack traderspost-dotnet/src/TradersPost -c Release -o "$PWD/feed"
-dotnet nuget add source "$PWD/feed" --name traderspost-local
 dotnet add package TradersPost
 ```
 
-Once the package is published, the last line is all you need. Requires .NET 8 or later. The models are in the `TradersPost.Model` namespace (`using TradersPost.Model;`); the client and its exceptions are in `TradersPost`, and the stream is in `TradersPost.Streaming`.
+Requires .NET 8 or later. The models are in the `TradersPost.Model` namespace (`using TradersPost.Model;`); the client and its exceptions are in `TradersPost`, and the stream is in `TradersPost.Streaming`.
 
 ## Authentication
 
@@ -33,28 +26,54 @@ Every call sends `Authorization: Bearer <token>`. A token is one of:
 - an **OAuth access token**, which a trader's approval gives your app, for the accounts that approved it.
 
 A token acts for one account and carries the scopes it was given. Live trading needs `write:trading:live`; the default scopes
-cover reading, configuration and paper trading. Keep tokens out of source control: read them from the environment.
+cover reading, configuration and paper trading. Keep tokens out of source control: read them from the environment. When you
+pass no token, `new TradersPostClient()` reads `TRADERSPOST_TOKEN`; with neither, building the client throws a `TradersPostConfigurationException`,
+and no call ever sends an empty bearer.
+
+**The default API is production.** Unless you point it elsewhere with `BaseUrl`, the client talks to `https://api.traderspost.io`, and a token for a live account trades with real money: set it before you run an example against a
+development or staging host, or the token goes to production. The only environment variable the client reads for its
+settings is `TRADERSPOST_TOKEN`: no variable changes the address, so a stray one cannot send your token to another server.
+A token without `write:trading:live` cannot place a live order whatever the address.
 
 ## Quick start
 
 ```csharp
 using TradersPost;
 
-// The token is read from the TRADERSPOST_TOKEN environment variable.
-using var client = new TradersPostClient();
-
-var strategies = await client.Strategies.ListAsync(owned: true);
-
-foreach (var strategy in strategies.Data)
+try
 {
-    Console.WriteLine(strategy.Name);
+    // The token is read from the TRADERSPOST_TOKEN environment variable.
+    using var client = new TradersPostClient();
+
+    var strategies = await client.Strategies.ListAsync(owned: true);
+
+    foreach (var strategy in strategies.Data)
+    {
+        Console.WriteLine(strategy.Name);
+    }
+}
+catch (TradersPostApiException error)
+{
+    // The API answered with a problem: its status and code, and the request id to give to support.
+    Console.WriteLine($"{error.Status} {error.Code} {error.Message} (request {error.RequestId})");
+    throw;
+}
+catch (TradersPostException error)
+{
+    // No answer (a connection that failed, a timeout), or a mistake in the configuration or in the call.
+    Console.WriteLine(error.Message);
+    throw;
 }
 ```
 
-The operations are grouped like the API itself, one property per group (`Account`, `Brokers`, `ConnectionAccounts`, `Connections`,
-`Options`, `Orders`, `Positions`, `Quotes`, `Signals`, `Strategies`, `Streaming`, `Subscriptions`, `Tickers` and `Trades`), and each
-method has the name the `tp` command line gives the operation plus `Async`. Every method is asynchronous and takes a
-`CancellationToken` last. Optional parameters are named and default to nothing:
+[`examples/Quickstart/Program.cs`](examples/Quickstart/Program.cs) is this snippet, and CI compiles it.
+[`examples/DryRunOrder/Program.cs`](examples/DryRunOrder/Program.cs) lists strategies, then previews an order.
+
+## The client
+
+`TradersPostClient` is the entry point. It has one property per group of the API (`Account`, `Brokers`, `ConnectionAccounts`, `Connections`, `Options`, `Orders`, `Positions`, `Quotes`, `Signals`, `Strategies`, `Streaming`, `Subscriptions`, `Tickers` and `Trades`) with one method per operation, named for what it does: the name the `tp` command line gives the operation plus `Async`.
+
+Every method is asynchronous and takes a `CancellationToken` last. Optional parameters are named and default to nothing:
 
 ```csharp
 var account = await client.Account.GetAsync();                           // the account of the token
@@ -63,18 +82,19 @@ var enabled = await client.Strategies.EnableAsync(strategyId);           // what
 var order = await client.Orders.CreateAsync(accountId, new CreateOrderInput(symbol: "AAPL", side: OrderSide.Buy, orderType: OrderType.Market) { Quantity = "10" }, idempotencyKey: "signal-4711");
 ```
 
-Decimal amounts (quantities, prices) are strings in the models, so nothing is rounded on the way. The order above passes a stable `idempotencyKey`: read [Retries and idempotency](#retries-and-idempotency) before you place orders from code that may run a call twice.
+The order above passes a stable `idempotencyKey`: read [Retries and idempotency](#retries-and-idempotency) before you place orders from code that may run a call twice.
+
+Every property is typed as an interface (`ITradersPostClient`, `IStrategiesResource`, ...), so code that depends on the interface can be tested with a double (see [Testing your code](#testing-your-code)). Decimal amounts (quantities, prices) are strings, so nothing is rounded on the way (see [Decimals](#decimals)).
 
 ### Models
 
-- **Ids are strings**, in the models and in the parameters (`client.Strategies.GetAsync(strategy.Id)`). A method refuses a value that is not an
-  id with an `ArgumentException` that names the parameter.
+- **Ids are checked.** A method refuses a value that is not an id with a `TradersPostInvalidArgumentException` that names the parameter (`ParameterName`).
 - **Optional means omitted.** A property you do not set is not sent: `new UpdateStrategyInput { Name = "x" }` sends `{"name":"x"}` and changes
   nothing else. Optional booleans and numbers are nullable (`bool?`), so `false` (send false) differs from `null` (leave it).
 - **Required means required.** A value the API needs is a constructor parameter (`new CreateStrategyInput(name: "Momentum")`), so a missing
   one does not compile; every optional value is a property. The models you read are never strict: a property the API left out (`fields=id,name`) is `null`.
-- **Enums are open.** `OrderSide.Buy` is a value like an enum member, but a value the API adds later is kept as it was sent
-  (`value.Value`, `value.IsKnown` is false) and never fails a call. Compare with `==`. A value the API writes in capitals (an exchange
+- **Enums are open.** `OrderSide.Buy` is a value like an enum member, and a value the API adds later is
+  kept (see Versioning): `value.Value` is the text sent and `value.IsKnown` says whether it is a known one. Compare with `==`. A value the API writes in capitals (an exchange
   or a currency code: `Exchange.NASDAQ`) is a code and keeps its capitals; every other value is `PascalCase` of the wire value.
 - **Clearing a field.** A nullable optional property is sent when you assign it, `null` included: `new UpdateStrategyInput { StrikeCount = null }`
   sends `"strike_count": null` and clears it, while a property you never assign is left out.
@@ -85,8 +105,7 @@ Decimal amounts (quantities, prices) are strings in the models, so nothing is ro
   A quantity cannot land in the price, because nothing is positional beyond the required values.
 - **The order status is an open enum too.** `order.Status` is an `OrderStatus`: `OrderStatus.Filled`, `PartiallyFilled`, `Canceled`, `Rejected`,
   `Expired`, `New`, `PendingNew`, `PendingCancel`, `PendingReplace`, `Replaced`, `Failed`, `Draft` (an order a preview planned) and the other
-  statuses brokers report (`OrderStatus.Open`, `Accepted`, `Submitted`, `Stopped`, `DoneForDay`...). A broker may report one that is not listed: it is kept as
-  it was sent (`order.Status.Value`, `IsKnown` is false), and you should treat it as still working. `order.Status == OrderStatus.Filled` compares.
+  statuses brokers report (`OrderStatus.Open`, `Accepted`, `Submitted`, `Stopped`, `DoneForDay`...). A broker may report one that is not listed: treat it as still working. `order.Status == OrderStatus.Filled` compares.
 - **System.Text.Json and Newtonsoft.Json write the same JSON.** Every model carries a `System.Text.Json` converter that uses the code the SDK itself
   uses on the wire, so returning a model from an ASP.NET Core minimal API or controller (`return Results.Ok(order)`) writes the same names
   (`connection_account_id`), the same omitted and null fields and the same enum text as `order.ToJson()`, whatever `JsonSerializerOptions`, naming
@@ -95,72 +114,34 @@ Decimal amounts (quantities, prices) are strings in the models, so nothing is ro
   on `Microsoft.Extensions.DependencyInjection.Abstractions` (for `AddTradersPost`); it has no other dependency.
 - `model.ToString()` is the compact JSON of the model and `model.ToJson()` the indented one.
 
-### Response details
-
-Every method has a `...WithResponseAsync` twin that also gives the status and the headers: `var created = await client.Orders.CreateWithResponseAsync(...)`;
-then `created.Data`, `created.Status`, `created.RequestId`, `created.IdempotentReplayed` (the write was answered from an earlier call with the
-same `Idempotency-Key`), `created.RateLimitRemaining` and `created.Header("name")`. `TradersPostClient.Version` is the version of the SDK.
-
-### Ids and per-call options
+### Ids
 
 An id in a model is a string (broker order ids are not UUIDs), and a method that takes the id of a record takes a `string` or a `Guid` (written lowercase, hyphenated):
-pass `strategy.Id` back as it is, or a `Guid` of your own. The last argument of every method, after the `CancellationToken`, is a `TradersPostRequestOptions` that overrides one call;
-cancellation stays the `CancellationToken`. There is no retry option: the SDK never retries.
+pass `strategy.Id` back as it is, or a `Guid` of your own.
 
 ```csharp
 var strategy = await client.Strategies.GetAsync(strategyId);                     // a string
 var again = await client.Strategies.GetAsync(Guid.Parse(strategyId));         // a Guid
-
-var created = await client.Orders.CreateAsync(accountId, order, options: new TradersPostRequestOptions
-{
-    Timeout = TimeSpan.FromSeconds(5),                                       // this call only, headers and body
-    IdempotencyKey = "signal-4711",                                          // the same as the idempotencyKey argument
-    Headers = { ["X-Trace"] = "abc" },                                       // extra request headers
-    OnResponse = info => Console.WriteLine($"{info.Status} {info.RequestId}"), // the final response, success or failure
-});
 ```
-
-`Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` are the SDK's: a header with one of those names, a key on a read, or a key that differs from the `idempotencyKey` argument is an `ArgumentException`.
-
-### Decimal amounts
-
-Amounts in answers are strings, so no digit is lost (`order.LimitPrice` is `"190.45"`). On an input you may set the string, or the `decimal` beside it: every amount
-`Quantity`, `LimitPrice`... of an input has a `QuantityDecimal`, `LimitPriceDecimal`... that writes the exact plain decimal string (never scientific notation, a
-negative zero as `0`) and, read, parses it. Do not build an amount from a `double`: `0.1 + 0.2` is not `0.3`.
-
-```csharp
-var limitOrder = new CreateOrderInput(symbol: "AAPL", side: OrderSide.Buy, orderType: OrderType.Limit)
-{
-    QuantityDecimal = 10.5m,       // sent as "10.5"
-    LimitPriceDecimal = 190.45m,   // sent as "190.45"
-};
-```
-
-An enum value that this version of the SDK does not know (the API adds one) does not fail the call: the enum keeps the raw value in `.Value` (`IsKnown` is false) and
-writes it back unchanged.
 
 ## Configuration
 
 `new TradersPostClient()` reads the token from `TRADERSPOST_TOKEN`; `new TradersPostClient(token)` takes it; a
-`TradersPostClientOptions` sets everything. A client without a token cannot be made: the constructor throws an `ArgumentException`
-(it never sends an empty bearer).
+`TradersPostClientOptions` sets everything.
 
 ```csharp
 using var client = new TradersPostClient(new TradersPostClientOptions
 {
     Token = "...",                               // default: the TRADERSPOST_TOKEN environment variable
     BaseUrl = "https://api.traderspost.io",      // default: this; never read from the environment
+    GatewayUrl = "wss://relay.internal:8443",    // streams only: another gateway than the one a session names
     Timeout = TimeSpan.FromSeconds(30),          // per attempt, headers and body; default 30 seconds
     HttpClient = httpClient,                     // your own HttpClient (proxy, handler, logging, tests); default: the client makes one
     UserAgentSuffix = "my-bot/1.0",              // appended to traderspost-dotnet/<version>
+    CaCertificateFile = "/etc/ssl/dev-ca.pem",   // a private certificate authority, for the REST calls and the stream sockets
     RequireIdempotencyKey = false,               // true: a write without an idempotencyKey is refused (see Retries and idempotency)
 });
 ```
-
-Only `TRADERSPOST_TOKEN` is read from the environment, and only the token: the plain constructors never read an address (see *Another environment* below for `FromEnvironment()`).
-
-The client is safe to share between threads and tasks: make one and keep it. It is `IDisposable`: it disposes the `HttpClient` it
-made, never one you gave it.
 
 With dependency injection, `AddTradersPost` registers one `ITradersPostClient` for the application (the token is read from
 `TRADERSPOST_TOKEN` unless you set it), and a client made from `IHttpClientFactory` goes in through `HttpClient`:
@@ -174,32 +155,48 @@ services.AddTradersPost((provider, options) =>
 });
 ```
 
-### Another environment (development and testing)
+The same in every SDK:
 
-Your application talks to the production API with no configuration. The SDK never reads an address from the environment on its own (a stray variable could send your token to another server): to reach a development or staging stack you choose one of three explicit ways.
+- **Token.** Pass it as `Token`, or set `TRADERSPOST_TOKEN`; [Authentication](#authentication) says what happens with neither.
+- **Production by default.** The client calls `https://api.traderspost.io` unless you set `BaseUrl`; [Another environment](#another-environment-development-and-testing) shows the options and the opt-in helper that read an address.
+- **Gateway.** `GatewayUrl` moves the streams only (a path on it, such as a proxy at `/tp`, is kept in front of the stream path); left out, a stream connects to the address its streaming session names. The ticket is sent to that host: name only one you trust.
+- **Timeout.** 30 seconds by default, for the headers and the body of one request.
+- **Sharing.** The client is safe to share between threads and tasks: make one and keep it. It is `IDisposable`: it disposes the `HttpClient` it made, never one you gave it.
 
-1. **Options**: `BaseUrl` for the API and `GatewayUrl` for the stream gateway (the address the streaming session names is the default).
-2. **`TradersPostClient.FromEnvironment()`**, which reads `TRADERSPOST_TOKEN`, `TRADERSPOST_BASE_URL` and `TRADERSPOST_GATEWAY_URL` when you call it, and nothing else. An option you pass to it wins over the variable, and an empty variable counts as unset. It is for development, tests and the CI of your own app: a customer-facing app uses the plain constructor, which reads only the token.
-3. **Your own certificate authority**, for a stack whose certificates it signed: `CaCertificateFile` is the path of a PEM file, trusted by the REST calls **and** the stream sockets of that client (a certificate it signed is accepted; a wrong host name, an expired certificate or another authority is still refused). It cannot be combined with an `HttpClient` of your own: then set `TradersPostTls.TrustCertificateAuthority(path)` on the handler yourself (see Streaming).
+## Another environment (development and testing)
+
+A client talks to production unless you say otherwise ([Authentication](#authentication)). Pointing it elsewhere is always explicit, in one of
+three ways, and the SDK never reads an address from the environment on its own.
+
+1. **Options**: `BaseUrl` for the API and `GatewayUrl` for the stream gateway (see [Configuration](#configuration)).
+2. **The opt-in helper** `TradersPostClient.FromEnvironment()` reads `TRADERSPOST_TOKEN`, `TRADERSPOST_BASE_URL` and `TRADERSPOST_GATEWAY_URL`, and nothing else, when you call it. An option you pass to it wins over the variable. An empty variable counts as unset. It is for development, tests and the CI of your own app; a customer-facing app uses the plain constructor, which reads only the token.
+3. **A private certificate authority** (a development stack with its own CA): `CaCertificateFile` is the path of a PEM file, trusted by the REST calls **and** the stream sockets of that client (a certificate it signed is accepted; a wrong host name, an expired certificate or another authority is still refused). It cannot be combined with an `HttpClient` of your own: then set `TradersPostTls.TrustCertificateAuthority(path)` on the handler yourself (see Streaming).
+
+Trust the CA rather than turning certificate verification off: the token travels in every request.
 
 ```csharp
-// 1. Options
+using TradersPost;
+
+// 1. Options: the addresses are only ever what you pass, and the authority in the PEM file is trusted for the REST calls and the stream sockets.
 using var staging = new TradersPostClient(new TradersPostClientOptions
 {
-    BaseUrl = "https://api.staging.example.test",
-    GatewayUrl = "wss://stream.staging.example.test",
-    CaCertificateFile = "/etc/ssl/dev-ca.pem",      // the REST client and the stream sockets trust this authority
+    Token = "tp_pat_dev",
+    BaseUrl = "https://api.dev.example.test",
+    GatewayUrl = "wss://stream.dev.example.test",
+    CaCertificateFile = "/path/to/dev-ca.pem",
 });
 
-// 2. The environment, only because you asked for it
-using var fromEnvironment = TradersPostClient.FromEnvironment();
+// 2. For development, tests and the CI of your own app: TRADERSPOST_TOKEN, TRADERSPOST_BASE_URL and TRADERSPOST_GATEWAY_URL, read only
+//    when you call this (an option you pass still wins; an empty variable is not set).
+using var fromEnvironment = TradersPostClient.FromEnvironment(new TradersPostClientOptions { CaCertificateFile = "/path/to/dev-ca.pem" });
+
+Console.WriteLine((await staging.Account.GetAsync()).Name);
+Console.WriteLine((await fromEnvironment.Account.GetAsync()).Name);
 ```
 
 ## Pagination
 
-A list method answers one page: `Data` holds the items and `Pagination.NextCursor` the cursor of the next page. To walk every
-page without handling cursors, call the `ListAllAsync` form of a list method: it returns an `IAsyncEnumerable<T>` that requests
-a page only when the loop reaches it (nothing is prefetched, and the walk ends if a page repeats its cursor), so you can stop early. It is a loop for you to run, not a way to download everything at once: stop when you have what you need.
+A list call answers one page: `Data` holds the items and `Pagination.NextCursor` the cursor of the next page. To walk every item without handling cursors, use the `ListAllAsync` form of a list method, which returns an `IAsyncEnumerable<T>` over every item. It requests a page only when the loop needs one, so you can stop early and the requests stop with you: nothing is read ahead, and no helper collects everything (each page is one request, so you decide how many to make). It keeps the filters you set, `limit` sets the size of a page, and the walk ends when the API says there is no next page or a page repeats its cursor. An error from the API throws from the loop.
 
 ```csharp
 await foreach (var strategy in client.Strategies.ListAllAsync(owned: true, limit: 100))
@@ -208,33 +205,244 @@ await foreach (var strategy in client.Strategies.ListAllAsync(owned: true, limit
 }
 ```
 
-## Streaming
+## Per-call options
 
-`client.OpenStream(options)` streams quotes (the market endpoint) and orders and positions (the trading endpoint) over WebSockets, with
-the platform `ClientWebSocket`: no extra package. It opens one socket per endpoint your subscriptions need, subscribes, and keeps
-them alive: a new session for every connection, a ping every 20 seconds, a reconnect after 60 seconds of silence, `reauthorize` before
-the session ends, and a back-off between attempts (never shorter than `BaseBackoff`, 1 s, even after a clean close or a `reconnect_after_ms` of 0; it doubles up to `MaxBackoff` with jitter, starts over only after a connection stayed up for `StableAfter`, and honours `goodbye.reconnect_after_ms` and `Retry-After`). Subscriptions are sent again
-after every reconnect, and a reconnect brings fresh snapshots.
+The options of a call apply to that call only; the client is untouched.
 
-The token needs the `stream:market` scope for quotes and `stream:trading` for orders and positions. A TradersPost Paper account is an account
-like any other for quotes, but it carries only the `quotes` channel: orders and positions need a broker account that can be streamed (a
-broker's own paper account works), or REST polling.
+The last argument of every method, after the `CancellationToken`, is a `TradersPostRequestOptions` that overrides one call:
 
-A token with only a Paper account (or no connection at all) gets a session with only a market endpoint, and the stream runs on it:
-`StreamSubscription.Quotes(new[] { "AAPL" })` (accounts `all`) delivers quotes tagged with the Paper account, and `HelloMessage.Accounts`
-lists it with the `quotes` channel. `sources` remain available to name TradersPost's own feeds (the ids the `hello` lists in
-`HelloMessage.Sources`, such as `massive`); naming only `sources` leaves the accounts out:
+| Option | Meaning |
+|---|---|
+| `Timeout` | This call's deadline, for the headers **and** the body, instead of the client's. A `TimeSpan`. |
+| `IdempotencyKey` | A write only: the key this call is sent with, instead of the random one. A read or a preview given one is an invalid-argument error, since a key means nothing there. The same as the `idempotencyKey` argument. A key on a read or on a preview, or one that differs from that argument, is a `TradersPostInvalidArgumentException`. |
+| `Headers` | Extra request headers for this call (a trace id). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` are the SDK's (add to the User-Agent with the client's own option): naming one is an invalid-argument error, and nothing is sent. `User-Agent` is the SDK's too (add to it with `TradersPostClientOptions.UserAgentSuffix`). A header with one of those names, in any case, is a `TradersPostInvalidArgumentException`. |
+| `OnResponse` | A callback that receives the status, the headers and the request id of the final answer, an error answer included. |
+| Cancelling: the `CancellationToken` | Every method takes one, last before the options. |
 
 ```csharp
-var paperQuotes = StreamSubscription.Quotes(new[] { "AAPL" });
-var feedQuotes = StreamSubscription.Quotes(new[] { "AAPL" }, sources: new[] { "massive" });
+var created = await client.Orders.CreateAsync(accountId, order, options: new TradersPostRequestOptions
+{
+    Timeout = TimeSpan.FromSeconds(5),                                       // this call only, headers and body
+    IdempotencyKey = "signal-4711",                                          // the same as the idempotencyKey argument
+    Headers = { ["X-Trace"] = "abc" },                                       // extra request headers
+    OnResponse = info => Console.WriteLine($"{info.Status} {info.RequestId}"), // the final response, success or failure
+});
 ```
 
-A quote from an account carries `QuoteMessage.Source.Account`, a quote from a source carries `QuoteMessage.Source.SourceId` (and a null
-`Account`), and the state of a source is a `SourceStatusMessage`. If you subscribe to orders or positions (`StreamSubscription.Trading`)
-and the session has no trading endpoint (the token lacks `stream:trading`, or none of its accounts carries orders and positions), the
-stream ends with a `TradersPostStreamException` whose `Reason` is `MissingScope`; a token with only `stream:trading` and nothing that
-streams orders or positions is refused with `Code` `no_streamable_accounts`.
+`ListAllAsync` passes the options to every page request. There is no per-call retry option: the SDK never retries.
+
+## Dry runs
+
+An operation that changes something and can be previewed comes as two methods: `EnableAsync` does it and answers what
+it came to, and `PreviewEnableAsync` sends the same request as a dry run (`dry_run=true`), changes **nothing** and answers
+what the call would do. The API wraps a dry run as `{dry_run, result, preview}`; the SDK takes the member out for you, so a preview
+is a model of its own (such as `StrategyTogglePreview`), never an envelope you have to take apart. A preview needs the same scopes
+as the write. It changes nothing, so it takes no idempotency key.
+
+```csharp
+var preview = await client.Strategies.PreviewEnableAsync(strategyId);   // nothing changes
+var result = await client.Strategies.EnableAsync(strategyId);           // the write
+```
+
+An order previews the same way, and nothing is sent to the broker:
+
+```csharp
+var preview = await client.Orders.PreviewCreateAsync(accountId, order);   // what the order would do
+var created = await client.Orders.CreateAsync(accountId, order, idempotencyKey: "signal-4711");   // the order
+```
+
+A preview has no `idempotencyKey` parameter, and a key given in its per-call options is a `TradersPostInvalidArgumentException`: nothing is sent.
+
+[`examples/DryRunOrder/Program.cs`](examples/DryRunOrder/Program.cs) lists the strategies, then previews an order the way a program would, with the errors handled; CI compiles it.
+
+## Errors
+
+Every error of the SDK is a `TradersPostException`, the root of all of them. `TradersPostApiException` is an answer of the API, `TradersPostConnectionException` (with its `TradersPostTimeoutException`) is a call that got no answer, and `TradersPostConfigurationException` and `TradersPostInvalidArgumentException` are mistakes of the caller that are refused before anything is sent.
+
+API errors share the branch `TradersPostApiException`, with a subclass for each status in the table below; any other status is `TradersPostApiException` itself, so no refusal is lost. Connection, timeout, configuration and invalid-argument errors are outside that branch: nothing answered, or nothing was sent.
+
+| Status | Exception | When |
+|---|---|---|
+| 400 | `TradersPostBadRequestException` | the request is malformed (a cursor that is not one, a body that is not JSON) |
+| 401 | `TradersPostAuthenticationException` | the token is missing, wrong, expired or revoked |
+| 402 | `TradersPostPaymentRequiredException` | the plan does not include it |
+| 403 | `TradersPostPermissionException` | the token lacks a scope (`RequiredScopes` names them), or the account may not do this |
+| 404 | `TradersPostNotFoundException` | there is no such thing on this account |
+| 409 | `TradersPostConflictException` | the call conflicts with the state, or its `Idempotency-Key` is in use by a call still running (`idempotency_in_progress`) |
+| 422 | `TradersPostValidationException` | a value is refused: `Errors` lists each field and why; the list is empty when the whole request is refused (`order_refused`, `idempotency_key_reused`), so switch on the code |
+| 429 | `TradersPostRateLimitException` | too many requests; `RetryAfter` says how long the API asks to wait |
+| 5xx | `TradersPostServerException` | the API or a broker behind it failed |
+| any other (405, 410, 413, ...) | `TradersPostApiException` itself | a refusal without a kind of its own |
+| none | `TradersPostConnectionException` | no answer: refused, reset, DNS, TLS |
+| none | `TradersPostTimeoutException` (a `TradersPostConnectionException`) | the deadline passed, before the headers or while the body was read |
+| none | `TradersPostConfigurationException` | the client was built without a token, or with an option that cannot work: nothing was sent |
+| none | `TradersPostInvalidArgumentException` | an argument the client refuses before sending it: nothing was sent |
+
+```csharp
+try
+{
+    await client.Orders.CreateAsync(accountId, order);
+}
+catch (TradersPostValidationException error)
+{
+    foreach (var field in error.Errors)
+    {
+        Console.WriteLine($"{field.Field}: {field.Message}");
+    }
+}
+catch (TradersPostRateLimitException error)
+{
+    await Task.Delay(error.RetryAfter ?? TimeSpan.FromSeconds(1));
+}
+catch (TradersPostAuthenticationException)
+{
+    // the token is wrong or expired
+}
+catch (TradersPostApiException error)
+{
+    Console.WriteLine($"{error.Status} {error.Code} {error.Message} (request {error.RequestId})");
+}
+catch (TradersPostInvalidArgumentException error)
+{
+    // a mistake in the call, refused before anything was sent
+    Console.WriteLine($"{error.ParameterName}: {error.Message}");
+}
+catch (TradersPostException error)
+{
+    // no answer (a connection that failed or a timeout), or a configuration error
+    Console.WriteLine(error.Message);
+}
+```
+
+What an error holds (the status, the headers, the body and the problem only when the API answered):
+
+| Member | Holds |
+|---|---|
+| `Status` | the HTTP status |
+| `Code` | the API's stable problem code (`not_found`, `validation_failed`, `rate_limited`, ...): switch on it, not on the message |
+| `Message` | what happened in a sentence: the problem's `detail`, else its `title`. It never holds the body or the headers. |
+| `Problem` | the parsed `application/problem+json` body |
+| `RequestId` | the id to quote to TradersPost support (the problem's, else the `X-Request-Id` header) |
+| `RetryAfter` | how long the API asked to wait, from `Retry-After` as seconds or as an HTTP date (a `TimeSpan?`, null when the API sent no `Retry-After`) |
+| `Headers` | all the headers of the answer |
+| `Body` | the body of the answer exactly as it came |
+| `IdempotencyKey` | for a write, the `Idempotency-Key` it was sent with (yours, or the one the SDK made), also when no answer came; empty for a read |
+| `Retryable` | advice: whether sending the same call again is safe (below) |
+| `OutcomeUnknown` | whether a write may have been applied (below) |
+
+`Status`, `Code`, `Problem`, `RequestId`, `RetryAfter`, `Headers` and `Body` are on `TradersPostApiException`; `Retryable`, `OutcomeUnknown` and `IdempotencyKey` are on every `TradersPostException`. A `TradersPostConnectionException` has no `Status`, and the cause is in `InnerException`; a `TradersPostTimeoutException` is a call that took longer than `Timeout`. An answer that cannot be read is a `TradersPostApiException` with the code `invalid_response`.
+
+A mistake of the caller is an SDK error too, and is raised before anything is sent: a `TradersPostConfigurationException` for a client or a stream that cannot be made as configured (no token, a timeout that is not positive, `CaCertificateFile` together with an `HttpClient`, a gateway address that is not one, a `BaseBackoff` under a second), and a `TradersPostInvalidArgumentException` for an argument or per-call option the SDK refuses (an id that is not a UUID, a required argument that is null, a header the SDK owns, an idempotency key on a read or on a preview, a timeout that is not positive); `ParameterName` names the argument. Neither is a `TradersPostApiException`, and `Retryable` and `OutcomeUnknown` are false for both. Cancelling a call through its `CancellationToken` throws an `OperationCanceledException`, as usual.
+
+`retryable` is advice only: the SDK never retries a call, you decide. **`outcome_unknown`** is true only for a write that may have been applied and for which there is no definitive answer; [Retries and idempotency](#retries-and-idempotency) says when, and what to do then.
+
+## Retries and idempotency
+
+**The SDK never retries a call: handle a failure yourself.** One call is one request: no repeat, no backoff, no sleeping on `Retry-After`, and no
+option to turn retries on. Whether to repeat a call, when and how many times is yours to decide. A timeout, a `429`, a `5xx` or a lost connection
+fails the call at once with an error (`TradersPostException`), and it holds what you need to decide (see [Errors](#errors)). A call you cancel through its `CancellationToken` throws an `OperationCanceledException`. The timeout covers
+the whole answer, headers and body.
+
+Every write (`POST`, `PUT`, `PATCH`, `DELETE`) carries an `Idempotency-Key`: a random UUID for each call, or yours (`idempotencyKey:` on the call). The error of a
+failed write names the key it was sent with (`error.IdempotencyKey`). To repeat a write, send it again with the **same** key: the API answers the first
+result if the call was applied and applies it once if not, so nothing is done twice. A new key is a new call. The API keeps a key for 24 hours and answers a
+repeated key with the first result and the header `Idempotent-Replayed: true`. A call that failed before anything was applied does not use its key up. When
+the answer says the key is kept (`Idempotency-Key-Kept: true`) the call may have been applied: the same key is refused with a `409`
+`idempotency_in_progress` until the first call is settled, so read the state first. A missed order is better than a duplicate one.
+
+```csharp
+var key = "signal-4711";   // the same on every attempt of this order
+
+try
+{
+    await client.Orders.CreateAsync(accountId, order, idempotencyKey: key);
+}
+catch (TradersPostRateLimitException ex)
+{
+    // 429: nothing was done. Wait what the API asks, then repeat with the same key.
+    await Task.Delay(ex.RetryAfter ?? TimeSpan.FromSeconds(1));
+    await client.Orders.CreateAsync(accountId, order, idempotencyKey: ex.IdempotencyKey);
+}
+catch (TradersPostConnectionException ex)
+{
+    // No answer: the order may exist. The same key makes the repeat safe.
+    await client.Orders.CreateAsync(accountId, order, idempotencyKey: ex.IdempotencyKey);
+}
+```
+
+`Retryable` is **advice only**, and the SDK never acts on it. It is true only where repeating the same call (a write: with the same idempotency key)
+is safe:
+
+- A read: after a `429`, `502`, `503` or `504`, and when no answer came (a timeout included).
+- A write: only after a `429`, after a `503` that carries `Retry-After` and does not say `outcome_unknown` or `Idempotency-Key-Kept: true`, and after a
+  connection that failed before the request was sent (host not found, connection refused).
+- A write that reaches a broker (placing, modifying or cancelling an order, cancelling all orders, closing a position, closing all positions, and the
+  previews of them): only after a `429` (the API's own rate limit, nothing reached the broker) or a connection that failed before the request was sent,
+  never after a `503`.
+- It is false for a write after a bare `502`, `503` or `504`, a timeout, a lost connection or a body that stalled (it may have been applied: read the
+  state, then decide), and for every other `4xx`.
+
+`OutcomeUnknown` is true only for a **write** that may have been applied, with no definitive answer: a timeout, a lost connection or a stalled body
+after the request was sent, a `408`, a bare `502`, `503` or `504` (a `503` without `Retry-After`, or one that says `outcome_unknown` or
+`Idempotency-Key-Kept: true`); a `500` or any other `5xx` never counts on its own for a write that does not reach a broker. For a write that reaches a broker (the list above) any `5xx` (`500`, `502`, `503` with or without `Retry-After`, `504`)
+and a `408` leave the outcome unknown, whatever `Retry-After` or the body say: the API cannot tell whether the order reached the broker. It is never true for
+a read, for a `429`, for a `4xx` other than `408`, or for a failure before the request was sent, and never together with the advice to retry. **When the
+outcome is unknown the call may have been applied: read the state, or repeat it with the same idempotency key; never repeat it with a new key.**
+A `409` `idempotency_in_progress` on that repeat means the first call is not settled yet: read the state, or ask again later with the same key.
+
+> **Orders: pass a stable `idempotencyKey`.** A write without one gets a random key **per call**. If *your* code calls `CreateAsync` again after a
+> timeout, a crash, a restart or a redelivered message, that is a new call with a new key, and the order is placed twice. For an order create, modify or
+> close, pass a key you choose from what the call is for (a signal id, an id of your own), the same on every attempt: the API answers the repeat with the
+> first answer. Set `TradersPostClientOptions.RequireIdempotencyKey = true` and a write without a key of yours is refused with a `TradersPostInvalidArgumentException` before
+> anything is sent (a preview is exempt).
+
+## The HTTP answer
+
+A call answers the model, not the HTTP response. To read how the API answered (the status, the headers such as the rate limit, the request id to quote when you ask for help, and whether a repeated write was answered from its saved result by its `Idempotency-Key`), call the `...WithResponseAsync` twin every method has:
+
+```csharp
+var created = await client.Orders.CreateWithResponseAsync(accountId, order);
+Console.WriteLine($"{created.Status} {created.RequestId} {created.IdempotentReplayed}");
+```
+
+It answers `Data` (what the plain method answers), `Status`, `RequestId`, `IdempotentReplayed` (the write was answered from an earlier call with the same `Idempotency-Key`), `RateLimitRemaining` and `Header("name")`.
+
+A call that fails gives you an error that carries the status, the headers and the request id (see Errors).
+
+## Decimals
+
+Money, quantities and prices are decimal strings on the wire and stay strings in every answer, so no digit is rounded or lost (`"190.45"`). The API takes a plain decimal in a request: digits, an optional minus sign and a fraction, no exponent. On an input you may set the string, or the `decimal` beside it: every amount (`Quantity`, `LimitPrice`, ...) of an input has a `QuantityDecimal`, `LimitPriceDecimal`, ... that writes the exact plain decimal string (never scientific notation, a negative zero as `0`) and, read, parses it.
+
+Do not build an amount from a binary float: `0.1 + 0.2` is not `0.3`.
+
+```csharp
+var limitOrder = new CreateOrderInput(symbol: "AAPL", side: OrderSide.Buy, orderType: OrderType.Limit)
+{
+    QuantityDecimal = 10.5m,       // sent as "10.5"
+    LimitPriceDecimal = 190.45m,   // sent as "190.45"
+};
+```
+
+## Streaming
+
+Streaming gives you real-time **quotes, orders and positions** over WebSockets, as typed messages. It speaks the protocol of the
+[streaming guide](https://docs.traderspost.io/docs/developer-resources/public-api-streaming), and a stream only reads: it never places,
+changes or cancels an order. Decimals are strings, as everywhere in the SDK.
+
+The API has two endpoints, one for market data and one for trading, and the token needs the scope of each one you use:
+
+| Endpoint | Carries | Scope |
+|---|---|---|
+| market | `quotes` | `stream:market` |
+| trading | `orders` and `positions` | `stream:trading` |
+
+A **session** (`POST /v1/streaming/sessions`) lists the endpoints your token may use with one single-use **ticket** for each, the
+`accounts` it can carry (with the `channels` each may receive) and the `limits` of your plan. The SDK opens a session for every connection,
+connects each socket with its ticket, subscribes, and opens only the sockets your subscriptions need: quotes use the market endpoint,
+orders and positions the trading endpoint. A plan allows a few connections for each endpoint (the `limits` of the session say how many), and
+a newer connection beyond that closes the oldest with `4409`.
+
+`client.OpenStream(options)` streams over the platform `ClientWebSocket`: no extra package. It opens one socket per endpoint your subscriptions need: quotes use the market endpoint, and the loop just reads typed messages.
 
 ```csharp
 using TradersPost;
@@ -243,12 +451,12 @@ using TradersPost.Streaming;
 using var cancellation = new CancellationTokenSource();
 Console.CancelKeyPress += (_, args) => { args.Cancel = true; cancellation.Cancel(); };
 
-using var client = new TradersPostClient();   // the token comes from TRADERSPOST_TOKEN
+// The token is read from the TRADERSPOST_TOKEN environment variable and needs the stream:market scope.
+using var client = new TradersPostClient();
 
 var quotes = StreamSubscription.Quotes(new[] { "AAPL", "BTC-USD" }, minInterval: TimeSpan.FromMilliseconds(250));
-var trading = StreamSubscription.Trading(orders: true, positions: true);
 
-await using var stream = client.OpenStream(new StreamOptions { Subscriptions = { quotes, trading } });
+await using var stream = client.OpenStream(new StreamOptions { Subscriptions = { quotes } });
 
 try
 {
@@ -259,38 +467,207 @@ try
             case QuoteMessage quote:
                 Console.WriteLine($"{quote.Data.Symbol} {quote.Data.Bid} / {quote.Data.Ask}");
                 break;
-            case OrderMessage update:
-                Console.WriteLine($"order {update.Data.Id} {update.Event}");
-                break;
-            case SnapshotMessage snapshot:
-                Console.WriteLine($"{snapshot.Stream}: {snapshot.Orders.Count + snapshot.Positions.Count} items ({snapshot.Reason})");
-                break;
-            case ClosedMessage closed:
-                Console.WriteLine($"socket closed with {closed.Code}, reconnecting: {closed.Reconnecting}");
-                break;
-            case UnknownMessage unknown:
-                Console.WriteLine($"not understood: {unknown.Type} {unknown.Problem}");
+            case ClosedMessage closed when closed.Reconnecting:
+                Console.WriteLine($"reconnecting in {closed.Delay.TotalSeconds:0.0} seconds");
                 break;
         }
     }
 }
+catch (TradersPostStreamException error)
+{
+    Console.WriteLine($"the stream ended: {error.Reason} {error.Message}");
+    throw;
+}
 catch (OperationCanceledException)
 {
 }
+```
+
+Orders and positions arrive on the trading endpoint, a snapshot first and then each change as it happens (the token needs `stream:trading`):
+
+```csharp
+using TradersPost;
+using TradersPost.Streaming;
+
+using var cancellation = new CancellationTokenSource();
+Console.CancelKeyPress += (_, args) => { args.Cancel = true; cancellation.Cancel(); };
+
+// The token is read from the TRADERSPOST_TOKEN environment variable and needs the stream:trading scope.
+using var client = new TradersPostClient();
+
+// Orders and positions arrive on the trading endpoint: a snapshot first, then each change as it happens.
+await using var stream = client.OpenStream(new StreamOptions { Subscriptions = { StreamSubscription.Trading(orders: true, positions: true) } });
+
+try
+{
+    await foreach (var message in stream.ReadAllAsync(cancellation.Token))
+    {
+        switch (message)
+        {
+            case SnapshotMessage snapshot:
+                Console.WriteLine($"snapshot of {snapshot.Orders.Count} orders and {snapshot.Positions.Count} positions ({snapshot.Reason})");
+                break;
+            case OrderMessage update:
+                Console.WriteLine($"{update.Event} {update.Data.Symbol} {update.Data.Status} {update.Data.FilledQuantity}");
+                break;
+            case PositionMessage position:
+                Console.WriteLine($"position {position.Data.Symbol} {position.Data.Quantity}");
+                break;
+            case ClosedMessage closed:
+                // The stream reconnects by itself and sends a new snapshot: replace what you hold.
+                Console.WriteLine($"socket closed with {closed.Code}, reconnecting: {closed.Reconnecting}");
+                break;
+        }
+    }
+}
 catch (TradersPostStreamException error)
 {
-    Console.WriteLine($"the stream ended: {error.Reason} {error.Code} (retryable: {error.Retryable})");
+    // A refusal that repeating cannot change: the token lost its scope, or the session was refused.
+    Console.WriteLine($"the stream ended: {error.Reason} {error.CloseCode} {error.Message}");
+    throw;
+}
+catch (OperationCanceledException)
+{
 }
 ```
 
-`ReadAllAsync` is an `IAsyncEnumerable<StreamMessage>`: the messages arrive in order and the sequence ends when the stream is
-disposed, when every endpoint has ended, or with a `TradersPostStreamException` (below). Cancelling the token you pass ends your loop;
-dispose the stream to close the sockets. A message type or a field this version does not know is an `UnknownMessage` (or ignored), never
-an error; `Raw` on any message is the whole JSON. Decimals stay strings, as in REST.
+`ReadAllAsync` is an `IAsyncEnumerable<StreamMessage>`: the messages arrive in order and the sequence ends when the stream is disposed, when every endpoint has ended, or with a `TradersPostStreamException` (see the close codes below). Cancelling the token you pass ends your loop; dispose the stream to close the sockets. A message type or a field this version does not know is an `UnknownMessage` (or ignored), never an error; `Raw` on any message is the whole JSON. Types such as `OrderEvent` and `StreamState` are open: a value this version does not know is kept in `.Value` and `IsKnown` is false.
 
-A message of a known type that cannot be read (an `order`, `position`, `snapshot` or `account.status` with no valid account:
-`connection_account_id`, `mode` and `broker_slug` are all required, or a frame that is not JSON) is delivered as an `UnknownMessage` whose
-`Problem` says why, never as a message with empty ids.
+A message of a known type that cannot be read (an `order`, `position`, `snapshot` or `account.status` with no valid account: `connection_account_id`, `mode` and `broker_slug` are all required, or a frame that is not JSON) is delivered as an `UnknownMessage` whose `Problem` says why, never as a message with empty ids.
+
+### Subscriptions
+
+A subscription names what to watch:
+
+- `quotes` take `symbols`, and optionally `minInterval`: at most one quote of a symbol in that many milliseconds (the latest one).
+- `orders` and `positions` take the `accounts` to follow, and can be narrowed by asset class and, for orders, by event.
+- `accounts` is `"all"` (the default, accounts added later included) or a list of connection account ids.
+- `sources` are TradersPost's own market data feeds (`massive`, `traderspost`: the `hello` lists them) for `quotes`. They are not accounts,
+  they need no account at all, and naming only `sources` leaves `accounts` out.
+
+Every subscription is sent again after each reconnect, so you subscribe once. A subscription over the limits of your plan is refused.
+
+`StreamSubscription.Quotes(symbols, minInterval: ...)` and `StreamSubscription.Trading(orders: true, positions: true)` build one, and `StreamOptions.Subscriptions` holds them. Change what you receive while it runs with `stream.ModifyAsync(quotes, addSymbols: new[] { "MSFT" })`, `stream.SubscribeAsync`, `stream.UnsubscribeAsync` and `stream.ResyncAsync` (after a gap in `Seq`).
+
+### TradersPost Paper accounts
+
+A TradersPost Paper account is an account like any other, and it **streams quotes only**: its `channels` are `["quotes"]`, there is no
+orders or positions stream for it, and naming it for them is refused by the gateway with `insufficient_scope`. A token whose only streamable
+account is a Paper account (with `stream:market`) therefore gets a **market-only session**: the market endpoint, no trading endpoint. Its
+quotes arrive tagged with the Paper account's id, for `accounts` `"all"` or for its id. `sources` stay available to name TradersPost's own
+feeds. For orders and positions, stream a broker account that carries them (a broker's own paper account works), or poll the REST API
+for the Paper account.
+
+A subscription to orders or positions on a session with no trading endpoint (the token lacks `stream:trading`, or none of its accounts
+carries orders and positions) is never retried: the stream ends at once, without connecting, with an error that says the session has no
+trading endpoint. A token with only `stream:trading` and no account that streams orders or positions has no session at all: the API
+answers `422` `no_streamable_accounts`.
+
+`StreamSubscription.Quotes(new[] { "AAPL" })` (accounts `all`) delivers quotes tagged with the Paper account, and `HelloMessage.Accounts` lists it with the `quotes` channel. `sources` name TradersPost's own feeds (the ids `HelloMessage.Sources` lists, such as `massive`); naming only `sources` leaves the accounts out:
+
+```csharp
+var paperQuotes = StreamSubscription.Quotes(new[] { "AAPL" });
+var feedQuotes = StreamSubscription.Quotes(new[] { "AAPL" }, sources: new[] { "massive" });
+```
+
+A quote from an account carries `QuoteMessage.Source.Account`, a quote from a source carries `QuoteMessage.Source.SourceId` (and a null `Account`), and the state of a source is a `SourceStatusMessage`. A token with no connection at all also gets a market-only session. If you subscribe to orders or positions (`StreamSubscription.Trading`) and the session has no trading endpoint, the stream ends with a `TradersPostStreamException` whose `Reason` is `MissingScope`; a token with only `stream:trading` and nothing that streams orders or positions is refused with `Code` `no_streamable_accounts` (the API answered 422). Poll over REST for a Paper account's orders and positions.
+
+### Staying connected
+
+You read messages; the stream does the rest, for each socket on its own:
+
+- **A new session for every connection**, because a ticket works once. It connects with the subprotocol `traderspost.v1` and the ticket,
+  waits for `hello`, and subscribes. The market and the trading socket that connect together share one session request (it holds a ticket
+  for each endpoint); a reconnect always opens a session of its own.
+- **It notices a dead connection**: a `ping` every 20 seconds, and 60 seconds with nothing received end the socket and reconnect.
+- **It renews the session** (about 15 minutes long) with `reauthorize` three minutes before it ends, using a new session's ticket, without
+  dropping the socket. A renewal that fails is not asked again at once: the socket ends with its session and the reconnect opens the next.
+- **It reconnects with a back-off**: before attempt `n` it waits `min(30 s, 1 s * 2^n)` plus up to a second of jitter, and starts again
+  from the first wait only after a connection stayed up for 30 seconds. It never waits less than one second, even after a clean
+  close, a `goodbye` of 0 ms or a `Retry-After` of 0, so a server that closes at once cannot make a tight loop. `goodbye.reconnect_after_ms`
+  (with jitter) and the `Retry-After` of a refused session or handshake (seconds or a date, honored in full up to an hour) can only make the
+  wait longer. Closing the stream ends a wait at once.
+- **It tells you what it does**: every SDK reports a reconnect in its own messages, so a stream that cannot connect is never silent.
+
+Delivery is at most once and there is no replay. After every reconnect the trading stream begins with new **snapshots** of orders and
+positions: replace what you hold with a snapshot, do not merge it (a large state arrives in chunks that share a `seq`). Quotes have no
+snapshots: the next quote replaces the last. Each order and position event carries a `seq` that rises by one for each account and stream,
+so a `seq` that skips means you missed something: ask for new snapshots.
+
+Each close is reported as a `ClosedMessage` (`Code`, `Reconnecting`). The back-off is `BaseBackoff` (1 s, the least wait: a shorter one is a `TradersPostConfigurationException`), doubling up to `MaxBackoff`, starting over after a connection stayed up for `StableAfter`. One session request opens the tickets of both endpoints, so a connect (or a renewal) of the market and trading sockets together costs one request; a failed renewal waits before it is tried again. After a gap in `Seq`, `ResyncAsync` asks for new snapshots.
+
+### Close codes and refusals
+
+| Close | Means | The stream |
+|---|---|---|
+| `4403` | access removed (a revoked token, a lost scope) | stops with an error, no retry |
+| `4400` | protocol error | stops with an error, no retry |
+| `4410` | idle: nothing subscribed, or no ping answered | ends that endpoint for good |
+| `4409` | a newer connection of yours replaced this one | ends that endpoint, unless you ask to reconnect: two programs that share a token would otherwise replace each other for ever |
+| any other (`1006`, `4401`, `4408`, `4429`, `4500`, `4503`, `4509`...) | the connection ended | reconnects with the back-off, new session |
+
+A session the API refuses with any 4xx but 408 and 429 (a revoked token, a missing scope, streaming not enabled, no streamable account),
+and a WebSocket handshake refused with such a 4xx, end the stream with that error: asking again gets the same answer. A 429, a 5xx, a
+refused connection and a lost one are waited out and tried again. The one exception is a handshake refused with `401` (an expired or used
+ticket): it gets one more try with a fresh session, a second `401` in a row ends the stream, and a connection that reached `hello` gives the
+retry back.
+
+A stream ends with a `TradersPostStreamException` only when retrying cannot help. Branch on `Reason` or on `Code`, not on the message:
+
+| `Reason` | `Code` | When | What to do |
+|---|---|---|---|
+| `SessionRefused` | the `code` of the API's problem: `no_streamable_accounts`, `streaming_not_available`, `insufficient_scope`... | the API refused the session (400, 401, 402, 403, 404, 422); `Status` and `RequestId` tell which | Fix the token, the plan or the account |
+| `MissingScope` | `missing_scope` | the session has no endpoint for what you subscribed to (no market endpoint: the token lacks `stream:market`; no trading endpoint: it lacks `stream:trading` or none of its accounts carries orders and positions, as with TradersPost Paper) | Give the token the scope, connect a broker account that streams orders (a broker's own paper account works), or poll over REST |
+| `AccessRemoved` | `access_removed` | the socket closed with 4403: the token was revoked or lost its scope | Make a new token |
+| `ProtocolError` | `protocol_error` | the socket closed with 4400 | A bug in the client: report it |
+| `HandshakeRefused` | `handshake_refused` | the gateway refused the WebSocket upgrade with an HTTP 4xx (`Status`) | Fix the cause (token, scope, address), then open a new stream |
+
+`CloseCode` has the 4403 or 4400. A `TradersPostStreamException` is a `TradersPostException`, and its `Retryable` is `false` for all of them: everything that can pass is already retried by the stream, with a
+back-off and jitter, for as long as it is open: a 429 or a 5xx when a session is opened (waiting its `Retry-After`; any other 4xx except 408 and 429 ends the stream at once, and so does a handshake the gateway refuses with an HTTP 4xx, except that a 401 gets one more try with a fresh session: a second 401 in a row ends it, and a connection that reached `hello` gives the next 401 its retry again), a connection that fails, and every close code
+except 4403, 4400, 4410 (idle: that endpoint ends) and 4409 (replaced by a newer connection of the same credential: that endpoint ends
+unless `ReconnectWhenReplaced` is set). So the exception is terminal for that stream, and an unattended program must **open a new stream**
+after it (and, for a `SessionRefused`, after the cause is fixed), for instance from a loop that waits between attempts:
+
+```csharp
+while (!cancellation.IsCancellationRequested)
+{
+    await using var stream = client.OpenStream(new StreamOptions { Subscriptions = { StreamSubscription.Trading() } });
+
+    try
+    {
+        await foreach (var message in stream.ReadAllAsync(cancellation.Token))
+        {
+            Console.WriteLine(message.Type);
+        }
+    }
+    catch (TradersPostStreamException error)
+    {
+        Console.WriteLine($"{error.Code}: {error.Message}");   // log it, page someone, fix the cause
+    }
+    catch (OperationCanceledException)
+    {
+        break;
+    }
+
+    await Task.Delay(TimeSpan.FromMinutes(1), cancellation.Token);   // do not hammer an API that keeps refusing
+}
+```
+
+### Slow readers
+
+Quotes are conflated by design: you get the latest quote of a symbol, not every tick (ticks of one symbol within about 16 ms arrive as the
+latest, and `minInterval` paces them further). Between the socket and your code there is a bounded queue of 1024 messages.
+Orders, positions and snapshots are never dropped silently. A reader that stays far behind is handled by the server, which sends only the latest quote
+of each symbol and, at a backlog of about 2 MiB, closes the socket with `4509`; the stream reconnects and the snapshots bring you up to date.
+
+`QueueCapacity` is the length of the queue (1024 by default). When it is full the stream stops reading the socket (nothing is lost; the server closes a socket that stays behind and the stream reconnects). Set `Backpressure = StreamBackpressure.DropOldest` to drop the oldest message instead.
+
+### Closing
+
+Close the stream when you are done: it closes the sockets with `1000`, ends every wait and releases its tasks or threads. Closing it twice
+is safe. A ticket or a token is never written to an error message, a message or a log.
+
+Dispose the stream (`await using`) to close the sockets; cancelling the token you pass to `ReadAllAsync` ends your loop.
 
 ### The messages as C# objects
 
@@ -331,54 +708,11 @@ switch (message)
 }
 ```
 
-### When the stream ends
-
-A stream ends with a `TradersPostStreamException` only when retrying cannot help. Branch on `Reason` or on `Code`, not on the message:
-
-| `Reason` | `Code` | When | What to do |
-|---|---|---|---|
-| `SessionRefused` | the `code` of the API's problem: `no_streamable_accounts`, `streaming_not_available`, `insufficient_scope`... | the API refused the session (400, 401, 402, 403, 404, 422); `Status` and `RequestId` tell which | Fix the token, the plan or the account |
-| `MissingScope` | `missing_scope` | the session has no endpoint for what you subscribed to (no market endpoint: the token lacks `stream:market`; no trading endpoint: it lacks `stream:trading` or none of its accounts carries orders and positions, as with TradersPost Paper) | Give the token the scope, connect a broker account that streams orders (a broker's own paper account works), or poll over REST |
-| `AccessRemoved` | `access_removed` | the socket closed with 4403: the token was revoked or lost its scope | Make a new token |
-| `ProtocolError` | `protocol_error` | the socket closed with 4400 | A bug in the client: report it |
-| `HandshakeRefused` | `handshake_refused` | the gateway refused the WebSocket upgrade with an HTTP 4xx (`Status`) | Fix the cause (token, scope, address), then open a new stream |
-
-`CloseCode` has the 4403 or 4400. `Retryable` is `false` for all of them: everything that can pass is already retried by the stream, with a
-back-off and jitter, for as long as it is open: a 429 or a 5xx when a session is opened (waiting its `Retry-After`; any other 4xx except 408 and 429 ends the stream at once, and so does a handshake the gateway refuses with an HTTP 4xx, except that a 401 gets one more try with a fresh session: a second 401 in a row ends it, and a connection that reached `hello` gives the next 401 its retry again), a connection that fails, and every close code
-except 4403, 4400, 4410 (idle: that endpoint ends) and 4409 (replaced by a newer connection of the same credential: that endpoint ends
-unless `ReconnectWhenReplaced` is set). So the exception is terminal for that stream, and an unattended program must **open a new stream**
-after it (and, for a `SessionRefused`, after the cause is fixed), for instance from a loop that waits between attempts:
-
-```csharp
-while (!cancellation.IsCancellationRequested)
-{
-    await using var stream = client.OpenStream(new StreamOptions { Subscriptions = { StreamSubscription.Trading() } });
-
-    try
-    {
-        await foreach (var message in stream.ReadAllAsync(cancellation.Token))
-        {
-            Console.WriteLine(message.Type);
-        }
-    }
-    catch (TradersPostStreamException error)
-    {
-        Console.WriteLine($"{error.Code}: {error.Message}");   // log it, page someone, fix the cause
-    }
-    catch (OperationCanceledException)
-    {
-        break;
-    }
-
-    await Task.Delay(TimeSpan.FromMinutes(1), cancellation.Token);   // do not hammer an API that keeps refusing
-}
-```
-
 ### Another host, and your own certificate authority
 
 By default the stream connects to the address the API's session names. `StreamOptions.GatewayUri` makes it connect to another host
 (a gateway behind your own proxy, a local or staging stack): its scheme (`wss` or `ws`; `https` and `http` mean the same), host and port
-replace those of the session's address, and the path stays. It is never read from the environment (a stray variable could send a ticket to another host): set the option yourself. Only a scheme, host and port are accepted: an address with a path, query, fragment or credentials, or another scheme, throws an `ArgumentException` when the stream is made. `StreamOptions.ConfigureWebSocket` sets up the `ClientWebSocketOptions` of every
+replace those of the session's address, and a path on it (`https://proxy.example/tp`) is kept in front of the session's own path, as the path of `BaseUrl` is for the REST calls (a slash at its end makes no double slash: the stream reaches `/tp/stream/market`). It is never read from the environment (a stray variable could send a ticket to another host): set the option yourself. An address with a query, fragment or credentials, or another scheme, throws a `TradersPostConfigurationException` when the stream is made. `StreamOptions.ConfigureWebSocket` sets up the `ClientWebSocketOptions` of every
 connection: a proxy, client certificates, or a certificate check. To trust a certificate authority of your own for both transports, make
 one callback with `TradersPostTls.TrustCertificateAuthority` (it accepts a chain that ends at the authority in the PEM file, and still refuses a wrong
 host name or an expired certificate) and give it to the `HttpClient` of the client and to the stream:
@@ -399,133 +733,24 @@ options.Subscriptions.Add(StreamSubscription.Quotes(new[] { "AAPL" }));
 await using var stream = client.OpenStream(options);
 ```
 
-Close codes: `4403` (access removed) and `4400` (a protocol error) end the stream with a `TradersPostStreamException`; `4410`
-(idle) ends that endpoint; `4409` (a newer connection of the same credential replaced this one) ends that endpoint unless you set
-`ReconnectWhenReplaced`; every other close, including `4401`, `4408`, `4429`, `4500`, `4503` and `4509`, reconnects. Each close is a
-`ClosedMessage` with the code and whether the stream will reconnect. At most two connections per endpoint can be open for one
-credential.
-
-Change what you receive while it runs with `stream.ModifyAsync(quotes, addSymbols: new[] { "MSFT" })`, `stream.SubscribeAsync`,
-`stream.UnsubscribeAsync` and `stream.ResyncAsync` (after a gap in `Seq`). If the reader is slower than the server, the stream stops
-reading the socket once `QueueCapacity` messages wait (nothing is lost; the server closes a socket that stays behind and the stream
-reconnects); set `Backpressure = StreamBackpressure.DropOldest` to drop the oldest message instead. Types such as `OrderEvent` and
-`StreamState` are open: a value this version does not know is kept in `.Value` and `IsKnown` is false.
-
-One session request opens the tickets of both endpoints, so a connect (or a renewal) of the market and trading sockets together costs one request; a failed renewal waits before it is tried again.
+### Tests
 
 For tests, pass `StreamOptions.SocketFactory` (an `IStreamSocket`) and `StreamOptions.TimeProvider`: no network and no waiting.
-The stream never writes a ticket or a token to a log or an exception message.
-
-## Dry runs
-
-Operations that change something can be previewed first. Each has two methods: `EnableAsync` does it and answers what was
-written, `PreviewEnableAsync` changes nothing and answers what would happen:
-
-```csharp
-var preview = await client.Orders.PreviewCreateAsync(accountId, order);   // nothing is sent to the broker
-var created = await client.Orders.CreateAsync(accountId, order, idempotencyKey: "signal-4711");   // the order
-```
-
-## Errors
-
-Every call that does not succeed throws a `TradersPostException`, the root of all of them. There are two branches. `TradersPostApiException` is an answer of
-the API, with `Status` (the HTTP status), `Code` (the stable `code` of the problem: `not_found`, `validation_failed`, `rate_limited`...), `Message` (the
-`detail` of the problem, never the body or the headers), `Problem` (the parsed `application/problem+json`), `RequestId` (give it to support), `RetryAfter`
-(a `TimeSpan?`, null when the API sent no `Retry-After`), all the `Headers` and the raw `Body`. `TradersPostConnectionException` (and its
-`TradersPostTimeoutException`) is a call that got no answer: it has no `Status`, and the cause is in `InnerException`. Every one of them has `Retryable`
-(advice only: the SDK never retries), `OutcomeUnknown` and, for a write, `IdempotencyKey` (see below). A bad argument or option is an
-`ArgumentException`, never one of these. A subclass of the API branch names the kind; a status without a subclass (405, 410...) is a `TradersPostApiException`:
-
-| Exception | When |
-|---|---|
-| `TradersPostBadRequestException` | 400: a cursor that is not one (`invalid_cursor`), a body that is not JSON |
-| `TradersPostAuthenticationException` | 401: the token is missing, wrong or expired |
-| `TradersPostPaymentRequiredException` | 402: the plan does not include the API or the feature |
-| `TradersPostPermissionException` | 403: the token lacks a scope (`RequiredScopes` names them) or the account may not do it |
-| `TradersPostNotFoundException` | 404 |
-| `TradersPostConflictException` | 409 |
-| `TradersPostValidationException` | 422; `Errors` lists each `Field` and `Message` |
-| `TradersPostRateLimitException` | 429; `RetryAfter` is how long to wait |
-| `TradersPostServerException` | 5xx |
-| `TradersPostConnectionException` | no answer (not an API exception); `TradersPostTimeoutException` when it took longer than `Timeout` |
-
-```csharp
-try
-{
-    await client.Orders.CreateAsync(accountId, order);
-}
-catch (TradersPostValidationException error)
-{
-    foreach (var field in error.Errors)
-    {
-        Console.WriteLine($"{field.Field}: {field.Message}");
-    }
-}
-catch (TradersPostRateLimitException error)
-{
-    await Task.Delay(error.RetryAfter ?? TimeSpan.FromSeconds(1));
-}
-catch (TradersPostAuthenticationException)
-{
-    // the token is wrong or expired
-}
-catch (TradersPostApiException error)
-{
-    Console.WriteLine($"{error.Status} {error.Code} {error.Message} (request {error.RequestId})");
-}
-catch (TradersPostException error)
-{
-    // no answer: a connection that failed or a timeout
-    Console.WriteLine(error.Message);
-}
-```
-
-Cancelling a call through its `CancellationToken` throws an `OperationCanceledException`, as usual.
-
-## Retries and idempotency
-
-**The SDK never retries a call: handle a failure yourself.** Every call is sent once. When it fails you get the exception with everything needed to decide:
-`Status`, `Code`, `Message`, the parsed `Problem` and the raw `Body`, `RequestId`, all the response `Headers`, `RetryAfter` (the `Retry-After` header as a
-`TimeSpan`, from seconds or an HTTP date; null when the API sent none) and, for a write, the `IdempotencyKey` it was sent with. The `Timeout` covers the
-answer and its body; a call you cancel through its `CancellationToken` throws an `OperationCanceledException`.
-
-> **Orders: pass a stable `idempotencyKey`.** A write without one gets a random key **per call**. If *your* code calls `CreateAsync` again after a
-> timeout, a crash, a restart or a redelivered message, that is a new call with a new key, and the order is placed twice. For an order create, modify or
-> close, pass a key you choose from what the call is for (a signal id, an id of your own), the same on every attempt: the API answers the repeat with the
-> first answer. A failed write carries the key it used in `error.IdempotencyKey`. Set `TradersPostClientOptions.RequireIdempotencyKey = true` and a
-> write without a key of yours is refused with an `ArgumentException` before anything is sent (a preview is exempt).
-
-```csharp
-var key = "signal-4711";   // the same on every attempt of this order
-
-try
-{
-    await client.Orders.CreateAsync(accountId, order, idempotencyKey: key);
-}
-catch (TradersPostRateLimitException ex)
-{
-    // 429: nothing was done. Wait what the API asks, then repeat with the same key.
-    await Task.Delay(ex.RetryAfter ?? TimeSpan.FromSeconds(1));
-    await client.Orders.CreateAsync(accountId, order, idempotencyKey: ex.IdempotencyKey);
-}
-catch (TradersPostConnectionException ex)
-{
-    // No answer: the order may exist. The same key makes the repeat safe.
-    await client.Orders.CreateAsync(accountId, order, idempotencyKey: ex.IdempotencyKey);
-}
-```
-
-When `outcome_unknown` is true the call may have been applied: read the state, or repeat it with the same idempotency key; never repeat it with a new key. `OutcomeUnknown` is true only for a write with no definitive answer (a timeout or lost connection after the request was sent, a stalled body, a 408, a bare 502, 503 or 504, and, for an order or position write, any 5xx or 408); it is never true together with `Retryable`.
-
-`Retryable` on an exception is **advice only**, from one rule: true for a read after a 429, 502, 503, 504 or no answer (a timeout included); for a write only
-after a 429, a 503 with `Retry-After` (not `outcome_unknown`, not `Idempotency-Key-Kept: true`) or a connection that failed before the request was sent; for
-an order or position write only after a 429 or a failure before the request was sent. It is false for a write after a bare 502, 503 or 504, a timeout, a
-reset or a stalled body, and for every other 4xx. False on a write means "do not repeat it as a new call": repeat it with the same key, or read the state first.
 
 ## Testing your code
 
-Depend on `ITradersPostClient` (and the resource interfaces it returns, such as `IStrategiesResource`) and give the code a double: no
-network is involved. This example uses [NSubstitute](https://nsubstitute.github.io); any mocking library does.
+Code that uses the SDK is tested without a network, at one of two levels:
+
+- **Put a double in place of the client**, or of the one group of calls your code uses, and the test decides what each call answers.
+- **Keep the real client and replace its transport**: give the client an `HttpClient` with a stub `HttpMessageHandler` through `TradersPostClientOptions.HttpClient`. The SDK's own code (decoding, errors, `retryable`, `outcome_unknown`) then
+  runs against the answers you script, and nothing leaves the process.
+
+Whichever you use, a good test double never reaches the network (a test needs no real token: any non-empty string builds a client); answers the
+calls the test scripted and fails on any other, so a test never reaches the network by accident; and can answer a call with a failure built the way the
+SDK builds one (a status, a code, `retry after`, the `retryable` and `outcome_unknown` advice), so the code that handles a failure is tested too. The SDK never retries, so a scripted failure is one call: a test of your own retry counts the calls itself.
+
+Depend on `ITradersPostClient` (and the resource interfaces it returns, such as `IStrategiesResource`) and give the code a double. This example uses
+[NSubstitute](https://nsubstitute.github.io); any mocking library does.
 
 ```csharp
 public class Portfolio
@@ -547,16 +772,32 @@ account.GetAsync(Arg.Any<CancellationToken>()).Returns(new AccountDetails("1", "
 Assert.Equal("Test Account", await new Portfolio(fake).AccountNameAsync());
 ```
 
-To test the client itself, give it an `HttpClient` with a stub `HttpMessageHandler` through `TradersPostClientOptions.HttpClient`.
+## Safe trading
+
+- **Preview a write before you send it.** An operation that can be previewed has a `preview` twin that changes nothing and answers
+  what the write would do (`PreviewCreateAsync` next to `CreateAsync`); see [Dry runs](#dry-runs).
+- **Send your own idempotency key on every order you may repeat.** Every write carries an `Idempotency-Key`: a random one the client
+  makes, or yours (`idempotencyKey: "signal-4711"`). The same key and the same request answer the first result and place nothing
+  twice (the API keeps a key for 24 hours), so a program that restarts after an unknown outcome repeats the order with the key it
+  used. A new call with a new key is a new order.
+- **Decimal amounts (quantities, prices) are strings**, so nothing is rounded on the way; see [Decimals](#decimals).
+- **Errors are `application/problem+json`** (RFC 9457) with a stable `code` (`error.Code`): switch on it, never on
+  the message.
+- **The SDK never retries a call.** It sends each call once; the `retryable` and `outcome_unknown` flags of an error are advice for you to act
+  on, spelled as the language does (see [Retries and idempotency](#retries-and-idempotency)).
 
 ## Versioning
 
-The package follows [semantic versioning](https://semver.org). Until 1.0 a minor version may change the API of the package; the
-version of the API itself is in the path (`/v1`).
+The SDK follows [semantic versioning](https://semver.org): a patch release never changes the API. While it is in preview (`0.x`) a
+minor version may change the API, so pin the minor version you use; every release is listed in the releases of the repository.
 
-## Requirements
+The API it talks to is versioned in the path (`/v1`), and a new version of this SDK never changes what `/v1` does. `/v1` changes only
+in ways that keep working code working: a new member in an answer and a new value of an enumeration are not breaking changes, so the SDK
+reads them instead of failing.
 
-.NET 8 or newer.
+The enums are open: a value the API adds later is kept as it was sent (`IsKnown` is false) and written back unchanged.
+
+`TradersPostClient.Version` is the version of the package.
 
 ## Documentation
 

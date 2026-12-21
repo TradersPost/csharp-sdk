@@ -40,20 +40,20 @@ jobs:
       - run: dotnet build src/TradersPost/TradersPost.csproj -c Release -nologo -v q
       - name: The package builds
         run: dotnet pack src/TradersPost/TradersPost.csproj -c Release -nologo -v q -o out
-      - name: The README Quick start is the example, and it compiles
+      - name: The README Quick start is the example, and every example compiles
         run: |
           node contract/check-readme.js README.md examples/Quickstart/Program.cs csharp
-          dotnet build examples/Quickstart -c Release -nologo -v q
-      - name: Start the contract mock of the TradersPost API
+          for example in Quickstart DryRunOrder AnotherEnvironment StreamOrders StreamQuotes; do
+            dotnet build "examples/$example" -c Release -nologo -v q
+          done
+      - name: Start the contract mock of the API
         timeout-minutes: 5
+        shell: bash
         run: |
           nohup node contract/server.js 8089 > mock.log 2>&1 &
-          for _ in $(seq 1 50); do
-            curl -sf http://127.0.0.1:8089/__requests > /dev/null && exit 0
-            sleep 0.2
-          done
+          for _ in $(seq 1 50); do curl -fsS http://127.0.0.1:8089/__requests >/dev/null && exit 0; sleep 0.2; done
           cat mock.log
-          echo "the contract mock did not start" >&2
+          echo 'the contract mock did not start' >&2
           exit 1
       - name: Contract tests against the mock API
         timeout-minutes: 5

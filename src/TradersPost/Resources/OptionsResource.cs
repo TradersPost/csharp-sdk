@@ -26,7 +26,7 @@ public class OptionsResource : IOptionsResource
     {
         if (symbol == null)
         {
-            throw new ArgumentNullException(nameof(symbol));
+            throw new TradersPostInvalidArgumentException("The argument symbol is required.", nameof(symbol));
         }
 
         return CallScope.Run(options, () => this.api.ListConnectionAccountOptionExpirationsAsync(Ids.Required(id, nameof(id)), symbol, expirationType, mode, cancellationToken));
@@ -43,7 +43,7 @@ public class OptionsResource : IOptionsResource
     {
         if (symbol == null)
         {
-            throw new ArgumentNullException(nameof(symbol));
+            throw new TradersPostInvalidArgumentException("The argument symbol is required.", nameof(symbol));
         }
 
         var response = await CallScope.Run(options, () => this.api.ListConnectionAccountOptionExpirationsWithHttpInfoAsync(Ids.Required(id, nameof(id)), symbol, expirationType, mode, cancellationToken)).ConfigureAwait(false);
@@ -62,12 +62,12 @@ public class OptionsResource : IOptionsResource
     {
         if (symbol == null)
         {
-            throw new ArgumentNullException(nameof(symbol));
+            throw new TradersPostInvalidArgumentException("The argument symbol is required.", nameof(symbol));
         }
 
         if (expirationDate == null)
         {
-            throw new ArgumentNullException(nameof(expirationDate));
+            throw new TradersPostInvalidArgumentException("The argument expirationDate is required.", nameof(expirationDate));
         }
 
         return CallScope.Run(options, () => this.api.ListConnectionAccountOptionStrikesAsync(Ids.Required(id, nameof(id)), symbol, expirationDate, optionType, strikeCount, expirationType, mode, cancellationToken));
@@ -84,12 +84,12 @@ public class OptionsResource : IOptionsResource
     {
         if (symbol == null)
         {
-            throw new ArgumentNullException(nameof(symbol));
+            throw new TradersPostInvalidArgumentException("The argument symbol is required.", nameof(symbol));
         }
 
         if (expirationDate == null)
         {
-            throw new ArgumentNullException(nameof(expirationDate));
+            throw new TradersPostInvalidArgumentException("The argument expirationDate is required.", nameof(expirationDate));
         }
 
         var response = await CallScope.Run(options, () => this.api.ListConnectionAccountOptionStrikesWithHttpInfoAsync(Ids.Required(id, nameof(id)), symbol, expirationDate, optionType, strikeCount, expirationType, mode, cancellationToken)).ConfigureAwait(false);

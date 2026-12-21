@@ -11,10 +11,10 @@ internal static class Ids
     {
         if (value == null)
         {
-            throw new ArgumentNullException(name);
+            throw new TradersPostInvalidArgumentException("The argument " + name + " is required.", name);
         }
 
-        return Guid.TryParse(value, out var id) ? id : throw new ArgumentException("\"" + value + "\" is not an id: an id looks like 5b1f0c3e-6d2a-4e8b-9a47-0c1d2e3f4a5b.", name);
+        return Guid.TryParse(value, out var id) ? id : throw new TradersPostInvalidArgumentException("\"" + value + "\" is not an id: an id looks like 5b1f0c3e-6d2a-4e8b-9a47-0c1d2e3f4a5b.", name);
     }
 
     internal static Guid? Optional(string? value, string name)

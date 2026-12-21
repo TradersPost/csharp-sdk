@@ -26,7 +26,7 @@ public class QuotesResource : IQuotesResource
     {
         if (symbol == null)
         {
-            throw new ArgumentNullException(nameof(symbol));
+            throw new TradersPostInvalidArgumentException("The argument symbol is required.", nameof(symbol));
         }
 
         return CallScope.Run(options, () => this.api.GetConnectionAccountQuoteAsync(Ids.Required(id, nameof(id)), symbol, assetClass, mode, cancellationToken));
@@ -43,7 +43,7 @@ public class QuotesResource : IQuotesResource
     {
         if (symbol == null)
         {
-            throw new ArgumentNullException(nameof(symbol));
+            throw new TradersPostInvalidArgumentException("The argument symbol is required.", nameof(symbol));
         }
 
         var response = await CallScope.Run(options, () => this.api.GetConnectionAccountQuoteWithHttpInfoAsync(Ids.Required(id, nameof(id)), symbol, assetClass, mode, cancellationToken)).ConfigureAwait(false);
@@ -62,7 +62,7 @@ public class QuotesResource : IQuotesResource
     {
         if (symbols == null)
         {
-            throw new ArgumentNullException(nameof(symbols));
+            throw new TradersPostInvalidArgumentException("The argument symbols is required.", nameof(symbols));
         }
 
         return CallScope.Run(options, () => this.api.ListConnectionAccountQuotesAsync(Ids.Required(id, nameof(id)), symbols, assetClass, mode, cancellationToken));
@@ -79,7 +79,7 @@ public class QuotesResource : IQuotesResource
     {
         if (symbols == null)
         {
-            throw new ArgumentNullException(nameof(symbols));
+            throw new TradersPostInvalidArgumentException("The argument symbols is required.", nameof(symbols));
         }
 
         var response = await CallScope.Run(options, () => this.api.ListConnectionAccountQuotesWithHttpInfoAsync(Ids.Required(id, nameof(id)), symbols, assetClass, mode, cancellationToken)).ConfigureAwait(false);
