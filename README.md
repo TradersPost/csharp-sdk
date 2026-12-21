@@ -8,7 +8,7 @@ read and change your account, strategies, subscriptions, orders and positions fr
 | Package | NuGet package `TradersPost` (assembly and root namespace `TradersPost`) |
 | Requires | .NET 8 or newer; built and tested on .NET 8, 9 and 10 |
 | API | `https://api.traderspost.io`, version 1 (`/v1`) |
-| Status | **Preview.** Version 0.3.0 is published to NuGet. |
+| Status | **Preview.** Version 0.3.1 is published to NuGet. |
 
 ## Install
 
