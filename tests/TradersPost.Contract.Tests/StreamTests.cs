@@ -18,6 +18,10 @@ public class StreamTests
 {
     private const string Hello = """{"type":"hello","ts":"2026-01-02T15:04:06Z","protocol":"traderspost.stream.v1","session_id":"ses_1","expires_at":"2026-01-02T15:19:06Z","heartbeat_interval_ms":25000,"limits":{"max_subscriptions":25,"max_symbols":100,"max_message_bytes":16384},"accounts":[{"connection_account_id":"5d1a7c93-0b8e-4a26-b7f4-6e3c9d02a148","mode":"paper","broker_slug":"alpaca","platform_broker_slug":"alpaca","channels":["quotes"]}],"sources":[]}""";
 
+    private const string PaperHello = """{"type":"hello","ts":"2026-01-02T15:04:06Z","protocol":"traderspost.stream.v1","session_id":"ses_1","expires_at":"2026-01-02T15:19:06Z","heartbeat_interval_ms":25000,"limits":{"max_subscriptions":25,"max_symbols":100,"max_message_bytes":16384},"accounts":[{"connection_account_id":"7e2b1c40-5a9d-4f6e-8c13-2d0a9b7e5f61","mode":"paper","broker_slug":"traderspost","platform_broker_slug":"massive","channels":["quotes"]}],"sources":[{"source":"massive","channels":["quotes"]},{"source":"traderspost","channels":["quotes"]}]}""";
+
+    private const string PaperId = "7e2b1c40-5a9d-4f6e-8c13-2d0a9b7e5f61";
+
     private const string Quote = """{"type":"quote","ts":"2026-01-02T15:04:07Z","subscriptions":["sub_1"],"source":{"connection_account_id":"5d1a7c93-0b8e-4a26-b7f4-6e3c9d02a148","mode":"paper","broker_slug":"alpaca","platform_broker_slug":"alpaca"},"data":{"symbol":"AAPL","asset_class":"us_equity","bid":"100.10","ask":"100.12","last":"100.11","mark":null,"quoted_at":"2026-01-02T15:04:07Z","status":"realtime","source":"sip"},"new_field":1}""";
 
     private static readonly DateTimeOffset Start = new DateTimeOffset(2026, 1, 2, 15, 4, 5, TimeSpan.Zero);
@@ -367,6 +371,87 @@ public class StreamTests
         var status = Assert.IsType<AccountStatusMessage>(await messages.Next());
         Assert.Equal(StreamState.Reconnecting, status.State);
         Assert.Equal(StreamFailureReason.Upstream, status.Reason);
+    }
+
+    [Fact]
+    public async Task APaperOnlySessionWithAMarketEndpointOnlyStreamsQuotesForAllAccountsTaggedWithThePaperAccount()
+    {
+        var rig = new Rig { TradingEndpoint = false };
+        await using var stream = rig.Open(StreamSubscription.Quotes(new[] { "AAPL" }));
+        var messages = rig.Read(stream);
+
+        var socket = await rig.Gateway.Next();
+        Assert.Equal("market-ticket-1", socket.Ticket);
+        socket.Push(PaperHello);
+
+        var subscribe = JsonDocument.Parse(await socket.NextSent()).RootElement;
+        Assert.False(subscribe.TryGetProperty("accounts", out _), "leaving accounts out means all of them");
+        var id = subscribe.GetProperty("id").GetString();
+
+        socket.Push("""{"type":"subscribed","ts":"2026-01-02T15:04:06Z","id":"%ID%","subscription_id":"sub_1","channels":["quotes"],"accounts":[{"connection_account_id":"%PAPER%","mode":"paper","broker_slug":"traderspost","platform_broker_slug":"massive","state":"active"}],"sources":[]}""".Replace("%ID%", id).Replace("%PAPER%", PaperId));
+        socket.Push("""{"type":"quote","ts":"2026-01-02T15:04:07Z","subscriptions":["sub_1"],"source":{"connection_account_id":"%PAPER%","mode":"paper","broker_slug":"traderspost","platform_broker_slug":"massive"},"data":{"symbol":"AAPL","asset_class":"us_equity","bid":"100.10","ask":"100.12","last":"100.11","mark":null,"quoted_at":"2026-01-02T15:04:07Z","status":"realtime","source":"sip"}}""".Replace("%PAPER%", PaperId));
+
+        var hello = Assert.IsType<HelloMessage>(await messages.Next());
+        var account = Assert.Single(hello.Accounts);
+        Assert.Equal(PaperId, account.Account.ConnectionAccountId.ToString());
+        Assert.Equal("traderspost", account.Account.BrokerSlug);
+        Assert.Equal(new[] { "quotes" }, account.Channels.Select(channel => channel.Value).ToArray());
+        Assert.Equal(new[] { "massive", "traderspost" }, hello.Sources);
+        Assert.IsType<SubscribedMessage>(await messages.Next());
+        var quote = Assert.IsType<QuoteMessage>(await messages.Next());
+        Assert.Equal(PaperId, quote.Source.Account!.ConnectionAccountId.ToString());
+        Assert.Null(quote.Source.SourceId);
+        Assert.Equal("AAPL", quote.Data.Symbol);
+        Assert.Equal(1, rig.Calls);
+    }
+
+    [Fact]
+    public async Task ASourcesOnlySubscriptionOnAMarketOnlySessionDeliversQuotesFromTheSource()
+    {
+        var rig = new Rig { TradingEndpoint = false };
+        await using var stream = rig.Open(StreamSubscription.Quotes(new[] { "AAPL" }, sources: new[] { "massive" }));
+        var messages = rig.Read(stream);
+
+        var socket = await rig.Gateway.Next();
+        socket.Push(PaperHello);
+
+        var subscribe = JsonDocument.Parse(await socket.NextSent()).RootElement;
+        Assert.Equal("massive", subscribe.GetProperty("sources")[0].GetString());
+        Assert.Equal(0, subscribe.GetProperty("accounts").GetArrayLength());
+        var id = subscribe.GetProperty("id").GetString();
+
+        socket.Push("""{"type":"subscribed","ts":"2026-01-02T15:04:06Z","id":"%ID%","subscription_id":"sub_1","channels":["quotes"],"accounts":[],"sources":[{"source":"massive","state":"active"}]}""".Replace("%ID%", id));
+        socket.Push("""{"type":"quote","ts":"2026-01-02T15:04:07Z","subscriptions":["sub_1"],"source":{"source":"massive"},"data":{"symbol":"AAPL","asset_class":"us_equity","bid":"100.10","ask":"100.12","last":"100.11","mark":null,"quoted_at":"2026-01-02T15:04:07Z","status":"realtime","source":"sip"}}""");
+
+        Assert.IsType<HelloMessage>(await messages.Next());
+        var subscribed = Assert.IsType<SubscribedMessage>(await messages.Next());
+        Assert.Equal("massive", Assert.Single(subscribed.Targets).SourceId);
+        var quote = Assert.IsType<QuoteMessage>(await messages.Next());
+        Assert.Equal("massive", quote.Source.SourceId);
+        Assert.Null(quote.Source.Account);
+    }
+
+    [Fact]
+    public async Task AskingForOrdersWhenTheSessionHasNoTradingEndpointEndsWithAClearErrorAndOpensNoSocket()
+    {
+        var rig = new Rig { TradingEndpoint = false };
+        await using var stream = rig.Open(StreamSubscription.Trading());
+        var messages = rig.Read(stream);
+
+        var error = await Assert.ThrowsAsync<TradersPostStreamException>(async () =>
+        {
+            while (true)
+            {
+                await messages.Next();
+            }
+        });
+
+        Assert.Equal(StreamEndpoint.Trading, error.Endpoint);
+        Assert.Equal(StreamEndReason.MissingScope, error.Reason);
+        Assert.Contains("no trading endpoint", error.Message);
+        Assert.Contains("TradersPost Paper carries quotes only", error.Message);
+        Assert.Equal(1, rig.Calls);
+        Assert.Equal(0, rig.Gateway.Count);
     }
 
     [Fact]
@@ -932,6 +1017,9 @@ public class StreamTests
 
         public Exception? SessionError { get; set; }
 
+        /// <summary>False for a session with no trading endpoint, as for a token whose only account is TradersPost Paper (it lists that account with the quotes channel only).</summary>
+        public bool TradingEndpoint { get; set; } = true;
+
         public int Sessions => Volatile.Read(ref this.sessions);
 
         /// <summary>The requests that opened (or tried to open) a session.</summary>
@@ -967,8 +1055,12 @@ public class StreamTests
 
                 var number = Interlocked.Increment(ref this.sessions);
 
+                var trading = this.TradingEndpoint ? ",\"trading\":{\"url\":\"wss://stream.example.test/stream/trading\",\"ticket\":\"trading-ticket-%N%\",\"expires_at\":\"2026-01-02T15:05:05Z\"}" : string.Empty;
+                var accounts = this.TradingEndpoint ? "[]" : "[{\"connection_account_id\":\"7e2b1c40-5a9d-4f6e-8c13-2d0a9b7e5f61\",\"mode\":\"paper\",\"broker_slug\":\"traderspost\",\"platform_broker_slug\":\"massive\",\"channels\":[\"quotes\"]}]";
+                var json = "{\"subprotocol\":\"traderspost.v1\",\"endpoints\":{\"market\":{\"url\":\"wss://stream.example.test/stream/market\",\"ticket\":\"market-ticket-%N%\",\"expires_at\":\"2026-01-02T15:05:05Z\"}" + trading + "},\"accounts\":" + accounts + ",\"limits\":{\"max_connections\":2,\"max_subscriptions\":25,\"max_symbols\":100,\"max_message_bytes\":16384}}";
+
                 return Task.FromResult(Newtonsoft.Json.JsonConvert.DeserializeObject<StreamingSession>(
-                    """{"subprotocol":"traderspost.v1","endpoints":{"market":{"url":"wss://stream.example.test/stream/market","ticket":"market-ticket-%N%","expires_at":"2026-01-02T15:05:05Z"},"trading":{"url":"wss://stream.example.test/stream/trading","ticket":"trading-ticket-%N%","expires_at":"2026-01-02T15:05:05Z"}},"accounts":[],"limits":{"max_connections":2,"max_subscriptions":25,"max_symbols":100,"max_message_bytes":16384}}""".Replace("%N%", number.ToString()),
+                    json.Replace("%N%", number.ToString()),
                     new Newtonsoft.Json.JsonSerializerSettings { ConstructorHandling = Newtonsoft.Json.ConstructorHandling.AllowNonPublicDefaultConstructor })!);
             });
 
