@@ -34,7 +34,7 @@ namespace TradersPost.Client
         /// Version of the package.
         /// </summary>
         /// <value>Version of the package.</value>
-        public const string Version = "0.2.0";
+        public const string Version = "0.3.0";
 
         /// <summary>
         /// Identifier for ISO 8601 DateTime Format
@@ -118,7 +118,7 @@ namespace TradersPost.Client
         public Configuration()
         {
             Proxy = null;
-            UserAgent = "traderspost-dotnet/0.2.0";
+            UserAgent = "traderspost-dotnet/0.3.0";
             BasePath = "https://api.traderspost.io";
             DefaultHeaders = new ConcurrentDictionary<string, string>();
             ApiKey = new ConcurrentDictionary<string, string>();
@@ -541,7 +541,7 @@ namespace TradersPost.Client
             report += "    OS: " + System.Environment.OSVersion + "\n";
             report += "    .NET Framework Version: " + System.Environment.Version  + "\n";
             report += "    Version of the API: 1.0.0\n";
-            report += "    SDK Package Version: 0.2.0\n";
+            report += "    SDK Package Version: 0.3.0\n";
 
             return report;
         }
