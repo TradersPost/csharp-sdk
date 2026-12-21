@@ -240,7 +240,7 @@ public enum StreamEndReason
     /// <summary>The API refused to open a session (<c>no_streamable_accounts</c>, <c>streaming_not_available</c>, <c>insufficient_scope</c>, a bad token...). Nothing the stream can retry: fix the cause, then start a new stream.</summary>
     SessionRefused,
 
-    /// <summary>The token has no scope for this endpoint (<c>stream:market</c> or <c>stream:trading</c>).</summary>
+    /// <summary>The session has no endpoint for what was subscribed to: no market endpoint (the token lacks <c>stream:market</c>) or no trading endpoint (the token lacks <c>stream:trading</c>, or none of its accounts carries orders and positions: TradersPost Paper carries quotes only).</summary>
     MissingScope,
 
     /// <summary>The gateway refused the WebSocket handshake with an HTTP 4xx that repeating cannot fix (any except 408 and 429; a 401 only the second time in a row).</summary>
@@ -254,7 +254,7 @@ public enum StreamEndReason
 }
 
 /// <summary>
-/// The stream cannot go on and will not try again: the session was refused (no scope, no streamable account, streaming not enabled, a bad token),
+/// The stream cannot go on and will not try again: the session was refused (no scope, no account that streams orders and positions for a trading-only token, streaming not enabled, a bad token),
 /// access was removed (4403), or the client broke the protocol (4400). <see cref="Reason"/>, <see cref="Code"/> and <see cref="Retryable"/> say which
 /// and whether trying again can help; the stream has already retried everything that can pass (a 429, a 5xx, a dropped connection, any other close code) with a
 /// back-off, so an unattended program that gets this must fix the cause or restart the stream (open a new one) after a pause.

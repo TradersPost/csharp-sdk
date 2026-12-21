@@ -6,11 +6,11 @@ read and change your account, strategies, subscriptions, orders and positions fr
 | | |
 |---|---|
 | Package | NuGet package `TradersPost` (assembly and root namespace `TradersPost`) |
-| Requires | .NET 8 or newer |
+| Requires | .NET 8 or newer; built and tested on .NET 8, 9 and 10 |
 | API | `https://api.traderspost.io`, version 1 (`/v1`) |
 | Status | **Preview.** Not published to NuGet yet. |
 
-> **Streaming needs a broker account that can stream.** A TradersPost Paper account cannot be streamed (poll its orders and positions, or stream a broker's own paper account). A stream whose token reaches no streamable account ends at once with a `TradersPostStreamException` whose `Code` is `no_streamable_accounts` (the API answered 422). See [Streaming](#streaming).
+> **A TradersPost Paper account streams quotes, not orders or positions.** Paper is an account like any other for quotes: a token with only a Paper account gets a market-only session, and `accounts: all` (the default) delivers its quotes tagged with the Paper account. Orders and positions need a broker account that can stream (a broker's own paper account works), or REST polling. A subscription to orders or positions on a session with no trading endpoint ends the stream with a `TradersPostStreamException` (`Reason` `MissingScope`), and a token with only `stream:trading` and nothing that streams orders or positions is refused with `Code` `no_streamable_accounts` (the API answered 422). See [Streaming](#streaming).
 
 ## Install
 
@@ -216,9 +216,25 @@ them alive: a new session for every connection, a ping every 20 seconds, a recon
 the session ends, and a back-off between attempts (never shorter than `BaseBackoff`, 1 s, even after a clean close or a `reconnect_after_ms` of 0; it doubles up to `MaxBackoff` with jitter, starts over only after a connection stayed up for `StableAfter`, and honours `goodbye.reconnect_after_ms` and `Retry-After`). Subscriptions are sent again
 after every reconnect, and a reconnect brings fresh snapshots.
 
-The token needs the `stream:market` scope for quotes and `stream:trading` for orders and positions, and the account must be one that can
-be streamed: a TradersPost Paper account cannot (poll it, or stream a broker's own paper account), and a token that reaches no streamable
-account ends the stream with `Code` `no_streamable_accounts`.
+The token needs the `stream:market` scope for quotes and `stream:trading` for orders and positions. A TradersPost Paper account is an account
+like any other for quotes, but it carries only the `quotes` channel: orders and positions need a broker account that can be streamed (a
+broker's own paper account works), or REST polling.
+
+A token with only a Paper account (or no connection at all) gets a session with only a market endpoint, and the stream runs on it:
+`StreamSubscription.Quotes(new[] { "AAPL" })` (accounts `all`) delivers quotes tagged with the Paper account, and `HelloMessage.Accounts`
+lists it with the `quotes` channel. `sources` remain available to name TradersPost's own feeds (the ids the `hello` lists in
+`HelloMessage.Sources`, such as `massive`); naming only `sources` leaves the accounts out:
+
+```csharp
+var paperQuotes = StreamSubscription.Quotes(new[] { "AAPL" });
+var feedQuotes = StreamSubscription.Quotes(new[] { "AAPL" }, sources: new[] { "massive" });
+```
+
+A quote from an account carries `QuoteMessage.Source.Account`, a quote from a source carries `QuoteMessage.Source.SourceId` (and a null
+`Account`), and the state of a source is a `SourceStatusMessage`. If you subscribe to orders or positions (`StreamSubscription.Trading`)
+and the session has no trading endpoint (the token lacks `stream:trading`, or none of its accounts carries orders and positions), the
+stream ends with a `TradersPostStreamException` whose `Reason` is `MissingScope`; a token with only `stream:trading` and nothing that
+streams orders or positions is refused with `Code` `no_streamable_accounts`.
 
 ```csharp
 using TradersPost;
@@ -278,7 +294,7 @@ A message of a known type that cannot be read (an `order`, `position`, `snapshot
 
 ### The messages as C# objects
 
-Each message of the trading endpoint that carries state, as the [stream reference](https://docs.traderspost.io) (Streaming) shows it on the
+Each message of the trading endpoint that carries state, as the [stream reference](https://docs.traderspost.io/docs/developer-resources/public-api-reference/streaming) shows it on the
 wire, is one type. The `Account` of a message is a `StreamAccountKey` (`ConnectionAccountId`, `Mode`, `BrokerSlug`, `PlatformBrokerSlug`).
 
 ```csharp
@@ -322,7 +338,7 @@ A stream ends with a `TradersPostStreamException` only when retrying cannot help
 | `Reason` | `Code` | When | What to do |
 |---|---|---|---|
 | `SessionRefused` | the `code` of the API's problem: `no_streamable_accounts`, `streaming_not_available`, `insufficient_scope`... | the API refused the session (400, 401, 402, 403, 404, 422); `Status` and `RequestId` tell which | Fix the token, the plan or the account |
-| `MissingScope` | `missing_scope` | the session has no endpoint for the token | Give the token `stream:market` or `stream:trading` |
+| `MissingScope` | `missing_scope` | the session has no endpoint for what you subscribed to (no market endpoint: the token lacks `stream:market`; no trading endpoint: it lacks `stream:trading` or none of its accounts carries orders and positions, as with TradersPost Paper) | Give the token the scope, connect a broker account that streams orders (a broker's own paper account works), or poll over REST |
 | `AccessRemoved` | `access_removed` | the socket closed with 4403: the token was revoked or lost its scope | Make a new token |
 | `ProtocolError` | `protocol_error` | the socket closed with 4400 | A bug in the client: report it |
 | `HandshakeRefused` | `handshake_refused` | the gateway refused the WebSocket upgrade with an HTTP 4xx (`Status`) | Fix the cause (token, scope, address), then open a new stream |

@@ -661,7 +661,11 @@ public sealed class TradersPostStream : IAsyncDisposable
 
             if (endpoint == null)
             {
-                throw new TradersPostStreamException("The token has no scope for the " + this.endpoint + " stream (" + (this.endpoint == StreamEndpoint.Market ? "stream:market" : "stream:trading") + ").", this.endpoint);
+                throw new TradersPostStreamException(
+                    this.endpoint == StreamEndpoint.Market
+                        ? "The session has no market endpoint: the token needs the stream:market scope."
+                        : "The session has no trading endpoint, so orders and positions cannot be streamed: the token needs the stream:trading scope and at least one account that carries orders and positions (TradersPost Paper carries quotes only; a broker's own paper account streams orders). Poll orders and positions over REST, or subscribe to quotes only.",
+                    this.endpoint);
             }
 
             return (this.Gateway(new Uri(endpoint.Url)), session.Subprotocol, endpoint.Ticket);
