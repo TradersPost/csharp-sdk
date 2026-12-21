@@ -6,7 +6,7 @@ read and change your account, strategies, subscriptions, orders and positions fr
 | | |
 |---|---|
 | Package | NuGet package `TradersPost` (assembly and root namespace `TradersPost`) |
-| Requires | .NET 8 or newer |
+| Requires | .NET 8 or newer; built and tested on .NET 8, 9 and 10 |
 | API | `https://api.traderspost.io`, version 1 (`/v1`) |
 | Status | **Preview.** Not published to NuGet yet. |
 
@@ -278,7 +278,7 @@ A message of a known type that cannot be read (an `order`, `position`, `snapshot
 
 ### The messages as C# objects
 
-Each message of the trading endpoint that carries state, as the [stream reference](https://docs.traderspost.io) (Streaming) shows it on the
+Each message of the trading endpoint that carries state, as the [stream reference](https://docs.traderspost.io/docs/developer-resources/public-api-reference/streaming) shows it on the
 wire, is one type. The `Account` of a message is a `StreamAccountKey` (`ConnectionAccountId`, `Mode`, `BrokerSlug`, `PlatformBrokerSlug`).
 
 ```csharp

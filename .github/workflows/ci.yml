@@ -23,6 +23,11 @@ jobs:
     name: .NET SDK ${{ matrix.dotnet }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # Every matrix entry is a pinned SDK major, so a warning fails the build (the library, the package, the examples and the tests), so none comes back unseen. NuGet audit
+      # and out-of-support target warnings come from the toolchain's own data, not from this code, so they stay warnings.
+      TreatWarningsAsErrors: 'true'
+      WarningsNotAsErrors: 'NETSDK1138;NU1900;NU1901;NU1902;NU1903;NU1904'
     strategy:
       fail-fast: false
       matrix:
@@ -43,7 +48,7 @@ jobs:
         timeout-minutes: 5
         run: |
           nohup node contract/server.js 8089 > mock.log 2>&1 &
-          for i in $(seq 1 50); do
+          for _ in $(seq 1 50); do
             curl -sf http://127.0.0.1:8089/__requests > /dev/null && exit 0
             sleep 0.2
           done
