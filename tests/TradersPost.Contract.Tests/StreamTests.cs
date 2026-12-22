@@ -193,7 +193,7 @@ public class StreamTests
     }
 
     [Fact]
-    public async Task AnIdleCloseEndsTheEndpointWithoutAnErrorAnd4409IsNotReopenedUnlessAsked()
+    public async Task AnIdleCloseEndsTheEndpointWithoutAnErrorAnd4409RaisesUnlessReconnectIsAsked()
     {
         var idle = new Rig();
         await using (var stream = idle.Open(StreamSubscription.Quotes(new[] { "AAPL" })))
@@ -219,8 +219,31 @@ public class StreamTests
             var closed = Assert.IsType<ClosedMessage>(await messages.Skip(typeof(GoodbyeMessage)).Next());
             Assert.Equal(4409, closed.Code);
             Assert.False(closed.Reconnecting);
-            await messages.Ended();
+            var error = await Assert.ThrowsAsync<TradersPostStreamException>(() => messages.Next());
+            Assert.Equal(StreamEndReason.Replaced, error.Reason);
+            Assert.Equal(4409, error.CloseCode);
+            Assert.Equal("replaced", error.Code);
+            Assert.Equal(StreamEndpoint.Market, error.Endpoint);
+            Assert.False(error.Retryable);
             Assert.Equal(1, replaced.Gateway.Count);
+        }
+
+        var both = new Rig();
+        await using (var stream = both.Open(StreamSubscription.Quotes(new[] { "AAPL" }), StreamSubscription.Trading()))
+        {
+            var messages = both.Read(stream);
+            var first = await both.Gateway.Next();
+            var second = await both.Gateway.Next();
+            first.Close(4409);
+            await messages.Ended();
+            await Assert.ThrowsAsync<TradersPostStreamException>(async () =>
+            {
+                while (true)
+                {
+                    await messages.Next();
+                }
+            });
+            await Rig.Until(() => second.ClosedWith == 1000 || second.Aborted);
         }
 
         var optIn = new Rig();
@@ -322,6 +345,85 @@ public class StreamTests
     }
 
     [Fact]
+    public async Task AConsumerThatBlocksDeliveryForLongerThanTheSilenceLimitDoesNotMakeTheSocketLookSilent()
+    {
+        var rig = new Rig();
+        await using var stream = rig.Open(options => options.QueueCapacity = 1, StreamSubscription.Quotes(new[] { "AAPL" }));
+        await using var messages = stream.ReadAllAsync().GetAsyncEnumerator();
+        var first = messages.MoveNextAsync().AsTask();
+        var socket = await rig.Gateway.Next();
+        socket.Push(Hello);
+        Assert.True(await first);
+
+        for (var number = 0; number < 3; number++)
+        {
+            socket.Push(Quote);
+        }
+
+        await Rig.Until(() => socket.Backlog == 1); // one queued, one waiting to be queued
+
+        for (var step = 0; step < 6; step++)
+        {
+            await rig.Settle();
+            rig.Clock.Advance(TimeSpan.FromSeconds(20));
+        }
+
+        await rig.Settle();
+        Assert.False(socket.Aborted, "the socket is not silent: nobody reads it");
+
+        for (var number = 0; number < 3; number++)
+        {
+            Assert.True(await messages.MoveNextAsync());
+            Assert.IsType<QuoteMessage>(messages.Current);
+        }
+
+        Assert.False(socket.Aborted);
+    }
+
+    [Fact]
+    public async Task ASubscriptionWithdrawnBeforeItsAnswerIsUnsubscribedWhenTheAnswerArrives()
+    {
+        var rig = new Rig();
+        var subscription = StreamSubscription.Quotes(new[] { "AAPL" });
+        await using var stream = rig.Open(subscription);
+        var messages = rig.Read(stream);
+        var socket = await rig.Gateway.Next();
+        socket.Push(Hello);
+        var id = JsonDocument.Parse(await socket.NextSent()).RootElement.GetProperty("id").GetString()!;
+
+        await stream.UnsubscribeAsync(subscription);
+        socket.Push(Subscribed(id, "sub_1"));
+
+        var command = JsonDocument.Parse(await socket.NextSent()).RootElement;
+        Assert.Equal("unsubscribe", command.GetProperty("op").GetString());
+        Assert.Equal("sub_1", command.GetProperty("subscription_id").GetString());
+    }
+
+    [Fact]
+    public async Task SymbolsChangedBeforeTheAnswerToTheSubscribeAreSentWhenItArrives()
+    {
+        var rig = new Rig();
+        var subscription = StreamSubscription.Quotes(new[] { "AAPL" });
+        await using var stream = rig.Open(subscription);
+        var messages = rig.Read(stream);
+        var socket = await rig.Gateway.Next();
+        socket.Push(Hello);
+        var id = JsonDocument.Parse(await socket.NextSent()).RootElement.GetProperty("id").GetString()!;
+
+        await stream.ModifyAsync(subscription, addSymbols: new[] { "MSFT" }, removeSymbols: new[] { "AAPL" });
+        socket.Push(Subscribed(id, "sub_1"));
+
+        var command = JsonDocument.Parse(await socket.NextSent()).RootElement;
+        Assert.Equal("modify", command.GetProperty("op").GetString());
+        Assert.Equal("sub_1", command.GetProperty("subscription_id").GetString());
+        Assert.Equal("MSFT", command.GetProperty("add_symbols")[0].GetString());
+        Assert.Equal("AAPL", command.GetProperty("remove_symbols")[0].GetString());
+    }
+
+    private static string Subscribed(string id, string subscriptionId) =>
+        """{"type":"subscribed","ts":"2026-01-02T15:04:06Z","id":"%ID%","subscription_id":"%SUB%","channels":["quotes"],"accounts":[],"sources":[]}""".Replace("%ID%", id).Replace("%SUB%", subscriptionId);
+
+    [Fact]
     public async Task AGatewayRefusalOfASubscriptionIsAStreamErrorMessageAndTheSocketStaysOpen()
     {
         var rig = new Rig();
@@ -338,6 +440,136 @@ public class StreamTests
         Assert.Equal("not_found", error.Code);
         Assert.Equal("Unknown account.", error.Text);
         Assert.IsType<PongMessage>(await messages.Next());
+    }
+
+    private const string Refusal = """{"type":"error","ts":"2026-01-02T15:04:07Z","id":"%ID%","code":"insufficient_scope","message":"no access to those channels"}""";
+
+    private static async Task<string> SubscribeId(FakeSocket socket) => JsonDocument.Parse(await socket.NextSent()).RootElement.GetProperty("id").GetString()!;
+
+    [Fact]
+    public async Task ARefusedSubscriptionWithNothingElseLiveEndsTheStreamAndNamesIt()
+    {
+        var rig = new Rig();
+        var trading = StreamSubscription.Trading();
+        await using var stream = rig.Open(trading);
+        var messages = rig.Read(stream);
+        var socket = await rig.Gateway.Next();
+        socket.Push(Hello.Replace("\"quotes\"", "\"orders\",\"positions\""));
+        socket.Push(Refusal.Replace("%ID%", await SubscribeId(socket)));
+
+        var error = Assert.IsType<StreamErrorMessage>(await messages.Skip(typeof(HelloMessage)).Next());
+        Assert.Same(trading, error.Subscription);
+        var fatal = await Assert.ThrowsAsync<TradersPostStreamException>(async () =>
+        {
+            while (true)
+            {
+                await messages.Next();
+            }
+        });
+
+        Assert.Same(trading, fatal.Subscription);
+        Assert.Equal(StreamEndReason.SubscriptionRefused, fatal.Reason);
+        Assert.Equal("insufficient_scope", fatal.Code);
+        Assert.Contains("no access to those channels", fatal.Message);
+        Assert.Equal(1000, socket.ClosedWith);
+    }
+
+    [Fact]
+    public async Task ARefusedSubscriptionIsOnlyAMessageWhileAnotherIsAcceptedOrPending()
+    {
+        var rig = new Rig();
+        var apple = StreamSubscription.Quotes(new[] { "AAPL" });
+        var nope = StreamSubscription.Quotes(new[] { "NOPE" });
+        await using var stream = rig.Open(apple, nope);
+        var messages = rig.Read(stream);
+        var socket = await rig.Gateway.Next();
+        socket.Push(Hello);
+        var first = await SubscribeId(socket);
+        var second = await SubscribeId(socket);
+
+        socket.Push(Refusal.Replace("%ID%", second));
+        socket.Push(Quote);
+        Assert.Same(nope, Assert.IsType<StreamErrorMessage>(await messages.Skip(typeof(HelloMessage)).Next()).Subscription);
+        Assert.IsType<QuoteMessage>(await messages.Next());
+
+        socket.Push(Refusal.Replace("%ID%", first));
+        var fatal = await Assert.ThrowsAsync<TradersPostStreamException>(async () =>
+        {
+            while (true)
+            {
+                await messages.Next();
+            }
+        });
+        Assert.Same(apple, fatal.Subscription);
+    }
+
+    [Fact]
+    public async Task ATokenProviderThatFailsAtAReconnectIsRetriedAndTheCloseSaysWhy()
+    {
+        var calls = 0;
+        using var client = new TradersPostClient(new TradersPostClientOptions
+        {
+            TokenProvider = _ => Interlocked.Increment(ref calls) == 2 ? throw new InvalidOperationException("locked") : Task.FromResult("t"),
+            HttpClient = new HttpClient(new SessionHandler("""{"subprotocol":"traderspost.v1","endpoints":{"market":{"url":"wss://stream.example.test/stream/market","ticket":"tk","expires_at":"2026-01-02T15:05:05Z"}},"accounts":[],"limits":{"max_connections":2,"max_subscriptions":25,"max_symbols":100,"max_message_bytes":16384}}""")),
+        });
+        var clock = new ManualTimeProvider(Start);
+        var gateway = new FakeGateway();
+        var options = new StreamOptions { TimeProvider = clock, SocketFactory = gateway.Make, Jitter = () => 0.5 };
+        options.Subscriptions.Add(StreamSubscription.Quotes(new[] { "AAPL" }));
+        await using var stream = client.OpenStream(options);
+        await using var messages = stream.ReadAllAsync().GetAsyncEnumerator();
+
+        var first = messages.MoveNextAsync();
+        var socket = await gateway.Next();
+        socket.Push(Hello);
+        Assert.True(await first);
+        Assert.IsType<HelloMessage>(messages.Current);
+        socket.Close(1000);
+
+        // The close of the server, then the failed session with its cause.
+        Assert.True(await messages.MoveNextAsync());
+        Assert.True(Assert.IsType<ClosedMessage>(messages.Current).Reconnecting);
+
+        var next = messages.MoveNextAsync();
+        for (var attempt = 0; attempt < 400 && !next.IsCompleted; attempt++)
+        {
+            clock.Advance(TimeSpan.FromSeconds(1));
+            await Task.Delay(10);
+        }
+
+        Assert.True(await next);
+        var closed = Assert.IsType<ClosedMessage>(messages.Current);
+        Assert.True(closed.Reconnecting);
+        Assert.IsType<InvalidOperationException>(Assert.IsAssignableFrom<TradersPostConfigurationException>(closed.Error).InnerException);
+
+        var again = messages.MoveNextAsync();
+        for (var attempt = 0; attempt < 400 && gateway.Count < 2; attempt++)
+        {
+            clock.Advance(TimeSpan.FromSeconds(1));
+            await Task.Delay(10);
+        }
+
+        (await gateway.Next()).Push(Hello);
+        Assert.True(await again);
+        Assert.IsType<HelloMessage>(messages.Current);
+    }
+
+    [Fact]
+    public async Task ATokenProviderThatFailsBeforeTheStreamWasEverConnectedEndsIt()
+    {
+        using var client = new TradersPostClient(new TradersPostClientOptions
+        {
+            TokenProvider = _ => throw new InvalidOperationException("signed out"),
+        });
+        var gateway = new FakeGateway();
+        var options = new StreamOptions { TimeProvider = new ManualTimeProvider(Start), SocketFactory = gateway.Make, Jitter = () => 0.5 };
+        options.Subscriptions.Add(StreamSubscription.Quotes(new[] { "AAPL" }));
+        await using var stream = client.OpenStream(options);
+        await using var messages = stream.ReadAllAsync().GetAsyncEnumerator();
+
+        var error = await Assert.ThrowsAnyAsync<TradersPostConfigurationException>(async () => await messages.MoveNextAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(10)));
+        Assert.IsType<InvalidOperationException>(error.InnerException);
+        Assert.Equal(0, gateway.Count);
     }
 
     [Fact]
@@ -620,6 +852,49 @@ public class StreamTests
         var hello = Assert.IsType<HelloMessage>(await messages.Next());
         Assert.Equal("alpaca", Assert.Single(hello.Accounts).Account.BrokerSlug);
         Assert.Equal("subscribe", JsonDocument.Parse(await socket.NextSent()).RootElement.GetProperty("op").GetString());
+    }
+
+    [Fact]
+    public async Task AMessageWhoseDataCannotBeReadIsAnUnknownMessageAndTheStreamGoesOn()
+    {
+        var rig = new Rig();
+        await using var stream = rig.Open(StreamSubscription.Quotes(new[] { "AAPL" }));
+        var messages = rig.Read(stream);
+        var socket = await rig.Gateway.Next();
+        socket.Push(Hello);
+        await socket.NextSent();
+        socket.Push(Quote.Replace("\"symbol\":\"AAPL\"", "\"symbol\":{\"renamed\":true}"));
+        socket.Push(Quote);
+        messages.Skip(typeof(HelloMessage));
+
+        var unknown = Assert.IsType<UnknownMessage>(await messages.Next());
+        Assert.Equal("quote", unknown.Type);
+        Assert.NotNull(unknown.Problem);
+        Assert.IsType<QuoteMessage>(await messages.Next());
+    }
+
+    [Fact]
+    public async Task ASubscriptionMadeBeforeTheHelloIsSentOnce()
+    {
+        var rig = new Rig();
+        await using var stream = rig.Open(StreamSubscription.Quotes(new[] { "AAPL" }));
+        var messages = rig.Read(stream);
+        var socket = await rig.Gateway.Next();
+        await rig.Settle();
+
+        await stream.SubscribeAsync(StreamSubscription.Quotes(new[] { "MSFT" }));
+        socket.Push(Hello);
+        socket.Push(Quote);
+        messages.Skip(typeof(HelloMessage));
+        Assert.IsType<QuoteMessage>(await messages.Next());
+
+        var symbols = new List<string?>();
+        while (socket.SentCount > 0)
+        {
+            symbols.Add(JsonDocument.Parse(await socket.NextSent()).RootElement.GetProperty("symbols")[0].GetString());
+        }
+
+        Assert.Equal(new[] { "AAPL", "MSFT" }, symbols);
     }
 
     [Theory]
@@ -929,6 +1204,25 @@ public class StreamTests
         Assert.Equal(1, rig.Calls); // nothing before Retry-After
 
         rig.Clock.Advance(TimeSpan.FromSeconds(30));
+        await Rig.Until(() => rig.Calls == 2);
+    }
+
+    [Fact]
+    public async Task AHostileRetryAfterIsHonouredForAtMostAnHour()
+    {
+        var rig = new Rig
+        {
+            SessionError = new TradersPostRateLimitException("Slow down.", 429, "rate_limited", retryAfter: TimeSpan.FromSeconds(315360000)),
+        };
+        await using var stream = rig.Open(StreamSubscription.Quotes(new[] { "AAPL" }));
+        var messages = rig.Read(stream);
+
+        var closed = await ClosedAfter(messages);
+        Assert.True(closed.Delay >= TimeSpan.FromHours(1) && closed.Delay < TimeSpan.FromHours(1) + TimeSpan.FromMinutes(1), closed.Delay.ToString());
+        Assert.Equal(1, rig.Calls);
+
+        await rig.Settle();
+        rig.Clock.Advance(TimeSpan.FromHours(1) + TimeSpan.FromMinutes(1));
         await Rig.Until(() => rig.Calls == 2);
     }
 
@@ -1333,6 +1627,8 @@ public class StreamTests
         public int? ClosedWith { get; private set; }
 
         public int Backlog => Volatile.Read(ref this.backlog);
+
+        public int SentCount => this.sent.Reader.Count;
 
         public Task ConnectAsync(Uri url, string subprotocol, string ticket, CancellationToken cancellationToken)
         {

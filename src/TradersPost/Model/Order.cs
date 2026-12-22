@@ -130,6 +130,8 @@ namespace TradersPost.Model
         /// <param name="extendedHours">True when the order may trade before and after the regular session. (required).</param>
         /// <param name="clientOrderId">The client order id the order was sent with: the caller&#39;s, or the one TradersPost derived from the Idempotency-Key. Null for a draft, which has none until it is sent, and when the broker has none. (required).</param>
         /// <param name="orderClass">simple (one order), bracket (the entry with a take profit and a stop loss), oto (the entry with one exit) or oco. (required).</param>
+        /// <param name="underlyingSymbol">The symbol of the instrument an option is on. Null for any other order. (required).</param>
+        /// <param name="strikePrice">The strike price of an option. A decimal string. Null for any other order. (required).</param>
         /// <param name="optionType">call or put, for an option. Null otherwise. (required).</param>
         /// <param name="expirationDate">The expiration day of an option, as YYYY-MM-DD. Null for any other order. (required).</param>
         /// <param name="averageFillPrice">What the filled quantity filled at. Null until something fills. (required).</param>
@@ -147,7 +149,7 @@ namespace TradersPost.Model
         /// <param name="failedAt">When the broker rejected or failed the order. Null if it did not. (required).</param>
         /// <param name="replacedAt">When the order was replaced by another. Null if it was not. (required).</param>
         /// <param name="legs">The exit legs of a bracket (take profit, stop loss) or multi-leg order. Empty for a leg and for an order without legs. (required).</param>
-        public Order(string? id, string symbol, AssetClass assetClass, OrderSide side, OrderInstruction instruction, OrderType type, OrderStatus status, string quantity, string filledQuantity, string? notional, string? estimatedQuantity, string? limitPrice, string? stopPrice, AmountOrPercent? trailType, string? trailPrice, string? trailPercent, TimeInForce timeInForce, DateTimeOffset? goodUntilDate, bool extendedHours, string? clientOrderId, OrderClass orderClass, OptionType? optionType, string? expirationDate, string? averageFillPrice, string? fees, string? feeCurrency, string? rejectReason, string? parentOrderId, string? replaces, string? replacedBy, DateTimeOffset? createdAt, DateTimeOffset? submittedAt, DateTimeOffset? filledAt, DateTimeOffset? expiredAt, DateTimeOffset? canceledAt, DateTimeOffset? failedAt, DateTimeOffset? replacedAt, List<Order> legs)
+        public Order(string? id, string symbol, AssetClass assetClass, OrderSide side, OrderInstruction instruction, OrderType type, OrderStatus status, string quantity, string filledQuantity, string? notional, string? estimatedQuantity, string? limitPrice, string? stopPrice, AmountOrPercent? trailType, string? trailPrice, string? trailPercent, TimeInForce timeInForce, DateTimeOffset? goodUntilDate, bool extendedHours, string? clientOrderId, OrderClass orderClass, string? underlyingSymbol, string? strikePrice, OptionType? optionType, string? expirationDate, string? averageFillPrice, string? fees, string? feeCurrency, string? rejectReason, string? parentOrderId, string? replaces, string? replacedBy, DateTimeOffset? createdAt, DateTimeOffset? submittedAt, DateTimeOffset? filledAt, DateTimeOffset? expiredAt, DateTimeOffset? canceledAt, DateTimeOffset? failedAt, DateTimeOffset? replacedAt, List<Order> legs)
         {
             this.Id = id;
             // to ensure "symbol" is required (not null)
@@ -185,6 +187,8 @@ namespace TradersPost.Model
             this.ExtendedHours = extendedHours;
             this.ClientOrderId = clientOrderId;
             this.OrderClass = orderClass;
+            this.UnderlyingSymbol = underlyingSymbol;
+            this.StrikePrice = strikePrice;
             this.OptionType = optionType;
             this.ExpirationDate = expirationDate;
             this.AverageFillPrice = averageFillPrice;
@@ -299,6 +303,20 @@ namespace TradersPost.Model
         /// <value>The client order id the order was sent with: the caller&#39;s, or the one TradersPost derived from the Idempotency-Key. Null for a draft, which has none until it is sent, and when the broker has none.</value>
         [DataMember(Name = "client_order_id", EmitDefaultValue = true)]
         public string? ClientOrderId { get; set; }
+
+        /// <summary>
+        /// The symbol of the instrument an option is on. Null for any other order.
+        /// </summary>
+        /// <value>The symbol of the instrument an option is on. Null for any other order.</value>
+        [DataMember(Name = "underlying_symbol", EmitDefaultValue = true)]
+        public string? UnderlyingSymbol { get; set; }
+
+        /// <summary>
+        /// The strike price of an option. A decimal string. Null for any other order.
+        /// </summary>
+        /// <value>The strike price of an option. A decimal string. Null for any other order.</value>
+        [DataMember(Name = "strike_price", EmitDefaultValue = true)]
+        public string? StrikePrice { get; set; }
 
         /// <summary>
         /// The expiration day of an option, as YYYY-MM-DD. Null for any other order.

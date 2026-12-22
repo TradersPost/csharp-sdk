@@ -45,7 +45,18 @@ public sealed class ModelJsonConverter : JsonConverterFactory
 
         public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)
         {
-            writer.WriteRawValue(JsonConvert.SerializeObject(value, WriteSettings), skipInputValidation: true);
+            var json = JsonConvert.SerializeObject(value, WriteSettings);
+
+            if (!writer.Options.Indented)
+            {
+                writer.WriteRawValue(json, skipInputValidation: true);
+
+                return;
+            }
+
+            // Raw text is copied as it is, so to be indented it goes through the writer value by value.
+            using var document = JsonDocument.Parse(json);
+            document.RootElement.WriteTo(writer);
         }
     }
 }

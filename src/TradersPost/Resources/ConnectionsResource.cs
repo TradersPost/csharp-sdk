@@ -31,7 +31,7 @@ public class ConnectionsResource : IConnectionsResource
 
         var outcome = await CallScope.Run(options, () => this.api.CreateConnectionAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is ConnectionsCreateWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is ConnectionsCreateWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -44,7 +44,7 @@ public class ConnectionsResource : IConnectionsResource
 
         var response = await CallScope.Run(options, () => this.api.CreateConnectionWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is ConnectionsCreateWritten written && written.Result is { } answer ? new TradersPostResponse<ConnectionCreation>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is ConnectionsCreateWritten written && written.Result is { } answer ? new TradersPostResponse<ConnectionCreation>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -65,7 +65,7 @@ public class ConnectionsResource : IConnectionsResource
     {
         var outcome = await CallScope.Run(options, () => this.api.DeleteConnectionAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is ConnectionsDeleteWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is ConnectionsDeleteWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -79,7 +79,7 @@ public class ConnectionsResource : IConnectionsResource
     {
         var response = await CallScope.Run(options, () => this.api.DeleteConnectionWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is ConnectionsDeleteWritten written && written.Result is { } answer ? new TradersPostResponse<DeleteResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is ConnectionsDeleteWritten written && written.Result is { } answer ? new TradersPostResponse<DeleteResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -112,7 +112,7 @@ public class ConnectionsResource : IConnectionsResource
 
         var outcome = await CallScope.Run(options, () => this.api.DeleteConnectionsAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is ConnectionsDeleteManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is ConnectionsDeleteManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -125,7 +125,7 @@ public class ConnectionsResource : IConnectionsResource
 
         var response = await CallScope.Run(options, () => this.api.DeleteConnectionsWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is ConnectionsDeleteManyWritten written && written.Result is { } answer ? new TradersPostResponse<DeleteManyResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is ConnectionsDeleteManyWritten written && written.Result is { } answer ? new TradersPostResponse<DeleteManyResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -146,7 +146,7 @@ public class ConnectionsResource : IConnectionsResource
     {
         var outcome = await CallScope.Run(options, () => this.api.DisableConnectionAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is ConnectionsDisableWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is ConnectionsDisableWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -160,7 +160,7 @@ public class ConnectionsResource : IConnectionsResource
     {
         var response = await CallScope.Run(options, () => this.api.DisableConnectionWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is ConnectionsDisableWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is ConnectionsDisableWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -193,7 +193,7 @@ public class ConnectionsResource : IConnectionsResource
 
         var outcome = await CallScope.Run(options, () => this.api.DisableConnectionsAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is ConnectionsDisableManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is ConnectionsDisableManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -206,7 +206,7 @@ public class ConnectionsResource : IConnectionsResource
 
         var response = await CallScope.Run(options, () => this.api.DisableConnectionsWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is ConnectionsDisableManyWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleManyResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is ConnectionsDisableManyWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleManyResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -227,7 +227,7 @@ public class ConnectionsResource : IConnectionsResource
     {
         var outcome = await CallScope.Run(options, () => this.api.EnableConnectionAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is ConnectionsEnableWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is ConnectionsEnableWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -241,7 +241,7 @@ public class ConnectionsResource : IConnectionsResource
     {
         var response = await CallScope.Run(options, () => this.api.EnableConnectionWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is ConnectionsEnableWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is ConnectionsEnableWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -274,7 +274,7 @@ public class ConnectionsResource : IConnectionsResource
 
         var outcome = await CallScope.Run(options, () => this.api.EnableConnectionsAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is ConnectionsEnableManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is ConnectionsEnableManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -287,7 +287,7 @@ public class ConnectionsResource : IConnectionsResource
 
         var response = await CallScope.Run(options, () => this.api.EnableConnectionsWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is ConnectionsEnableManyWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleManyResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is ConnectionsEnableManyWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleManyResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -369,7 +369,7 @@ public class ConnectionsResource : IConnectionsResource
     {
         var outcome = await CallScope.Run(options, () => this.api.LockConnectionAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, body, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is ConnectionsLockWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is ConnectionsLockWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -383,7 +383,7 @@ public class ConnectionsResource : IConnectionsResource
     {
         var response = await CallScope.Run(options, () => this.api.LockConnectionWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, body, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is ConnectionsLockWritten written && written.Result is { } answer ? new TradersPostResponse<LockResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is ConnectionsLockWritten written && written.Result is { } answer ? new TradersPostResponse<LockResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -416,7 +416,7 @@ public class ConnectionsResource : IConnectionsResource
 
         var outcome = await CallScope.Run(options, () => this.api.LockConnectionsAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is ConnectionsLockManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is ConnectionsLockManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -429,7 +429,7 @@ public class ConnectionsResource : IConnectionsResource
 
         var response = await CallScope.Run(options, () => this.api.LockConnectionsWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is ConnectionsLockManyWritten written && written.Result is { } answer ? new TradersPostResponse<LockResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is ConnectionsLockManyWritten written && written.Result is { } answer ? new TradersPostResponse<LockResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>

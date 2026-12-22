@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
@@ -29,12 +30,18 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
         ContractResolver = new DefaultContractResolver { NamingStrategy = new CamelCaseNamingStrategy { OverrideSpecifiedNames = false } },
     };
 
+    /// <summary>The key of the write each answer that is a choice of shapes came from: the method that reads the choice is past the transport.</summary>
+    internal static readonly ConditionalWeakTable<object, string> WriteKeys = new ConditionalWeakTable<object, string>();
+
     private readonly IAsynchronousClient inner;
 
     private readonly bool requireKey;
 
-    internal Transport(IAsynchronousClient inner, bool requireIdempotencyKey = false)
+    private readonly Func<CancellationToken, Task<string>>? tokenProvider;
+
+    internal Transport(IAsynchronousClient inner, bool requireIdempotencyKey = false, Func<CancellationToken, Task<string>>? tokenProvider = null)
     {
+        this.tokenProvider = tokenProvider;
         this.inner = inner;
         this.requireKey = requireIdempotencyKey;
     }
@@ -79,6 +86,11 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
 
     private async Task<ApiResponse<T>> SendAsync<T>(bool write, RequestOptions options, Func<IReadableConfiguration, Task<ApiResponse<string>>> send, IReadableConfiguration? configuration, CancellationToken cancellationToken, bool brokered)
     {
+        if (brokered && options.Data != null)
+        {
+            options.Data = WithoutNulls(options.Data);
+        }
+
         // The per-call options of the facade method that started this call (read before the first await, while its scope is current).
         var call = CallScope.Current;
         var preview = write && options.QueryParameters.ContainsKey("dry_run");
@@ -95,17 +107,103 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
             options.HeaderParameters.Add(IdempotencyKey, Guid.NewGuid().ToString());
         }
 
+        // Cancelled before anything was sent: nothing happened, so it is the plain cancellation.
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // Asked before anything is sent: a failure is the caller's to see, and no write is left unknown.
+        if (this.tokenProvider != null)
+        {
+            var token = await ProvidedAsync(this.tokenProvider, cancellationToken).ConfigureAwait(false);
+            options.HeaderParameters.Remove("Authorization");
+            options.HeaderParameters.Add("Authorization", "Bearer " + token);
+        }
+        else
+        {
+            SendableFixedToken(options);
+        }
+
         try
         {
-            return await this.SendCoreAsync<T>(write, options, send, configuration, call, cancellationToken, brokered).ConfigureAwait(false);
+            var answer = await this.SendCoreAsync<T>(write, preview, options, send, configuration, call, cancellationToken, brokered).ConfigureAwait(false);
+
+            if (answer.Data is TradersPost.Model.AbstractOpenAPISchema outcome && KeyOf(options) is { } sent)
+            {
+                WriteKeys.AddOrUpdate(outcome, sent);
+            }
+
+            return answer;
         }
-        catch (TradersPostException exception) when (write && exception.IdempotencyKey == null)
+        catch (TradersPostException exception) when (write)
         {
             // The caller may retry what it cannot know was done: the exception carries the key of the call, so the retry is the same call.
-            exception.IdempotencyKey = KeyOf(options);
+            exception.IdempotencyKey ??= KeyOf(options);
+
+            // A success that cannot be read says the API may have done the write. Only a preview has no key, and it changes nothing.
+            if (exception is TradersPostApiException { Code: "invalid_response", Status: < 400 or >= 500 } && exception.IdempotencyKey != null)
+            {
+                exception.OutcomeUnknown = true;
+            }
 
             throw;
         }
+        catch (OperationCanceledException exception) when (write && cancellationToken.IsCancellationRequested && KeyOf(options) is { } key)
+        {
+            throw new TradersPostCanceledException(key, exception, cancellationToken);
+        }
+    }
+
+    private static async Task<string> ProvidedAsync(Func<CancellationToken, Task<string>> provider, CancellationToken cancellationToken)
+    {
+        string? token;
+
+        try
+        {
+            token = await provider(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            throw new TokenProviderException("The token provider failed (" + exception.GetType().Name + "): nothing was sent.", exception);
+        }
+
+        token = token?.Trim();
+
+        if (string.IsNullOrEmpty(token))
+        {
+            throw new TokenProviderException("The token provider gave no token: nothing was sent.");
+        }
+
+        if (!Sendable(token))
+        {
+            throw new TokenProviderException("The token provider gave a value that cannot be sent in a header: nothing was sent.");
+        }
+
+        return token;
+    }
+
+    /// <summary>Whether a token can be a header value. The HTTP stack may quote one it refuses, so such a token is refused first, without showing it.</summary>
+    internal static bool Sendable(string token) => token.All(character => character >= 0x20 && character < 0x7f);
+
+    /// <summary>The token the client was given goes out as one read from a file with a line break means it, or not at all.</summary>
+    private static void SendableFixedToken(RequestOptions options)
+    {
+        if (!options.HeaderParameters.TryGetValue("Authorization", out var values) || values.FirstOrDefault() is not { } value || !value.StartsWith("Bearer ", StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var token = value.Substring("Bearer ".Length).Trim();
+
+        if (!Sendable(token))
+        {
+            throw new TradersPostConfigurationException("The token cannot be sent in a header: nothing was sent.");
+        }
+
+        options.HeaderParameters.Remove("Authorization");
+        options.HeaderParameters.Add("Authorization", "Bearer " + token);
     }
 
     private static string? KeyOf(RequestOptions options)
@@ -190,7 +288,7 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
 
     private static readonly HashSet<string> ReservedHeaders = new HashSet<string>(new[] { "Authorization", "Content-Type", "Accept", "Idempotency-Key", "User-Agent" }, StringComparer.OrdinalIgnoreCase);
 
-    private async Task<ApiResponse<T>> SendCoreAsync<T>(bool write, RequestOptions options, Func<IReadableConfiguration, Task<ApiResponse<string>>> send, IReadableConfiguration configuration, TradersPostRequestOptions? call, CancellationToken cancellationToken, bool brokered)
+    private async Task<ApiResponse<T>> SendCoreAsync<T>(bool write, bool preview, RequestOptions options, Func<IReadableConfiguration, Task<ApiResponse<string>>> send, IReadableConfiguration configuration, TradersPostRequestOptions? call, CancellationToken cancellationToken, bool brokered)
     {
         ApiResponse<string> response;
 
@@ -201,6 +299,7 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
         catch (HttpRequestException exception)
         {
             var (retryable, unknown) = Advise(write, brokered, 0, NeverSent(exception), null, null);
+            unknown &= !preview;
 
             throw new TradersPostConnectionException("The TradersPost API could not be reached: " + exception.Message, exception) { Retryable = retryable, OutcomeUnknown = unknown };
         }
@@ -208,6 +307,7 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
         {
             // The timeout of the attempt (it covers the headers and the body). A write that timed out may have been executed.
             var (retryable, unknown) = Advise(write, brokered, 0, false, null, null);
+            unknown &= !preview;
 
             throw new TradersPostTimeoutException("The TradersPost API did not answer in time.", exception) { Retryable = retryable, OutcomeUnknown = unknown };
         }
@@ -228,6 +328,17 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
 
         var error = TradersPostApiException.FromResponse(status, response.RawContent, response.Headers);
         (error.Retryable, error.OutcomeUnknown) = Advise(write, brokered, status, false, error, response.RawContent);
+
+        // A preview changes nothing. For a write, what the server says about the outcome counts on any status, and then the call is never advised to be repeated.
+        // A key in progress or kept (409) does not say whether the first call was applied, so it counts as said.
+        if (preview)
+        {
+            error.OutcomeUnknown = false;
+        }
+        else if (write && (SaysOutcomeUnknown(response.RawContent) || (status == 409 && error.Code == "idempotency_in_progress")))
+        {
+            (error.Retryable, error.OutcomeUnknown) = (false, true);
+        }
 
         throw error;
     }
@@ -269,6 +380,12 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
             else
             {
                 data = JsonConvert.DeserializeObject(raw, typeof(T), Settings);
+            }
+
+            // An empty body reads as nothing, which is no answer the call documents.
+            if (data == null)
+            {
+                throw new InvalidOperationException("The body is empty.");
             }
         }
         catch (Exception exception) when (exception is JsonException or System.Reflection.TargetInvocationException or InvalidOperationException or ArgumentException)
@@ -319,6 +436,33 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
     }
 
     /// <summary>Whether a call reaches the broker, so that a lost answer may hide an order: placing, changing or cancelling an order, cancelling all orders, closing a position or all of them (and their previews).</summary>
+    // A member of an order set to null and one left unset are the same order, so a repeat with its idempotency key sends the same bytes.
+    // (In a strategy setting null does say something, and those calls are not brokered.)
+    private static Newtonsoft.Json.Linq.JToken WithoutNulls(object data)
+    {
+        var body = Newtonsoft.Json.Linq.JToken.FromObject(data, JsonSerializer.Create(new JsonSerializerSettings
+        {
+            ContractResolver = new DefaultContractResolver { NamingStrategy = new CamelCaseNamingStrategy { OverrideSpecifiedNames = false } },
+        }));
+
+        if (body is Newtonsoft.Json.Linq.JContainer container)
+        {
+            var nulls = new List<Newtonsoft.Json.Linq.JProperty>();
+
+            foreach (var member in container.DescendantsAndSelf())
+            {
+                if (member is Newtonsoft.Json.Linq.JProperty { Value.Type: Newtonsoft.Json.Linq.JTokenType.Null } property)
+                {
+                    nulls.Add(property);
+                }
+            }
+
+            nulls.ForEach(property => property.Remove());
+        }
+
+        return body;
+    }
+
     private static bool Brokered(string method, string path)
     {
         return (method == "POST" && path == "/v1/connection-accounts/{id}/orders")
@@ -376,6 +520,23 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
 
         return exception.InnerException is System.Net.Sockets.SocketException socket
             && socket.SocketErrorCode is System.Net.Sockets.SocketError.ConnectionRefused or System.Net.Sockets.SocketError.HostNotFound or System.Net.Sockets.SocketError.TryAgain or System.Net.Sockets.SocketError.NetworkUnreachable or System.Net.Sockets.SocketError.HostUnreachable;
+    }
+
+    private static bool SaysOutcomeUnknown(string? body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return false;
+        }
+
+        try
+        {
+            return Newtonsoft.Json.Linq.JObject.Parse(body)["outcome_unknown"] is { Type: Newtonsoft.Json.Linq.JTokenType.Boolean } flag && (bool)flag;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
     }
 
     private static bool HasIdempotencyKey(RequestOptions options)

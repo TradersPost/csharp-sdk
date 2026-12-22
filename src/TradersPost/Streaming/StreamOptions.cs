@@ -57,7 +57,8 @@ public sealed class StreamOptions
 
     /// <summary>
     /// False by default: a socket closed with 4409 (a newer connection of the same credential replaced it) is not opened again, so two programs
-    /// do not take the slot from each other for ever. The stream reports the close (<see cref="ClosedMessage"/>) and that endpoint ends.
+    /// do not take the slot from each other for ever. The stream reports the close (<see cref="ClosedMessage"/>) and then ends, both endpoints, with a
+    /// <see cref="TradersPostStreamException"/> whose <see cref="TradersPostStreamException.Reason"/> is <see cref="StreamEndReason.Replaced"/>.
     /// </summary>
     public bool ReconnectWhenReplaced { get; set; }
 
@@ -121,6 +122,9 @@ public sealed class StreamSubscription
     public string? SubscriptionId { get; internal set; }
 
     internal string ClientId { get; set; } = string.Empty;
+
+    /// <summary>True from the server's refusal of the subscribe until it is sent again.</summary>
+    internal bool Refused { get; set; }
 
     private JsonObject Extra { get; }
 
@@ -255,12 +259,18 @@ public enum StreamEndReason
 
     /// <summary>The socket closed with 4400: the client sent a frame the protocol does not allow.</summary>
     ProtocolError,
+
+    /// <summary>The socket closed with 4409: a newer connection replaced this one, and <see cref="StreamOptions.ReconnectWhenReplaced"/> is false.</summary>
+    Replaced,
+
+    /// <summary>The server refused a subscription and no other one was accepted or waiting for its answer. <see cref="TradersPostStreamException.Subscription"/> says which.</summary>
+    SubscriptionRefused,
 }
 
 /// <summary>
 /// The stream cannot go on and will not try again: the session was refused (no scope, no account that streams orders and positions for a trading-only token, streaming not enabled, a bad token),
-/// access was removed (4403), or the client broke the protocol (4400). <see cref="Reason"/> and <see cref="Code"/> say which, and <see cref="TradersPostException.Retryable"/> is always false
-/// (4400 and 4403 are fatal in the protocol, a refused session is a 4xx answer); the stream has already retried everything that can pass (a 429, a 5xx, a dropped connection, any other close code) with a
+/// access was removed (4403), the client broke the protocol (4400), or a newer connection replaced this one (4409, unless <see cref="StreamOptions.ReconnectWhenReplaced"/>). <see cref="Reason"/> and <see cref="Code"/> say which, and <see cref="TradersPostException.Retryable"/> is always false
+/// (4400, 4403 and an unopted 4409 are final, a refused session is a 4xx answer); the stream has already retried everything that can pass (a 429, a 5xx, a dropped connection, any other close code) with a
 /// back-off, so an unattended program that gets this must fix the cause or restart the stream (open a new one) after a pause.
 /// </summary>
 public sealed class TradersPostStreamException : TradersPostException
@@ -275,22 +285,36 @@ public sealed class TradersPostStreamException : TradersPostException
         {
             4403 => StreamEndReason.AccessRemoved,
             4400 => StreamEndReason.ProtocolError,
+            4409 => StreamEndReason.Replaced,
             _ => innerException is TradersPostApiException ? StreamEndReason.SessionRefused : innerException is HttpRequestException ? StreamEndReason.HandshakeRefused : StreamEndReason.MissingScope,
         };
         this.Code = (innerException as TradersPostApiException)?.Code ?? this.Reason switch
         {
             StreamEndReason.AccessRemoved => "access_removed",
             StreamEndReason.ProtocolError => "protocol_error",
+            StreamEndReason.Replaced => "replaced",
             StreamEndReason.MissingScope => "missing_scope",
             StreamEndReason.HandshakeRefused => "handshake_refused",
             _ => "session_refused",
         };
     }
 
+    internal TradersPostStreamException(string message, StreamEndpoint endpoint, string code, StreamSubscription subscription)
+        : base(message)
+    {
+        this.Endpoint = endpoint;
+        this.Reason = StreamEndReason.SubscriptionRefused;
+        this.Code = code;
+        this.Subscription = subscription;
+    }
+
+    /// <summary>The subscription the server refused, when that is why the stream ended; else null.</summary>
+    public StreamSubscription? Subscription { get; }
+
     /// <summary>The endpoint that failed.</summary>
     public StreamEndpoint Endpoint { get; }
 
-    /// <summary>The WebSocket close code that ended it (4403, 4400), null when the session was refused.</summary>
+    /// <summary>The WebSocket close code that ended it (4400, 4403, 4409), null when the session was refused.</summary>
     public int? CloseCode { get; }
 
     /// <summary>Why the stream ended.</summary>
@@ -298,7 +322,7 @@ public sealed class TradersPostStreamException : TradersPostException
 
     /// <summary>
     /// A stable name for what happened: the <c>code</c> of the API's problem when the session was refused (<c>no_streamable_accounts</c>,
-    /// <c>streaming_not_available</c>, <c>insufficient_scope</c>...), else <c>access_removed</c>, <c>protocol_error</c> or <c>missing_scope</c>. Branch on it, not on the message.
+    /// <c>streaming_not_available</c>, <c>insufficient_scope</c>...), the <c>code</c> of the gateway's error when a subscription was refused, else <c>access_removed</c>, <c>protocol_error</c> or <c>missing_scope</c>. Branch on it, not on the message.
     /// </summary>
     public string Code { get; }
 

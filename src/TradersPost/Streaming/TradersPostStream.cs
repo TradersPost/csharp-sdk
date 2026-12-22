@@ -50,6 +50,8 @@ public sealed class TradersPostStream : IAsyncDisposable
     private readonly HashSet<StreamEndpoint> sessionTaken = new HashSet<StreamEndpoint>();
     private TradersPost.Model.StreamingSession? sharedSession;
     private long sharedSessionAt;
+    // What each subscribe that is not answered yet was sent with, by the id of the command: what changed since is caught up when the answer arrives.
+    private readonly Dictionary<string, (StreamSubscription Subscription, IReadOnlyList<string> Symbols)> unanswered = new Dictionary<string, (StreamSubscription, IReadOnlyList<string>)>();
     private int counter;
     private bool started;
     private int disposed;
@@ -101,8 +103,8 @@ public sealed class TradersPostStream : IAsyncDisposable
     }
 
     /// <summary>
-    /// The messages, in the order they arrived, until the stream is disposed or every endpoint has ended (4410, 4409 unless you asked to reconnect,
-    /// a fatal error). The first call starts the sockets. A fatal condition ends the sequence with a <see cref="TradersPostStreamException"/> after the
+    /// The messages, in the order they arrived, until the stream is disposed, every endpoint has ended (4410) or one failed for good (4409 unless you
+    /// asked to reconnect, among others). The first call starts the sockets. A fatal condition ends the sequence with a <see cref="TradersPostStreamException"/> after the
     /// messages that came before it. Cancelling <paramref name="cancellationToken"/> ends your loop and not the stream: dispose it to close the sockets.
     /// One reader only.
     /// </summary>
@@ -143,21 +145,26 @@ public sealed class TradersPostStream : IAsyncDisposable
             runner = this.started ? this.EnsureEndpointRunner(subscription.Endpoint) : null;
         }
 
-        if (runner != null)
+        // Before the hello of the connection nothing is sent here: the hello sends every subscription.
+        if (runner != null && this.ClaimSubscribe(runner, subscription) is { } command)
         {
-            await runner.TrySendAsync(subscription.Command(), cancellationToken).ConfigureAwait(false);
+            await runner.TrySendAsync(command, cancellationToken).ConfigureAwait(false);
         }
     }
 
     /// <summary>Stops a subscription and forgets it (it is not sent again after a reconnect).</summary>
     public async Task UnsubscribeAsync(StreamSubscription subscription, CancellationToken cancellationToken = default)
     {
+        string? id;
+
         lock (this.gate)
         {
             this.subscriptions.Remove(subscription);
+            id = subscription.SubscriptionId;
         }
 
-        if (subscription.SubscriptionId is { } id && this.RunnerFor(subscription.Endpoint) is { } runner)
+        // A subscription that is not answered yet is unsubscribed when its answer arrives.
+        if (id != null && this.RunnerFor(subscription.Endpoint) is { } runner)
         {
             await runner.TrySendAsync(new JsonObject { ["op"] = "unsubscribe", ["id"] = this.NextId("u"), ["subscription_id"] = id }, cancellationToken).ConfigureAwait(false);
         }
@@ -170,21 +177,121 @@ public sealed class TradersPostStream : IAsyncDisposable
         var remove = (removeSymbols ?? Array.Empty<string>()).ToList();
         subscription.ChangeSymbols(add, remove);
 
-        if (subscription.SubscriptionId is { } id && this.RunnerFor(subscription.Endpoint) is { } runner)
+        string? id;
+
+        lock (this.gate)
         {
-            var command = new JsonObject { ["op"] = "modify", ["id"] = this.NextId("m"), ["subscription_id"] = id };
+            // Not answered yet: the answer to the subscribe brings it up to date.
+            id = subscription.SubscriptionId;
+        }
 
-            if (add.Count > 0)
+        if (id != null && this.RunnerFor(subscription.Endpoint) is { } runner)
+        {
+            await runner.TrySendAsync(this.ModifyCommand(id, add, remove), cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private JsonObject ModifyCommand(string subscriptionId, IReadOnlyList<string> add, IReadOnlyList<string> remove)
+    {
+        var command = new JsonObject { ["op"] = "modify", ["id"] = this.NextId("m"), ["subscription_id"] = subscriptionId };
+
+        if (add.Count > 0)
+        {
+            command["add_symbols"] = new JsonArray(add.Select(symbol => (JsonNode?)JsonValue.Create(symbol)).ToArray());
+        }
+
+        if (remove.Count > 0)
+        {
+            command["remove_symbols"] = new JsonArray(remove.Select(symbol => (JsonNode?)JsonValue.Create(symbol)).ToArray());
+        }
+
+        return command;
+    }
+
+    /// <summary>The subscribe to send now on the connection of the runner: null before its hello, and for one the connection was sent already (unless it was refused).</summary>
+    private JsonObject? ClaimSubscribe(EndpointRunner runner, StreamSubscription subscription)
+    {
+        lock (this.gate)
+        {
+            if (runner.Sent == null || (!runner.Sent.Add(subscription.ClientId) && !subscription.Refused))
             {
-                command["add_symbols"] = new JsonArray(add.Select(symbol => (JsonNode?)JsonValue.Create(symbol)).ToArray());
+                return null;
             }
 
-            if (remove.Count > 0)
+            return this.SubscribeCommand(subscription);
+        }
+    }
+
+    /// <summary>The subscribe of a subscription, remembering what it was sent with.</summary>
+    private JsonObject SubscribeCommand(StreamSubscription subscription)
+    {
+        lock (this.gate)
+        {
+            var command = subscription.Command();
+            subscription.Refused = false;
+            var symbols = command["symbols"] is JsonArray sent ? sent.Select(symbol => symbol!.GetValue<string>()).ToList() : new List<string>();
+            this.unanswered[subscription.ClientId] = (subscription, symbols);
+
+            return command;
+        }
+    }
+
+    /// <summary>
+    /// The server answered a subscribe: remembers its id for <c>unsubscribe</c>, <c>modify</c> and <c>resync</c>, and answers what to send now to catch up
+    /// with what was changed (or withdrawn) while the answer was on its way.
+    /// </summary>
+    private JsonObject? Answered(SubscribedMessage answer)
+    {
+        lock (this.gate)
+        {
+            if (answer.Id == null || !this.unanswered.Remove(answer.Id, out var sent))
             {
-                command["remove_symbols"] = new JsonArray(remove.Select(symbol => (JsonNode?)JsonValue.Create(symbol)).ToArray());
+                return null;
             }
 
-            await runner.TrySendAsync(command, cancellationToken).ConfigureAwait(false);
+            var subscription = sent.Subscription;
+
+            if (!this.subscriptions.Contains(subscription) || subscription.ClientId != answer.Id)
+            {
+                return new JsonObject { ["op"] = "unsubscribe", ["id"] = this.NextId("u"), ["subscription_id"] = answer.SubscriptionId };
+            }
+
+            subscription.SubscriptionId = answer.SubscriptionId;
+            var now = subscription.Symbols;
+            var add = now.Except(sent.Symbols).ToList();
+            var remove = sent.Symbols.Except(now).ToList();
+
+            return add.Count > 0 || remove.Count > 0 ? this.ModifyCommand(answer.SubscriptionId, add, remove) : null;
+        }
+    }
+
+    /// <summary>
+    /// The server refused a command. For a subscribe: names the subscription in the message, and answers the failure that ends the stream when no other
+    /// subscription is accepted or waiting for its answer.
+    /// </summary>
+    private (StreamErrorMessage Message, TradersPostStreamException? Fatal) Refused(StreamErrorMessage error)
+    {
+        lock (this.gate)
+        {
+            if (error.Id == null || !this.unanswered.Remove(error.Id, out var sent))
+            {
+                return (error, null);
+            }
+
+            var subscription = sent.Subscription;
+            var held = this.subscriptions.Contains(subscription) && subscription.ClientId == error.Id;
+            subscription.Refused = true;
+            var named = error with { Subscription = subscription };
+
+            // One that was withdrawn since is no reason to end anything.
+            if (!held || this.subscriptions.Any(other => !other.Refused && !(this.runners.TryGetValue(other.Endpoint, out var runner) && runner.Done)))
+            {
+                return (named, null);
+            }
+
+            var what = string.Join(" and ", subscription.Channels) + (subscription.Symbols.Count > 0 ? " " + string.Join(", ", subscription.Symbols) : string.Empty);
+
+            return (named, new TradersPostStreamException("The server refused the " + what + " subscription (" + error.Code + "): " + error.Text, error.Endpoint, error.Code, subscription));
         }
     }
 
@@ -276,6 +383,8 @@ public sealed class TradersPostStream : IAsyncDisposable
             }
 
             subscription.ClientId = this.NextId("s");
+            subscription.SubscriptionId = null;
+            subscription.Refused = false;
             this.subscriptions.Add(subscription);
         }
     }
@@ -411,6 +520,8 @@ public sealed class TradersPostStream : IAsyncDisposable
         }
         finally
         {
+            runner.Done = true;
+
             if (failure != null)
             {
                 // An endpoint failed for good: the stream ends with the failure, after the messages that came before it, and the other endpoint is closed.
@@ -438,7 +549,16 @@ public sealed class TradersPostStream : IAsyncDisposable
         private readonly SemaphoreSlim sendLock = new SemaphoreSlim(1, 1);
         private volatile IStreamSocket? current;
         private TimeSpan uptime;
+
+        // Some connection of this endpoint has said hello.
+        private bool greeted;
         private int handshake401;
+
+        /// <summary>The ids of the subscriptions the connection in use was sent, null until its hello. Read and changed under the lock of the stream.</summary>
+        internal HashSet<string>? Sent;
+
+        /// <summary>True once this endpoint has ended: what it subscribed to is no longer live.</summary>
+        internal volatile bool Done;
 
         internal EndpointRunner(TradersPostStream owner, StreamEndpoint endpoint)
         {
@@ -478,10 +598,12 @@ public sealed class TradersPostStream : IAsyncDisposable
         internal async Task RunAsync(CancellationToken cancellationToken)
         {
             TimeSpan? serverWait = null;
+            Exception? error = null;
 
             for (var attempt = 0; !cancellationToken.IsCancellationRequested; attempt++)
             {
                 this.uptime = TimeSpan.Zero;
+                error = null;
                 var code = 1006;
                 TimeSpan? retryAfter = null;
 
@@ -502,15 +624,24 @@ public sealed class TradersPostStream : IAsyncDisposable
                 catch (TradersPostApiException exception)
                 {
                     retryAfter = exception.RetryAfter;
+                    error = exception;
                 }
-                catch (TradersPostConnectionException)
+                catch (TokenProviderException exception) when (this.greeted)
                 {
+                    // Before the stream was ever connected a failing provider ends it, as it fails any first call.
+                    error = exception;
+                }
+                catch (TradersPostConnectionException exception)
+                {
+                    error = exception;
                     // No answer to the request for a session (a connection that failed, a timeout): back off and try again.
                 }
                 catch (HttpRequestException exception) when (exception.StatusCode is { } refused && (int)refused is >= 400 and < 500 and not (408 or 429))
                 {
                     // The gateway refused the handshake. A 401 may be a ticket that went stale: one more try with a fresh session, the second one in a row ends the stream.
                     // Any other 4xx (except 408 and 429, which wait and try again) is not fixed by trying again.
+                    error = exception;
+
                     if (refused != System.Net.HttpStatusCode.Unauthorized || this.handshake401++ > 0)
                     {
                         throw new TradersPostStreamException("The gateway refused the " + this.endpoint + " stream with HTTP " + (int)refused + ".", this.endpoint, null, exception);
@@ -518,6 +649,7 @@ public sealed class TradersPostStream : IAsyncDisposable
                 }
                 catch (Exception exception) when (exception is WebSocketException or HttpRequestException or System.IO.IOException or TimeoutException or OperationCanceledException or InvalidOperationException)
                 {
+                    error = exception;
                     // The connection failed (a handshake answered 503 or 429, the network): back off and try again.
                 }
 
@@ -528,7 +660,14 @@ public sealed class TradersPostStream : IAsyncDisposable
                     throw new TradersPostStreamException(code == 4403 ? "Access to the " + this.endpoint + " stream was removed (4403): the token lost the scope or was revoked." : "The " + this.endpoint + " stream closed with 4400: the client sent something the protocol does not allow.", this.endpoint, code);
                 }
 
-                var finished = code == 4410 || (code == 4409 && !this.Options.ReconnectWhenReplaced);
+                if (code == 4409 && !this.Options.ReconnectWhenReplaced)
+                {
+                    await this.Emit(new ClosedMessage(this.endpoint, Empty, code, false, TimeSpan.Zero), cancellationToken).ConfigureAwait(false);
+
+                    throw new TradersPostStreamException("A newer connection replaced the " + this.endpoint + " stream (4409).", this.endpoint, code);
+                }
+
+                var finished = code == 4410;
 
                 // Only a connection that stayed up (not the time spent opening a session or failing to connect) starts the back-off again.
                 if (this.uptime > this.Options.StableAfter)
@@ -539,7 +678,7 @@ public sealed class TradersPostStream : IAsyncDisposable
                 var delay = this.Delay(attempt, serverWait ?? retryAfter, serverWait != null);
                 serverWait = null;
 
-                await this.Emit(new ClosedMessage(this.endpoint, Empty, code, !finished && !cancellationToken.IsCancellationRequested, finished ? TimeSpan.Zero : delay), cancellationToken).ConfigureAwait(false);
+                await this.Emit(new ClosedMessage(this.endpoint, Empty, code, !finished && !cancellationToken.IsCancellationRequested, finished ? TimeSpan.Zero : delay) { Error = error }, cancellationToken).ConfigureAwait(false);
 
                 if (finished)
                 {
@@ -559,6 +698,9 @@ public sealed class TradersPostStream : IAsyncDisposable
 
         private static JsonElement Empty { get; } = JsonDocument.Parse("{}").RootElement.Clone();
 
+        /// <summary>A <c>Retry-After</c> is honoured up to this (one hour).</summary>
+        private static readonly TimeSpan LongestRetryAfter = TimeSpan.FromHours(1);
+
         /// <summary>
         /// The wait before the next connection: never shorter than <see cref="StreamOptions.BaseBackoff"/> (a clean close, an immediate close or a
         /// <c>reconnect_after_ms</c> of 0 included, so there is no tight loop), doubling with each attempt up to <see cref="StreamOptions.MaxBackoff"/> with jitter, and at
@@ -573,6 +715,12 @@ public sealed class TradersPostStream : IAsyncDisposable
 
             if (wait is { } given)
             {
+                // A Retry-After is honoured up to LongestRetryAfter: a hostile one of ten years must not stall the stream.
+                if (!fromGoodbye && given > LongestRetryAfter)
+                {
+                    given = LongestRetryAfter;
+                }
+
                 // goodbye.reconnect_after_ms: add jitter of up to 1.5 times it, so the clients that were connected do not return together.
                 var asked = fromGoodbye ? given + TimeSpan.FromTicks((long)(given.Ticks * 1.5 * jitter)) : given + TimeSpan.FromSeconds(jitter);
                 delay = fromGoodbye ? asked : (asked > delay ? asked : delay);
@@ -682,7 +830,8 @@ public sealed class TradersPostStream : IAsyncDisposable
             var renewNotBefore = DateTimeOffset.MinValue;
             var renewFailures = 0;
             TimeSpan? wait = null;
-            var subscribed = new Dictionary<string, StreamSubscription>();
+            // 1 while a message waits for the reader to take it: nothing is read meanwhile, so that wait is no silence of the server.
+            var delivering = 0;
 
             // A cancelled receive aborts the socket: so the stream closes it from here and the receive returns the close.
             var done = new TaskCompletionSource();
@@ -696,7 +845,7 @@ public sealed class TradersPostStream : IAsyncDisposable
                 {
                     while (await timer.WaitForNextTickAsync(connection.Token).ConfigureAwait(false))
                     {
-                        if (this.Time.GetElapsedTime(Volatile.Read(ref lastSeen)) > this.Options.SilenceTimeout)
+                        if (Volatile.Read(ref delivering) == 0 && this.Time.GetElapsedTime(Volatile.Read(ref lastSeen)) > this.Options.SilenceTimeout)
                         {
                             socket.Abort();
 
@@ -753,17 +902,26 @@ public sealed class TradersPostStream : IAsyncDisposable
 
                     var message = Decode(this.endpoint, frame.Text);
 
+                    TradersPostStreamException? fatal = null;
+
                     switch (message)
                     {
                         case HelloMessage hello:
                             this.handshake401 = 0;
+                            this.greeted = true;
                             renewAt = hello.ExpiresAt;
-                            subscribed.Clear();
+
+                            lock (this.owner.gate)
+                            {
+                                this.Sent = new HashSet<string>();
+                            }
 
                             foreach (var subscription in this.owner.Subscriptions.Where(item => item.Endpoint == this.endpoint))
                             {
-                                subscription.SubscriptionId = null;
-                                await this.TrySendAsync(subscription.Command(), connection.Token).ConfigureAwait(false);
+                                if (this.owner.ClaimSubscribe(this, subscription) is { } subscribe)
+                                {
+                                    await this.TrySendAsync(subscribe, connection.Token).ConfigureAwait(false);
+                                }
                             }
 
                             break;
@@ -771,11 +929,15 @@ public sealed class TradersPostStream : IAsyncDisposable
                             renewAt = reauthorized.ExpiresAt;
 
                             break;
-                        case SubscribedMessage answer when answer.Id != null:
-                            foreach (var subscription in this.owner.Subscriptions.Where(item => item.ClientId == answer.Id))
+                        case SubscribedMessage answer:
+                            if (this.owner.Answered(answer) is { } catchUp)
                             {
-                                subscription.SubscriptionId = answer.SubscriptionId;
+                                await this.TrySendAsync(catchUp, connection.Token).ConfigureAwait(false);
                             }
+
+                            break;
+                        case StreamErrorMessage refusal:
+                            (message, fatal) = this.owner.Refused(refusal);
 
                             break;
                         case GoodbyeMessage goodbye:
@@ -784,12 +946,28 @@ public sealed class TradersPostStream : IAsyncDisposable
                             break;
                     }
 
+                    Volatile.Write(ref delivering, 1);
                     await this.Emit(message, outer).ConfigureAwait(false);
+                    Volatile.Write(ref lastSeen, this.Time.GetTimestamp());
+                    Volatile.Write(ref delivering, 0);
+
+                    if (fatal != null)
+                    {
+                        await this.CloseNowAsync(socket).ConfigureAwait(false);
+                        await this.Emit(new ClosedMessage(this.endpoint, Empty, 1000, false, TimeSpan.Zero), outer).ConfigureAwait(false);
+
+                        throw fatal;
+                    }
                 }
             }
             finally
             {
                 connection.Cancel();
+
+                lock (this.owner.gate)
+                {
+                    this.Sent = null;
+                }
 
                 foreach (var subscription in this.owner.Subscriptions.Where(item => item.Endpoint == this.endpoint))
                 {
@@ -801,6 +979,19 @@ public sealed class TradersPostStream : IAsyncDisposable
             }
 
             return (code, wait);
+        }
+
+        private async Task CloseNowAsync(IStreamSocket socket)
+        {
+            try
+            {
+                using var grace = new CancellationTokenSource(TimeSpan.FromSeconds(3), this.Time);
+                await socket.CloseAsync(1000, "bye", grace.Token).ConfigureAwait(false);
+            }
+            catch (Exception exception) when (exception is WebSocketException or OperationCanceledException or ObjectDisposedException or InvalidOperationException)
+            {
+                socket.Abort();
+            }
         }
 
         private async Task CloseGracefullyAsync(IStreamSocket socket, Task closed)

@@ -86,7 +86,8 @@ public class TradersPostClient : ITradersPostClient
     public static TradersPostClient FromEnvironment(TradersPostClientOptions? options = null)
     {
         var effective = options?.Clone() ?? new TradersPostClientOptions();
-        effective.Token = FromVariable(effective.Token, TradersPostClientOptions.TokenEnvironmentVariable);
+        // A token provider takes the place of the token, and of the variable.
+        effective.Token = effective.TokenProvider != null ? effective.Token : FromVariable(effective.Token, TradersPostClientOptions.TokenEnvironmentVariable);
         effective.BaseUrl = FromVariable(effective.BaseUrl, TradersPostClientOptions.BaseUrlEnvironmentVariable);
         effective.GatewayUrl = FromVariable(effective.GatewayUrl, TradersPostClientOptions.GatewayUrlEnvironmentVariable);
 
@@ -128,9 +129,14 @@ public class TradersPostClient : ITradersPostClient
             throw new TradersPostInvalidArgumentException("The options are required.", nameof(options));
         }
 
-        var token = string.IsNullOrWhiteSpace(options.Token) ? Environment.GetEnvironmentVariable(TradersPostClientOptions.TokenEnvironmentVariable) : options.Token;
+        if (options.TokenProvider != null && options.Token != null)
+        {
+            throw new TradersPostConfigurationException("Set either Token or TokenProvider, not both.");
+        }
 
-        if (string.IsNullOrWhiteSpace(token))
+        var token = options.TokenProvider != null || !string.IsNullOrWhiteSpace(options.Token) ? options.Token : Environment.GetEnvironmentVariable(TradersPostClientOptions.TokenEnvironmentVariable);
+
+        if (options.TokenProvider == null && string.IsNullOrWhiteSpace(token))
         {
             throw new TradersPostConfigurationException("There is no API token: pass one or set the " + TradersPostClientOptions.TokenEnvironmentVariable + " environment variable.");
         }
@@ -175,14 +181,14 @@ public class TradersPostClient : ITradersPostClient
         this.GatewayUrl = string.IsNullOrWhiteSpace(options.GatewayUrl) ? null : options.GatewayUrl!.Trim();
 
         var baseUrl = address!.Trim().TrimEnd('/');
-        var configuration = new TradersPost.Client.Configuration { BasePath = baseUrl, AccessToken = token, Timeout = options.Timeout };
+        var configuration = new TradersPost.Client.Configuration { BasePath = baseUrl, AccessToken = token ?? string.Empty, Timeout = options.Timeout };
 
         if (!string.IsNullOrWhiteSpace(options.UserAgentSuffix))
         {
             configuration.UserAgent += " " + options.UserAgentSuffix!.Trim();
         }
 
-        var transport = new Transport(new ApiClient(httpClient, baseUrl), requireIdempotencyKey: options.RequireIdempotencyKey);
+        var transport = new Transport(new ApiClient(httpClient, baseUrl), requireIdempotencyKey: options.RequireIdempotencyKey, tokenProvider: options.TokenProvider);
 
         this.Account = new AccountResource(new AccountApi(transport, transport, configuration));
         this.Brokers = new BrokersResource(new BrokersApi(transport, transport, configuration));
