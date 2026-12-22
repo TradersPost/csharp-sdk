@@ -71,7 +71,7 @@ public class SubscriptionsResource : ISubscriptionsResource
 
         var outcome = await CallScope.Run(options, () => this.api.CreateSubscriptionAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is SubscriptionsCreateWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is SubscriptionsCreateWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -84,7 +84,7 @@ public class SubscriptionsResource : ISubscriptionsResource
 
         var response = await CallScope.Run(options, () => this.api.CreateSubscriptionWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is SubscriptionsCreateWritten written && written.Result is { } answer ? new TradersPostResponse<Subscription>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is SubscriptionsCreateWritten written && written.Result is { } answer ? new TradersPostResponse<Subscription>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -105,7 +105,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         var outcome = await CallScope.Run(options, () => this.api.DeleteSubscriptionAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is SubscriptionsDeleteWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is SubscriptionsDeleteWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -119,7 +119,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         var response = await CallScope.Run(options, () => this.api.DeleteSubscriptionWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is SubscriptionsDeleteWritten written && written.Result is { } answer ? new TradersPostResponse<DeleteResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is SubscriptionsDeleteWritten written && written.Result is { } answer ? new TradersPostResponse<DeleteResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -152,7 +152,7 @@ public class SubscriptionsResource : ISubscriptionsResource
 
         var outcome = await CallScope.Run(options, () => this.api.DeleteSubscriptionsAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is SubscriptionsDeleteManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is SubscriptionsDeleteManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -165,7 +165,7 @@ public class SubscriptionsResource : ISubscriptionsResource
 
         var response = await CallScope.Run(options, () => this.api.DeleteSubscriptionsWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is SubscriptionsDeleteManyWritten written && written.Result is { } answer ? new TradersPostResponse<DeleteManyResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is SubscriptionsDeleteManyWritten written && written.Result is { } answer ? new TradersPostResponse<DeleteManyResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -186,7 +186,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         var outcome = await CallScope.Run(options, () => this.api.DisableSubscriptionAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is SubscriptionsDisableWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is SubscriptionsDisableWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -200,7 +200,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         var response = await CallScope.Run(options, () => this.api.DisableSubscriptionWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is SubscriptionsDisableWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is SubscriptionsDisableWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -233,7 +233,7 @@ public class SubscriptionsResource : ISubscriptionsResource
 
         var outcome = await CallScope.Run(options, () => this.api.DisableSubscriptionsAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is SubscriptionsDisableManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is SubscriptionsDisableManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -246,7 +246,7 @@ public class SubscriptionsResource : ISubscriptionsResource
 
         var response = await CallScope.Run(options, () => this.api.DisableSubscriptionsWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is SubscriptionsDisableManyWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleManyResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is SubscriptionsDisableManyWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleManyResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -267,7 +267,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         var outcome = await CallScope.Run(options, () => this.api.EnableSubscriptionAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is SubscriptionsEnableWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is SubscriptionsEnableWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -281,7 +281,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         var response = await CallScope.Run(options, () => this.api.EnableSubscriptionWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is SubscriptionsEnableWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is SubscriptionsEnableWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -314,7 +314,7 @@ public class SubscriptionsResource : ISubscriptionsResource
 
         var outcome = await CallScope.Run(options, () => this.api.EnableSubscriptionsAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is SubscriptionsEnableManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is SubscriptionsEnableManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -327,7 +327,7 @@ public class SubscriptionsResource : ISubscriptionsResource
 
         var response = await CallScope.Run(options, () => this.api.EnableSubscriptionsWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is SubscriptionsEnableManyWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleManyResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is SubscriptionsEnableManyWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleManyResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -409,7 +409,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         var outcome = await CallScope.Run(options, () => this.api.UpdateSubscriptionAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, body, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is SubscriptionsUpdateWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is SubscriptionsUpdateWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -423,7 +423,7 @@ public class SubscriptionsResource : ISubscriptionsResource
     {
         var response = await CallScope.Run(options, () => this.api.UpdateSubscriptionWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, body, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is SubscriptionsUpdateWritten written && written.Result is { } answer ? new TradersPostResponse<Subscription>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is SubscriptionsUpdateWritten written && written.Result is { } answer ? new TradersPostResponse<Subscription>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>

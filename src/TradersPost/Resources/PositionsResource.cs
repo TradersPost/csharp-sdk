@@ -31,7 +31,7 @@ public class PositionsResource : IPositionsResource
 
         var outcome = await CallScope.Run(options, () => this.api.CloseConnectionAccountPositionAsync(Ids.Required(id, nameof(id)), symbol, mode, assetClass, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is ConnectionAccountsPositionsCloseWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is ConnectionAccountsPositionsCloseWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -50,7 +50,7 @@ public class PositionsResource : IPositionsResource
 
         var response = await CallScope.Run(options, () => this.api.CloseConnectionAccountPositionWithHttpInfoAsync(Ids.Required(id, nameof(id)), symbol, mode, assetClass, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is ConnectionAccountsPositionsCloseWritten written && written.Result is { } answer ? new TradersPostResponse<PositionClose>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is ConnectionAccountsPositionsCloseWritten written && written.Result is { } answer ? new TradersPostResponse<PositionClose>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -83,7 +83,7 @@ public class PositionsResource : IPositionsResource
     {
         var outcome = await CallScope.Run(options, () => this.api.CloseAllConnectionAccountPositionsAsync(Ids.Required(id, nameof(id)), mode, Wire.List(symbols), Wire.List(assetClasses), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is ConnectionAccountsPositionsCloseAllWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is ConnectionAccountsPositionsCloseAllWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -97,7 +97,7 @@ public class PositionsResource : IPositionsResource
     {
         var response = await CallScope.Run(options, () => this.api.CloseAllConnectionAccountPositionsWithHttpInfoAsync(Ids.Required(id, nameof(id)), mode, Wire.List(symbols), Wire.List(assetClasses), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is ConnectionAccountsPositionsCloseAllWritten written && written.Result is { } answer ? new TradersPostResponse<PositionsClose>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is ConnectionAccountsPositionsCloseAllWritten written && written.Result is { } answer ? new TradersPostResponse<PositionsClose>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>

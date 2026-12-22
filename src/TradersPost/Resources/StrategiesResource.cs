@@ -31,7 +31,7 @@ public class StrategiesResource : IStrategiesResource
 
         var outcome = await CallScope.Run(options, () => this.api.CreateStrategyAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is StrategiesCreateWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is StrategiesCreateWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -44,7 +44,7 @@ public class StrategiesResource : IStrategiesResource
 
         var response = await CallScope.Run(options, () => this.api.CreateStrategyWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is StrategiesCreateWritten written && written.Result is { } answer ? new TradersPostResponse<Strategy>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is StrategiesCreateWritten written && written.Result is { } answer ? new TradersPostResponse<Strategy>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -65,7 +65,7 @@ public class StrategiesResource : IStrategiesResource
     {
         var outcome = await CallScope.Run(options, () => this.api.DeleteStrategyAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is StrategiesDeleteWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is StrategiesDeleteWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -79,7 +79,7 @@ public class StrategiesResource : IStrategiesResource
     {
         var response = await CallScope.Run(options, () => this.api.DeleteStrategyWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is StrategiesDeleteWritten written && written.Result is { } answer ? new TradersPostResponse<DeleteResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is StrategiesDeleteWritten written && written.Result is { } answer ? new TradersPostResponse<DeleteResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -112,7 +112,7 @@ public class StrategiesResource : IStrategiesResource
 
         var outcome = await CallScope.Run(options, () => this.api.DeleteStrategyAccessesAsync(Ids.Required(id, nameof(id)), body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is StrategiesAccessDeleteManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is StrategiesAccessDeleteManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -131,7 +131,7 @@ public class StrategiesResource : IStrategiesResource
 
         var response = await CallScope.Run(options, () => this.api.DeleteStrategyAccessesWithHttpInfoAsync(Ids.Required(id, nameof(id)), body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is StrategiesAccessDeleteManyWritten written && written.Result is { } answer ? new TradersPostResponse<StrategyAccessRevoked>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is StrategiesAccessDeleteManyWritten written && written.Result is { } answer ? new TradersPostResponse<StrategyAccessRevoked>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -169,7 +169,7 @@ public class StrategiesResource : IStrategiesResource
 
         var outcome = await CallScope.Run(options, () => this.api.DeleteStrategiesAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is StrategiesDeleteManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is StrategiesDeleteManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -182,7 +182,7 @@ public class StrategiesResource : IStrategiesResource
 
         var response = await CallScope.Run(options, () => this.api.DeleteStrategiesWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is StrategiesDeleteManyWritten written && written.Result is { } answer ? new TradersPostResponse<DeleteManyResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is StrategiesDeleteManyWritten written && written.Result is { } answer ? new TradersPostResponse<DeleteManyResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -203,7 +203,7 @@ public class StrategiesResource : IStrategiesResource
     {
         var outcome = await CallScope.Run(options, () => this.api.DisableStrategyAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is StrategiesDisableWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is StrategiesDisableWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -217,7 +217,7 @@ public class StrategiesResource : IStrategiesResource
     {
         var response = await CallScope.Run(options, () => this.api.DisableStrategyWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is StrategiesDisableWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is StrategiesDisableWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -250,7 +250,7 @@ public class StrategiesResource : IStrategiesResource
 
         var outcome = await CallScope.Run(options, () => this.api.DisableStrategiesAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is StrategiesDisableManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is StrategiesDisableManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -263,7 +263,7 @@ public class StrategiesResource : IStrategiesResource
 
         var response = await CallScope.Run(options, () => this.api.DisableStrategiesWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is StrategiesDisableManyWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleManyResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is StrategiesDisableManyWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleManyResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -284,7 +284,7 @@ public class StrategiesResource : IStrategiesResource
     {
         var outcome = await CallScope.Run(options, () => this.api.EnableStrategyAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is StrategiesEnableWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is StrategiesEnableWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -298,7 +298,7 @@ public class StrategiesResource : IStrategiesResource
     {
         var response = await CallScope.Run(options, () => this.api.EnableStrategyWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is StrategiesEnableWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is StrategiesEnableWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -331,7 +331,7 @@ public class StrategiesResource : IStrategiesResource
 
         var outcome = await CallScope.Run(options, () => this.api.EnableStrategiesAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is StrategiesEnableManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is StrategiesEnableManyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -344,7 +344,7 @@ public class StrategiesResource : IStrategiesResource
 
         var response = await CallScope.Run(options, () => this.api.EnableStrategiesWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is StrategiesEnableManyWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleManyResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is StrategiesEnableManyWritten written && written.Result is { } answer ? new TradersPostResponse<ToggleManyResult>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -422,7 +422,7 @@ public class StrategiesResource : IStrategiesResource
 
         var outcome = await CallScope.Run(options, () => this.api.GrantStrategyAccessAsync(Ids.Required(id, nameof(id)), body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is StrategiesAccessGrantWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is StrategiesAccessGrantWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -441,7 +441,7 @@ public class StrategiesResource : IStrategiesResource
 
         var response = await CallScope.Run(options, () => this.api.GrantStrategyAccessWithHttpInfoAsync(Ids.Required(id, nameof(id)), body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is StrategiesAccessGrantWritten written && written.Result is { } answer ? new TradersPostResponse<StrategyAccessGranted>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is StrategiesAccessGrantWritten written && written.Result is { } answer ? new TradersPostResponse<StrategyAccessGranted>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -556,7 +556,7 @@ public class StrategiesResource : IStrategiesResource
     {
         var outcome = await CallScope.Run(options, () => this.api.RotateStrategyWebhookAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is StrategiesWebhookRotateWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is StrategiesWebhookRotateWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -570,7 +570,7 @@ public class StrategiesResource : IStrategiesResource
     {
         var response = await CallScope.Run(options, () => this.api.RotateStrategyWebhookWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is StrategiesWebhookRotateWritten written && written.Result is { } answer ? new TradersPostResponse<WebhookUrl>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is StrategiesWebhookRotateWritten written && written.Result is { } answer ? new TradersPostResponse<WebhookUrl>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -598,7 +598,7 @@ public class StrategiesResource : IStrategiesResource
     {
         var outcome = await CallScope.Run(options, () => this.api.UpdateStrategyAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, body, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is StrategiesUpdateWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is StrategiesUpdateWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -612,7 +612,7 @@ public class StrategiesResource : IStrategiesResource
     {
         var response = await CallScope.Run(options, () => this.api.UpdateStrategyWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, body, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is StrategiesUpdateWritten written && written.Result is { } answer ? new TradersPostResponse<StrategyUpdate>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is StrategiesUpdateWritten written && written.Result is { } answer ? new TradersPostResponse<StrategyUpdate>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>

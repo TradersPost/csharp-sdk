@@ -116,7 +116,7 @@ public class SignalsResource : ISignalsResource
 
         var outcome = await CallScope.Run(options, () => this.api.SubmitSignalAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is SignalsSubmitWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is SignalsSubmitWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -129,7 +129,7 @@ public class SignalsResource : ISignalsResource
 
         var response = await CallScope.Run(options, () => this.api.SubmitSignalWithHttpInfoAsync(body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is SignalsSubmitWritten written && written.Result is { } answer ? new TradersPostResponse<SignalSubmission>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is SignalsSubmitWritten written && written.Result is { } answer ? new TradersPostResponse<SignalSubmission>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>

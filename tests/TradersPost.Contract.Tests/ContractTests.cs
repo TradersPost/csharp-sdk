@@ -1023,6 +1023,86 @@ public class ContractTests
         Assert.IsAssignableFrom<OperationCanceledException>(error);
         Assert.IsNotAssignableFrom<TradersPostException>(error);
         Assert.Single(handler.Requests);
+
+        if (kind == "read")
+        {
+            Assert.IsNotType<TradersPostCanceledException>(error);
+        }
+        else
+        {
+            var write = Assert.IsType<TradersPostCanceledException>(error);
+            Assert.True(write.OutcomeUnknown);
+            Assert.False(write.Retryable);
+            Assert.Equal(handler.Requests[0].Headers["Idempotency-Key"], write.IdempotencyKey);
+        }
+    }
+
+    [Fact]
+    public async Task AWriteCancelledBeforeItIsSentIsAPlainCancellation()
+    {
+        var handler = new StubHandler(request => Json(HttpStatusCode.OK, "{}"));
+        using var client = this.Stubbed(handler);
+        using var cancel = new CancellationTokenSource();
+        cancel.Cancel();
+
+        var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() => client.Strategies.EnableAsync(StrategyId, cancellationToken: cancel.Token));
+
+        Assert.IsNotType<TradersPostCanceledException>(error);
+        Assert.Empty(handler.Requests);
+    }
+
+    /// <summary>A real write answered as a dry run is well formed and still says nothing about what was done.</summary>
+    [Fact]
+    public async Task AWriteAnsweredAsADryRunIsAnUnknownOutcomeWithItsKey()
+    {
+        var handler = new StubHandler(request => Json(HttpStatusCode.OK, """{"dry_run":true,"result":null,"preview":{"would_change":[],"unchanged":[],"not_found":[]}}"""));
+        using var client = this.Stubbed(handler);
+
+        foreach (var call in new Func<Task>[] { () => client.Strategies.EnableAsync(StrategyId, "k-1"), () => client.Strategies.EnableWithResponseAsync(StrategyId, "k-1"), () => client.Strategies.EnableAsync(StrategyId) })
+        {
+            var error = await Assert.ThrowsAsync<TradersPostApiException>(call);
+
+            Assert.Equal("unexpected_response", error.Code);
+            Assert.True(error.OutcomeUnknown);
+            Assert.False(error.Retryable);
+            Assert.Equal(handler.Requests[^1].Headers["Idempotency-Key"], error.IdempotencyKey);
+        }
+    }
+
+    [Fact]
+    public async Task AnEmptySuccessOfAWriteIsAnUnknownOutcomeWithItsKey()
+    {
+        var handler = new StubHandler(request => Json(HttpStatusCode.OK, ""));
+        using var client = this.Stubbed(handler);
+
+        var error = await Assert.ThrowsAsync<TradersPostApiException>(() => Call(client, "write", "k-1"));
+
+        Assert.Equal("invalid_response", error.Code);
+        Assert.True(error.OutcomeUnknown);
+        Assert.Equal("k-1", error.IdempotencyKey);
+    }
+
+    /// <summary>A 2xx that cannot be read (a proxy's HTML page, cut off JSON) says the API may have done the write.</summary>
+    [Theory]
+    [InlineData("<html>Sign in</html>")]
+    [InlineData("{\"dry_run\":")]
+    public async Task AnUnreadableSuccessOfAWriteIsAnUnknownOutcomeWithItsKey(string body)
+    {
+        var handler = new StubHandler(request => Json(HttpStatusCode.OK, body));
+        using var client = this.Stubbed(handler);
+
+        foreach (var kind in new[] { "write", "order" })
+        {
+            var error = await Assert.ThrowsAsync<TradersPostApiException>(() => Call(client, kind, "k-" + kind));
+
+            Assert.Equal("invalid_response", error.Code);
+            Assert.True(error.OutcomeUnknown);
+            Assert.False(error.Retryable);
+            Assert.Equal("k-" + kind, error.IdempotencyKey);
+        }
+
+        var read = await Assert.ThrowsAsync<TradersPostApiException>(() => Call(client, "read"));
+        Assert.False(read.OutcomeUnknown);
     }
 
     [Fact]

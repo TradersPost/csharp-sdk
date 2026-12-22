@@ -26,7 +26,7 @@ public class TradesResource : ITradesResource
     {
         var outcome = await CallScope.Run(options, () => this.api.ApproveTradeAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is TradesApproveWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is TradesApproveWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -40,7 +40,7 @@ public class TradesResource : ITradesResource
     {
         var response = await CallScope.Run(options, () => this.api.ApproveTradeWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is TradesApproveWritten written && written.Result is { } answer ? new TradersPostResponse<Trade>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is TradesApproveWritten written && written.Result is { } answer ? new TradersPostResponse<Trade>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -129,7 +129,7 @@ public class TradesResource : ITradesResource
     {
         var outcome = await CallScope.Run(options, () => this.api.MarkTradeReadAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is TradesMarkReadWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is TradesMarkReadWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -143,7 +143,7 @@ public class TradesResource : ITradesResource
     {
         var response = await CallScope.Run(options, () => this.api.MarkTradeReadWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is TradesMarkReadWritten written && written.Result is { } answer ? new TradersPostResponse<Trade>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is TradesMarkReadWritten written && written.Result is { } answer ? new TradersPostResponse<Trade>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -171,7 +171,7 @@ public class TradesResource : ITradesResource
     {
         var outcome = await CallScope.Run(options, () => this.api.RejectTradeAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is TradesRejectWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is TradesRejectWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -185,7 +185,7 @@ public class TradesResource : ITradesResource
     {
         var response = await CallScope.Run(options, () => this.api.RejectTradeWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is TradesRejectWritten written && written.Result is { } answer ? new TradersPostResponse<Trade>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is TradesRejectWritten written && written.Result is { } answer ? new TradersPostResponse<Trade>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -213,7 +213,7 @@ public class TradesResource : ITradesResource
     {
         var outcome = await CallScope.Run(options, () => this.api.RetryTradeAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is TradesRetryWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is TradesRetryWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -227,7 +227,7 @@ public class TradesResource : ITradesResource
     {
         var response = await CallScope.Run(options, () => this.api.RetryTradeWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is TradesRetryWritten written && written.Result is { } answer ? new TradersPostResponse<Trade>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is TradesRetryWritten written && written.Result is { } answer ? new TradersPostResponse<Trade>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -255,7 +255,7 @@ public class TradesResource : ITradesResource
     {
         var outcome = await CallScope.Run(options, () => this.api.UnqueueTradeAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is TradesUnqueueWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is TradesUnqueueWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -269,7 +269,7 @@ public class TradesResource : ITradesResource
     {
         var response = await CallScope.Run(options, () => this.api.UnqueueTradeWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is TradesUnqueueWritten written && written.Result is { } answer ? new TradersPostResponse<Trade>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is TradesUnqueueWritten written && written.Result is { } answer ? new TradersPostResponse<Trade>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -297,7 +297,7 @@ public class TradesResource : ITradesResource
     {
         var outcome = await CallScope.Run(options, () => this.api.UpdateTradeAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, body, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is TradesUpdateWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is TradesUpdateWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -311,7 +311,7 @@ public class TradesResource : ITradesResource
     {
         var response = await CallScope.Run(options, () => this.api.UpdateTradeWithHttpInfoAsync(Ids.Required(id, nameof(id)), idempotencyKey, null, body, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is TradesUpdateWritten written && written.Result is { } answer ? new TradersPostResponse<Trade>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is TradesUpdateWritten written && written.Result is { } answer ? new TradersPostResponse<Trade>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>

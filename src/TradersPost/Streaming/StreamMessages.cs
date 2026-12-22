@@ -119,17 +119,26 @@ public sealed record SourceStatusMessage(StreamEndpoint Endpoint, JsonElement Ra
 public sealed record AccessChangedMessage(StreamEndpoint Endpoint, JsonElement Raw, IReadOnlyList<StreamAccountInfo> Added, IReadOnlyList<string> RemovedAccountIds, long GrantVersion) : StreamMessage(Endpoint, Raw);
 
 /// <summary>A command was refused; the socket stays open.</summary>
-public sealed record StreamErrorMessage(StreamEndpoint Endpoint, JsonElement Raw, string? Id, string Code, string Text) : StreamMessage(Endpoint, Raw);
+public sealed record StreamErrorMessage(StreamEndpoint Endpoint, JsonElement Raw, string? Id, string Code, string Text) : StreamMessage(Endpoint, Raw)
+{
+    /// <summary>The subscription the server refused, when the refused command was a subscribe; else null.</summary>
+    public StreamSubscription? Subscription { get; init; }
+}
 
 /// <summary>The server is about to close the socket. The stream handles it (back-off, <c>reconnect_after_ms</c>); this tells you why.</summary>
 public sealed record GoodbyeMessage(StreamEndpoint Endpoint, JsonElement Raw, GoodbyeReason Reason, TimeSpan? ReconnectAfter) : StreamMessage(Endpoint, Raw);
 
 /// <summary>
 /// A socket closed. <see cref="Code"/> is the WebSocket close code (1006 when the connection dropped without one). When <see cref="Reconnecting"/> is true the
-/// stream opens a new session and subscribes again after <see cref="Delay"/>; when false this endpoint is finished (4410 idle, 4409 replaced
-/// unless <see cref="StreamOptions.ReconnectWhenReplaced"/>, or the stream was disposed).
+/// stream opens a new session and subscribes again after <see cref="Delay"/>; when false this endpoint is finished (4410 idle, or the stream was
+/// disposed) or the whole stream is about to end with a <see cref="TradersPostStreamException"/> (4400, 4403, and 4409 replaced unless
+/// <see cref="StreamOptions.ReconnectWhenReplaced"/>).
 /// </summary>
-public sealed record ClosedMessage(StreamEndpoint Endpoint, JsonElement Raw, int Code, bool Reconnecting, TimeSpan Delay) : StreamMessage(Endpoint, Raw);
+public sealed record ClosedMessage(StreamEndpoint Endpoint, JsonElement Raw, int Code, bool Reconnecting, TimeSpan Delay) : StreamMessage(Endpoint, Raw)
+{
+    /// <summary>What failed, when the session could not be opened or the socket could not connect (an untrusted certificate, a refused connection); null for a socket that was closed.</summary>
+    public Exception? Error { get; init; }
+}
 
 /// <summary>
 /// A message of a type this version does not know, or one it could not read: <see cref="StreamMessage.Raw"/> has it whole. <see cref="Problem"/> is null for a type that
@@ -146,7 +155,7 @@ internal static class StreamParser
         {
             return Build(endpoint, raw) ?? new UnknownMessage(endpoint, raw);
         }
-        catch (Exception exception) when (exception is JsonException or InvalidOperationException or FormatException or KeyNotFoundException or ArgumentException or InvalidCastException or OverflowException)
+        catch (Exception exception) when (exception is JsonException or Newtonsoft.Json.JsonException or InvalidOperationException or FormatException or KeyNotFoundException or ArgumentException or InvalidCastException or OverflowException)
         {
             // A message that does not have the shape this version reads (a field changed) is passed on whole: a stream never stops for one.
             return new UnknownMessage(endpoint, raw, exception.Message);

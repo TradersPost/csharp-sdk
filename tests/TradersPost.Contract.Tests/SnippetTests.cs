@@ -154,7 +154,15 @@ public class SnippetTests
 
             var text = string.Join("\n", body);
 
-            if (Regex.IsMatch(text.TrimStart(), @"^(public |internal )?(sealed |static )?(class|record|interface|enum) "))
+            // A program ends with the types it uses (as a top-level Program.cs does): the statements before the first one are the snippet.
+            var firstType = Regex.Match(text, @"^(public |internal )?(sealed |static )?(class|record|interface|enum) ", RegexOptions.Multiline);
+
+            if (firstType.Success && firstType.Index > 0 && text.Substring(0, firstType.Index).Trim().Length > 0)
+            {
+                types.Add(text.Substring(firstType.Index));
+                text = text.Substring(0, firstType.Index);
+            }
+            else if (firstType.Success && text.TrimStart().StartsWith(firstType.Value.TrimStart(), StringComparison.Ordinal))
             {
                 types.Add(text);
 

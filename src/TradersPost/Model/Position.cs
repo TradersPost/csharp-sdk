@@ -48,6 +48,13 @@ namespace TradersPost.Model
         /// <value>long or short.</value>
         [DataMember(Name = "side", EmitDefaultValue = true)]
         public PositionSide Side { get; set; }
+
+        /// <summary>
+        /// call or put, for an option. Null otherwise.
+        /// </summary>
+        /// <value>call or put, for an option. Null otherwise.</value>
+        [DataMember(Name = "option_type", EmitDefaultValue = true)]
+        public OptionType? OptionType { get; set; }
         /// <summary>
         /// Initializes a new instance of the <see cref="Position" /> class.
         /// </summary>
@@ -65,9 +72,14 @@ namespace TradersPost.Model
         /// <param name="side">long or short. (required).</param>
         /// <param name="quantity">The size of the position, always positive. A decimal string. (required).</param>
         /// <param name="averageEntryPrice">The average price the position was entered at. A decimal string. (required).</param>
+        /// <param name="currentPrice">The price of one unit at the broker when the position was read. Null when the broker gives none. A decimal string. (required).</param>
         /// <param name="unrealizedPl">The profit or loss on the position at the broker&#39;s current price. Negative for a loss. A decimal string. (required).</param>
         /// <param name="marketValue">What the position is worth at the broker&#39;s current price. A decimal string. (required).</param>
-        public Position(string symbol, AssetClass assetClass, PositionSide side, string quantity, string averageEntryPrice, string unrealizedPl, string marketValue)
+        /// <param name="underlyingSymbol">The symbol of the instrument an option is on. Null for a position that is not an option. (required).</param>
+        /// <param name="strikePrice">The strike price of an option. A decimal string. Null for a position that is not an option. (required).</param>
+        /// <param name="optionType">call or put, for an option. Null otherwise. (required).</param>
+        /// <param name="expirationDate">The expiration day of an option, as YYYY-MM-DD. Null for a position that is not an option. (required).</param>
+        public Position(string symbol, AssetClass assetClass, PositionSide side, string quantity, string averageEntryPrice, string? currentPrice, string unrealizedPl, string marketValue, string? underlyingSymbol, string? strikePrice, OptionType? optionType, string? expirationDate)
         {
             // to ensure "symbol" is required (not null)
             if (symbol == null)
@@ -89,6 +101,7 @@ namespace TradersPost.Model
                 throw new ArgumentNullException("averageEntryPrice", "averageEntryPrice is a required property for Position and cannot be null");
             }
             this.AverageEntryPrice = averageEntryPrice;
+            this.CurrentPrice = currentPrice;
             // to ensure "unrealizedPl" is required (not null)
             if (unrealizedPl == null)
             {
@@ -101,6 +114,10 @@ namespace TradersPost.Model
                 throw new ArgumentNullException("marketValue", "marketValue is a required property for Position and cannot be null");
             }
             this.MarketValue = marketValue;
+            this.UnderlyingSymbol = underlyingSymbol;
+            this.StrikePrice = strikePrice;
+            this.OptionType = optionType;
+            this.ExpirationDate = expirationDate;
         }
 
         /// <summary>
@@ -125,6 +142,13 @@ namespace TradersPost.Model
         public string AverageEntryPrice { get; set; }
 
         /// <summary>
+        /// The price of one unit at the broker when the position was read. Null when the broker gives none. A decimal string.
+        /// </summary>
+        /// <value>The price of one unit at the broker when the position was read. Null when the broker gives none. A decimal string.</value>
+        [DataMember(Name = "current_price", EmitDefaultValue = true)]
+        public string? CurrentPrice { get; set; }
+
+        /// <summary>
         /// The profit or loss on the position at the broker&#39;s current price. Negative for a loss. A decimal string.
         /// </summary>
         /// <value>The profit or loss on the position at the broker&#39;s current price. Negative for a loss. A decimal string.</value>
@@ -137,6 +161,27 @@ namespace TradersPost.Model
         /// <value>What the position is worth at the broker&#39;s current price. A decimal string.</value>
         [DataMember(Name = "market_value", EmitDefaultValue = true)]
         public string MarketValue { get; set; }
+
+        /// <summary>
+        /// The symbol of the instrument an option is on. Null for a position that is not an option.
+        /// </summary>
+        /// <value>The symbol of the instrument an option is on. Null for a position that is not an option.</value>
+        [DataMember(Name = "underlying_symbol", EmitDefaultValue = true)]
+        public string? UnderlyingSymbol { get; set; }
+
+        /// <summary>
+        /// The strike price of an option. A decimal string. Null for a position that is not an option.
+        /// </summary>
+        /// <value>The strike price of an option. A decimal string. Null for a position that is not an option.</value>
+        [DataMember(Name = "strike_price", EmitDefaultValue = true)]
+        public string? StrikePrice { get; set; }
+
+        /// <summary>
+        /// The expiration day of an option, as YYYY-MM-DD. Null for a position that is not an option.
+        /// </summary>
+        /// <value>The expiration day of an option, as YYYY-MM-DD. Null for a position that is not an option.</value>
+        [DataMember(Name = "expiration_date", EmitDefaultValue = true)]
+        public string? ExpirationDate { get; set; }
 
         /// <summary>
         /// Returns the string presentation of the object

@@ -55,7 +55,7 @@ namespace TradersPost.Model
         /// </remarks>
         /// <param name="expirationDate">The expiration date, as YYYY-MM-DD. (required).</param>
         /// <param name="type">zero_dte, daily, weekly, monthly, end_of_month, quarterly or leaps, judged by calendar. (required).</param>
-        /// <param name="daysToExpiration">How many days from today the contract expires. (required).</param>
+        /// <param name="daysToExpiration">Calendar days from today in New York to the date: 0 expires today. (required).</param>
         /// <param name="roots">The option roots listed on that date: an index has several (SPX on its monthly cycle, SPXW otherwise). (required).</param>
         public OptionExpiration(string expirationDate, ExpirationType type, int daysToExpiration, List<string> roots)
         {
@@ -83,9 +83,9 @@ namespace TradersPost.Model
         public string ExpirationDate { get; set; }
 
         /// <summary>
-        /// How many days from today the contract expires.
+        /// Calendar days from today in New York to the date: 0 expires today.
         /// </summary>
-        /// <value>How many days from today the contract expires.</value>
+        /// <value>Calendar days from today in New York to the date: 0 expires today.</value>
         [DataMember(Name = "days_to_expiration", EmitDefaultValue = true)]
         public int DaysToExpiration { get; set; }
 
