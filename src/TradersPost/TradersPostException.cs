@@ -14,7 +14,7 @@ namespace TradersPost;
 /// What every call of the client throws when it does not succeed, and the root of every error the SDK raises for a call. There are two branches:
 /// <see cref="TradersPostApiException"/> (the API answered: a subclass tells the kind, 400, 401, 402, 403, 404, 409, 422, 429, 5xx) and the calls that got
 /// no answer (<see cref="TradersPostConnectionException"/>, <see cref="TradersPostTimeoutException"/>, with the cause in <see cref="Exception.InnerException"/>).
-/// Outside both are the mistakes of the caller, which are refused before anything is sent: <see cref="TradersPostConfigurationException"/> (a client or a stream that cannot be
+/// Outside these are the mistakes of the caller, which are refused before anything is sent: <see cref="TradersPostConfigurationException"/> (a client or a stream that cannot be
 /// made as configured) and <see cref="TradersPostInvalidArgumentException"/> (an argument or per-call option the SDK refuses). Catch this type to handle all of them, or a subclass to handle one.
 /// <b>The SDK itself never retries a call: you decide</b>, with <see cref="Retryable"/> and <see cref="OutcomeUnknown"/> as advice.
 /// </summary>
@@ -41,8 +41,8 @@ public class TradersPostException : Exception
 
     /// <summary>
     /// True only for a write (POST, PUT, PATCH, DELETE) that may have been applied and for which there is no definitive answer: a timeout or a lost connection after the
-    /// request was sent, a stalled body, a 408, a bare 502, 503 or 504 (a 503 without <c>Retry-After</c>, or with <c>outcome_unknown</c> or <c>Idempotency-Key-Kept: true</c>), and a
-    /// 503 of a call that reaches the broker. Never true for a read, for any other 4xx, or for a failure before the request was sent. <b>When it is true the call may have been
+    /// request was sent, a stalled body, a 408, a bare 502, 503 or 504 (a 503 without <c>Retry-After</c>, or with <c>outcome_unknown</c> or <c>Idempotency-Key-Kept: true</c>), any 5xx of
+    /// an order or position write, and on any status when the answer to a write says <c>outcome_unknown: true</c>. Otherwise never true for another 4xx. Never true for a read, a preview (dry run) or a failure before the request was sent. A write answered 409 <c>idempotency_in_progress</c> (its key is in progress or kept) is unknown too: that answer does not say whether the first call was applied. <b>When it is true the call may have been
     /// applied: read the state, or repeat it with the same idempotency key; never repeat it with a new key.</b> <see cref="Retryable"/> and <see cref="OutcomeUnknown"/> are never both true.
     /// </summary>
     public bool OutcomeUnknown { get; internal set; }
@@ -54,6 +54,31 @@ public class TradersPostException : Exception
     /// is a new call: an order placed twice. Null for a read.
     /// </summary>
     public string? IdempotencyKey { get; internal set; }
+}
+
+/// <summary>
+/// A write was cancelled through its <c>CancellationToken</c> after it may have been sent. It is an <see cref="OperationCanceledException"/>, as every cancellation
+/// is, and not a <see cref="TradersPostException"/>: it also says which <c>Idempotency-Key</c> the call was sent with, because the write may have been applied.
+/// Read the state, or repeat the call with <see cref="IdempotencyKey"/>; never repeat it with a new key. A read, a preview and a call cancelled before it was sent
+/// throw a plain <see cref="OperationCanceledException"/>.
+/// </summary>
+public class TradersPostCanceledException : OperationCanceledException
+{
+    /// <summary>A write that was cancelled with no answer.</summary>
+    public TradersPostCanceledException(string idempotencyKey, Exception? innerException = null, System.Threading.CancellationToken cancellationToken = default)
+        : base("The call was cancelled before the API answered: it may have been applied.", innerException, cancellationToken)
+    {
+        this.IdempotencyKey = idempotencyKey;
+    }
+
+    /// <summary>The <c>Idempotency-Key</c> the write was sent with.</summary>
+    public string IdempotencyKey { get; }
+
+    /// <summary>Always true: there is no definitive answer, so the write may have been applied.</summary>
+    public bool OutcomeUnknown => true;
+
+    /// <summary>Always false: a cancelled call is not repeated on the SDK's advice.</summary>
+    public bool Retryable => false;
 }
 
 /// <summary>
@@ -145,9 +170,18 @@ public class TradersPostApiException : TradersPostException
         };
     }
 
-    internal static TradersPostApiException UnexpectedOutcome(string expected)
+    internal static TradersPostApiException UnexpectedOutcome(string expected, object? answer = null)
     {
-        return new TradersPostApiException("The API answered neither the " + expected + " nor anything this client reads for the call.", 200, "unexpected_response");
+        var exception = new TradersPostApiException("The API answered neither the " + expected + " nor anything this client reads for the call.", 200, "unexpected_response");
+
+        // The answer of a write: the API may have done it, and only its key makes a repeat safe.
+        if (answer != null && Transport.WriteKeys.TryGetValue(answer, out var key))
+        {
+            exception.IdempotencyKey = key;
+            exception.OutcomeUnknown = true;
+        }
+
+        return exception;
     }
 
     private static string? Header(Dictionary<string, IReadOnlyList<string>> headers, string name)
@@ -160,7 +194,10 @@ public class TradersPostApiException : TradersPostException
         return string.IsNullOrWhiteSpace(value) ? null : value;
     }
 
-    /// <summary>The seconds or the HTTP date of a <c>Retry-After</c> header as a wait, else null.</summary>
+    // The longest wait taken from a header (ten years): a hostile number cannot overflow a TimeSpan.
+    private const double MaxRetryAfterSeconds = 315360000;
+
+    /// <summary>The seconds or the HTTP date of a <c>Retry-After</c> header as a wait (at most ten years), else null.</summary>
     internal static TimeSpan? ParseRetryAfter(string? value)
     {
         if (value == null)
@@ -170,14 +207,14 @@ public class TradersPostApiException : TradersPostException
 
         if (double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var seconds) && seconds >= 0)
         {
-            return TimeSpan.FromSeconds(seconds);
+            return TimeSpan.FromSeconds(Math.Min(seconds, MaxRetryAfterSeconds));
         }
 
         if (DateTimeOffset.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var moment))
         {
             var wait = moment - DateTimeOffset.UtcNow;
 
-            return wait > TimeSpan.Zero ? wait : TimeSpan.Zero;
+            return wait > TimeSpan.Zero ? TimeSpan.FromSeconds(Math.Min(wait.TotalSeconds, MaxRetryAfterSeconds)) : TimeSpan.Zero;
         }
 
         return null;
@@ -351,6 +388,7 @@ public class TradersPostTimeoutException : TradersPostConnectionException
     }
 }
 
+
 /// <summary>
 /// The client or the stream was configured in a way that cannot work: there is no token, the timeout is not positive, a certificate authority file is combined with an
 /// <c>HttpClient</c> of your own, a gateway address is not one, a back-off is shorter than a second. Nothing was sent. It is not an answer of the API, so
@@ -360,6 +398,15 @@ public class TradersPostConfigurationException : TradersPostException
 {
     /// <summary>A configuration that cannot work.</summary>
     public TradersPostConfigurationException(string message, Exception? innerException = null)
+        : base(message, innerException)
+    {
+    }
+}
+
+/// <summary>A token provider that failed or gave no token; a stream tries again after it, unlike a setting that is wrong for good.</summary>
+internal sealed class TokenProviderException : TradersPostConfigurationException
+{
+    internal TokenProviderException(string message, Exception? innerException = null)
         : base(message, innerException)
     {
     }

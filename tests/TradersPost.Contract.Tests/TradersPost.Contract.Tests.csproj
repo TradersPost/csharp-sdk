@@ -24,6 +24,8 @@
   <ItemGroup>
     <!-- Frames recorded from the real gateway (ids replaced): the fakes replay these, not a shape made up here. -->
     <None Include="real-frames.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The OAuth vectors shared by every SDK (RFC 7636 appendix B, the scopes, the redirects): a copy, so this repository builds on its own. -->
+    <None Include="oauth-vectors.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

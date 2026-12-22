@@ -21,6 +21,14 @@ public class TradersPostClientOptions
     public string? Token { get; set; }
 
     /// <summary>
+    /// A function that answers the current access token, instead of <see cref="Token"/>: set one of the two. It is called before every request and before every
+    /// streaming session is opened (the first connection, a renewal, a reconnect), so it must be safe to call concurrently. The SDK keeps nothing and refreshes
+    /// nothing: that is the provider's job. With a provider, <c>TRADERSPOST_TOKEN</c> is not read. When it throws or answers no token, the call throws a
+    /// <see cref="TradersPostConfigurationException"/> whose inner exception is what it threw, and nothing is sent; a stream tries again with its back-off.
+    /// </summary>
+    public Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<string>>? TokenProvider { get; set; }
+
+    /// <summary>
     /// The address of the API, <c>https://api.traderspost.io</c> (the production API) when it is not set. It is an explicit option only: the client never reads it from the
     /// environment, so a stray variable cannot send your token to another server.
     /// </summary>

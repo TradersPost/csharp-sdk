@@ -31,7 +31,7 @@ public class OrdersResource : IOrdersResource
 
         var outcome = await CallScope.Run(options, () => this.api.CancelConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), orderId, mode, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is ConnectionAccountsOrdersCancelWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is ConnectionAccountsOrdersCancelWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -50,7 +50,7 @@ public class OrdersResource : IOrdersResource
 
         var response = await CallScope.Run(options, () => this.api.CancelConnectionAccountOrderWithHttpInfoAsync(Ids.Required(id, nameof(id)), orderId, mode, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is ConnectionAccountsOrdersCancelWritten written && written.Result is { } answer ? new TradersPostResponse<OrderCancel>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is ConnectionAccountsOrdersCancelWritten written && written.Result is { } answer ? new TradersPostResponse<OrderCancel>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -83,7 +83,7 @@ public class OrdersResource : IOrdersResource
     {
         var outcome = await CallScope.Run(options, () => this.api.CancelAllConnectionAccountOrdersAsync(Ids.Required(id, nameof(id)), mode, Wire.List(symbols), Wire.List(assetClasses), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is ConnectionAccountsOrdersCancelAllWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is ConnectionAccountsOrdersCancelAllWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -97,7 +97,7 @@ public class OrdersResource : IOrdersResource
     {
         var response = await CallScope.Run(options, () => this.api.CancelAllConnectionAccountOrdersWithHttpInfoAsync(Ids.Required(id, nameof(id)), mode, Wire.List(symbols), Wire.List(assetClasses), idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is ConnectionAccountsOrdersCancelAllWritten written && written.Result is { } answer ? new TradersPostResponse<OrdersCancel>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is ConnectionAccountsOrdersCancelAllWritten written && written.Result is { } answer ? new TradersPostResponse<OrdersCancel>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -130,7 +130,7 @@ public class OrdersResource : IOrdersResource
 
         var outcome = await CallScope.Run(options, () => this.api.CreateConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is ConnectionAccountsOrdersCreateWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is ConnectionAccountsOrdersCreateWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -149,7 +149,7 @@ public class OrdersResource : IOrdersResource
 
         var response = await CallScope.Run(options, () => this.api.CreateConnectionAccountOrderWithHttpInfoAsync(Ids.Required(id, nameof(id)), body, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is ConnectionAccountsOrdersCreateWritten written && written.Result is { } answer ? new TradersPostResponse<OrderCreated>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is ConnectionAccountsOrdersCreateWritten written && written.Result is { } answer ? new TradersPostResponse<OrderCreated>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>
@@ -270,7 +270,7 @@ public class OrdersResource : IOrdersResource
 
         var outcome = await CallScope.Run(options, () => this.api.ModifyConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), orderId, idempotencyKey, null, body, cancellationToken)).ConfigureAwait(false);
 
-        return outcome.ActualInstance is ConnectionAccountsOrdersModifyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written");
+        return outcome.ActualInstance is ConnectionAccountsOrdersModifyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
 
     /// <inheritdoc/>
@@ -289,7 +289,7 @@ public class OrdersResource : IOrdersResource
 
         var response = await CallScope.Run(options, () => this.api.ModifyConnectionAccountOrderWithHttpInfoAsync(Ids.Required(id, nameof(id)), orderId, idempotencyKey, null, body, cancellationToken)).ConfigureAwait(false);
 
-        return response.Data.ActualInstance is ConnectionAccountsOrdersModifyWritten written && written.Result is { } answer ? new TradersPostResponse<OrderModified>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written");
+        return response.Data.ActualInstance is ConnectionAccountsOrdersModifyWritten written && written.Result is { } answer ? new TradersPostResponse<OrderModified>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
 
     /// <inheritdoc/>

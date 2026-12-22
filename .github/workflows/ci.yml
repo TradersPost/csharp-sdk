@@ -43,7 +43,7 @@ jobs:
       - name: The README Quick start is the example, and every example compiles
         run: |
           node contract/check-readme.js README.md examples/Quickstart/Program.cs csharp
-          for example in Quickstart DryRunOrder AnotherEnvironment StreamOrders StreamQuotes; do
+          for example in Quickstart DryRunOrder AnotherEnvironment OAuthSignIn StreamOrders StreamQuotes; do
             dotnet build "examples/$example" -c Release -nologo -v q
           done
       - name: Start the contract mock of the API
