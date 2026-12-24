@@ -28,6 +28,9 @@ public class TradersPostClient : ITradersPostClient
 
     private readonly HttpClient? ownedHttpClient;
 
+    // Weak: a running stream is held by its own tasks, one that is over and forgotten can be collected.
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<TradersPost.Streaming.TradersPostStream, object> streams = new();
+
     /// <inheritdoc/>
     public virtual IAccountResource Account { get; }
 
@@ -141,11 +144,30 @@ public class TradersPostClient : ITradersPostClient
             throw new TradersPostConfigurationException("There is no API token: pass one or set the " + TradersPostClientOptions.TokenEnvironmentVariable + " environment variable.");
         }
 
+        // Refused now: every request would fail, and a stream would ask again for ever. Neither value is shown.
+        token = token?.Trim();
+
+        if (token != null && !Transport.Sendable(token))
+        {
+            throw new TradersPostConfigurationException("The token cannot be sent in a header (printable ASCII only).");
+        }
+
+        if (!Transport.Sendable(options.UserAgentSuffix?.Trim() ?? string.Empty))
+        {
+            throw new TradersPostConfigurationException("UserAgentSuffix cannot be sent in a header (printable ASCII only).");
+        }
+
         var address = options.BaseUrl;
 
         if (string.IsNullOrWhiteSpace(address))
         {
             address = DefaultBaseUrl;
+        }
+
+        // The address is not shown: it may carry credentials.
+        if (!Uri.TryCreate(address!.Trim(), UriKind.Absolute, out var parsed) || (parsed.Scheme != Uri.UriSchemeHttp && parsed.Scheme != Uri.UriSchemeHttps) || parsed.Host.Length == 0 || parsed.UserInfo.Length > 0 || parsed.Query.Length > 0 || parsed.Fragment.Length > 0)
+        {
+            throw new TradersPostConfigurationException("The base URL must be an http or https address with a host and without user information, a query or a fragment, such as https://api.example.com.");
         }
 
         if (options.Timeout <= TimeSpan.Zero && options.Timeout != System.Threading.Timeout.InfiniteTimeSpan)
@@ -168,7 +190,9 @@ public class TradersPostClient : ITradersPostClient
         if (httpClient == null)
         {
             // The timeout of each attempt is the client's (it ends the attempt, not the HttpClient's 100 seconds).
-            var handler = new SocketsHttpHandler();
+            // The API never redirects, and a followed redirect would send an order and its key again, possibly to another host.
+            // Ends a connection that never opens when the call has no timeout.
+            var handler = new SocketsHttpHandler { AllowAutoRedirect = false, ConnectTimeout = TimeSpan.FromSeconds(30) };
 
             if (this.Trust != null)
             {
@@ -180,15 +204,22 @@ public class TradersPostClient : ITradersPostClient
 
         this.GatewayUrl = string.IsNullOrWhiteSpace(options.GatewayUrl) ? null : options.GatewayUrl!.Trim();
 
+        if (this.GatewayUrl != null)
+        {
+            // Refused now, not at the first stream.
+            TradersPost.Streaming.TradersPostStream.ParseGateway(this.GatewayUrl);
+        }
+
         var baseUrl = address!.Trim().TrimEnd('/');
-        var configuration = new TradersPost.Client.Configuration { BasePath = baseUrl, AccessToken = token ?? string.Empty, Timeout = options.Timeout };
+        var configuration = new TradersPost.Client.Configuration { BasePath = baseUrl, AccessToken = token ?? string.Empty, Timeout = Durations.Bounded(options.Timeout) };
 
         if (!string.IsNullOrWhiteSpace(options.UserAgentSuffix))
         {
             configuration.UserAgent += " " + options.UserAgentSuffix!.Trim();
         }
 
-        var transport = new Transport(new ApiClient(httpClient, baseUrl), requireIdempotencyKey: options.RequireIdempotencyKey, tokenProvider: options.TokenProvider);
+        var apiClient = new ApiClient(httpClient, baseUrl) { OwnsConnections = this.ownedHttpClient != null };
+        var transport = new Transport(apiClient, requireIdempotencyKey: options.RequireIdempotencyKey, tokenProvider: options.TokenProvider, ownsConnections: apiClient.OwnsConnections);
 
         this.Account = new AccountResource(new AccountApi(transport, transport, configuration));
         this.Brokers = new BrokersResource(new BrokersApi(transport, transport, configuration));
@@ -206,6 +237,9 @@ public class TradersPostClient : ITradersPostClient
         this.Trades = new TradesResource(new TradesApi(transport, transport, configuration));
     }
 
+    /// <summary>A stream opened with this client, which ends when the client is disposed.</summary>
+    internal void Track(TradersPost.Streaming.TradersPostStream stream) => this.streams.Add(stream, stream);
+
     private static TradersPostClientOptions OptionsFor(string token, string? baseUrl)
     {
         if (string.IsNullOrWhiteSpace(token))
@@ -216,7 +250,7 @@ public class TradersPostClient : ITradersPostClient
         return new TradersPostClientOptions { Token = token, BaseUrl = baseUrl };
     }
 
-    /// <summary>Releases the connections of the client, unless it was given its own HttpClient.</summary>
+    /// <summary>Ends the streams opened with this client, then releases its connections (unless it was given its own HttpClient).</summary>
     public void Dispose()
     {
         this.Dispose(true);
@@ -228,6 +262,15 @@ public class TradersPostClient : ITradersPostClient
     {
         if (disposing)
         {
+            var closing = new System.Collections.Generic.List<System.Threading.Tasks.Task>();
+
+            foreach (var stream in this.streams)
+            {
+                closing.Add(stream.Key.DisposeAsync().AsTask());
+            }
+
+            // Bounded: a socket that does not answer its close must not hold up the program.
+            System.Threading.Tasks.Task.WaitAll(closing.ToArray(), TimeSpan.FromSeconds(10));
             this.ownedHttpClient?.Dispose();
         }
     }

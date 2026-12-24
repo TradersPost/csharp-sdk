@@ -27,13 +27,17 @@ public class TokenSet
         this.ExpiresAt = expiresAt;
     }
 
-    /// <summary>The access token.</summary>
+    /// <summary>The access token. Left out when the set is turned into JSON.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    [Newtonsoft.Json.JsonIgnore]
     public string AccessToken { get; }
 
     /// <summary>The type of the token: <c>Bearer</c>.</summary>
     public string TokenType { get; }
 
-    /// <summary>Renews the access token; it is replaced at each renewal, so store the new one. Empty when the grant has none.</summary>
+    /// <summary>Renews the access token; it is replaced at each renewal, so store the new one. Empty when the grant has none. Left out when the set is turned into JSON.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    [Newtonsoft.Json.JsonIgnore]
     public string RefreshToken { get; }
 
     /// <summary>What the token may do, which can be less than was asked.</summary>

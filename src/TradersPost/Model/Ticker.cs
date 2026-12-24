@@ -142,7 +142,7 @@ namespace TradersPost.Model
         /// <returns>String presentation of the object</returns>
         public override string ToString()
         {
-            return Newtonsoft.Json.JsonConvert.SerializeObject(this);
+            return TradersPost.ModelText.Of(this);
         }
 
         /// <summary>

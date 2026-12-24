@@ -39,8 +39,28 @@ namespace TradersPost.Model
         /// &#x60;tradingview&#x60; (the default) writes TradingView placeholders for the dynamic fields, &#x60;generic&#x60; the literal JSON.
         /// </summary>
         /// <value>&#x60;tradingview&#x60; (the default) writes TradingView placeholders for the dynamic fields, &#x60;generic&#x60; the literal JSON.</value>
-        [DataMember(Name = "source", EmitDefaultValue = false)]
-        public SignalSource? Source { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "source", EmitDefaultValue = true)]
+        public SignalSource? Source
+        {
+            get { return this._Source; }
+            set
+            {
+                this._Source = value;
+                this._flagSource = true;
+            }
+        }
+
+        private SignalSource? _Source;
+
+        private bool _flagSource;
+
+        /// <summary>Whether Source was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeSource()
+        {
+            return this._flagSource;
+        }
         /// <summary>
         /// Initializes a new instance of the <see cref="BuildSignalInput" /> class.
         /// </summary>
@@ -104,7 +124,7 @@ namespace TradersPost.Model
         /// <returns>String presentation of the object</returns>
         public override string ToString()
         {
-            return Newtonsoft.Json.JsonConvert.SerializeObject(this);
+            return TradersPost.ModelText.Of(this);
         }
 
         /// <summary>

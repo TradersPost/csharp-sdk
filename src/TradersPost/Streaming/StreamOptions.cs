@@ -15,7 +15,7 @@ public enum StreamBackpressure
     /// <summary>The stream stops reading the socket until there is room (nothing is lost; a reader that stays behind long enough is closed by the server with 4509 and the stream reconnects with fresh snapshots). The default.</summary>
     Wait,
 
-    /// <summary>The oldest queued message is dropped to make room (quotes are conflated by the server anyway; use it only when losing an order or a position event is acceptable).</summary>
+    /// <summary>The oldest queued quote is dropped to make room (quotes are conflated by the server anyway). Nothing else is ever dropped: with no quote waiting the stream stops reading until there is room, as with <see cref="Wait"/>.</summary>
     DropOldest,
 }
 
@@ -25,10 +25,10 @@ public sealed class StreamOptions
     /// <summary>What to subscribe to. A subscription of quotes opens the market endpoint, one of orders or positions the trading endpoint; each socket subscribes again after every reconnect.</summary>
     public IList<StreamSubscription> Subscriptions { get; } = new List<StreamSubscription>();
 
-    /// <summary>How often a ping is sent, 20 seconds by default.</summary>
+    /// <summary>How often a ping is sent, 20 seconds by default. <see cref="System.Threading.Timeout.InfiniteTimeSpan"/> turns the pings off, and nothing else.</summary>
     public TimeSpan PingInterval { get; set; } = TimeSpan.FromSeconds(20);
 
-    /// <summary>How long a socket may be silent before it is closed and opened again, 60 seconds by default.</summary>
+    /// <summary>How long a socket may be silent before it is closed and opened again, 60 seconds by default. <see cref="System.Threading.Timeout.InfiniteTimeSpan"/> turns it off.</summary>
     public TimeSpan SilenceTimeout { get; set; } = TimeSpan.FromSeconds(60);
 
     /// <summary>How long before the session ends it is renewed, 3 minutes by default.</summary>
@@ -75,7 +75,14 @@ public sealed class StreamOptions
     /// <c>RemoteCertificateValidationCallback</c> to trust your own certificate authority (<see cref="TradersPostTls.TrustCertificateAuthority"/>). The stream sets the
     /// subprotocol and the ticket itself afterwards. Ignored when <see cref="SocketFactory"/> is set.
     /// </summary>
-    public Action<System.Net.WebSockets.ClientWebSocketOptions>? ConfigureWebSocket { get; set; }
+    /// <remarks>Synchronous only: an <c>async</c> lambda or <c>async void</c> method is refused with an <see cref="ArgumentException"/> when it is set.</remarks>
+    public Action<System.Net.WebSockets.ClientWebSocketOptions>? ConfigureWebSocket
+    {
+        get => this.configureWebSocket;
+        set => this.configureWebSocket = Callbacks.Synchronous(value, nameof(this.ConfigureWebSocket));
+    }
+
+    private Action<System.Net.WebSockets.ClientWebSocketOptions>? configureWebSocket;
 
     /// <summary>Makes the socket of a connection. A test passes a fake; the default is a <c>ClientWebSocket</c> set up by <see cref="ConfigureWebSocket"/>.</summary>
     public Func<IStreamSocket>? SocketFactory { get; set; }
@@ -128,6 +135,8 @@ public sealed class StreamSubscription
 
     private JsonObject Extra { get; }
 
+    internal bool NamesSources => this.Extra.ContainsKey("sources");
+
     /// <summary>Quotes of symbols, from your broker accounts (<paramref name="accounts"/>: ids, default all of them) or from TradersPost's own market data sources (<paramref name="sources"/>).</summary>
     /// <param name="symbols">The symbols, in the spellings of the REST routes (<c>AAPL</c>, <c>BTC-USD</c>).</param>
     /// <param name="minInterval">The most often a quote of one symbol is sent, 0 to 60 seconds; null for every quote.</param>
@@ -140,6 +149,14 @@ public sealed class StreamSubscription
             throw new TradersPostInvalidArgumentException("The symbols are required.", nameof(symbols));
         }
 
+        var list = symbols.ToList();
+
+        // The gateway refuses it; one emptied later by ModifyAsync is held back until it has a symbol again.
+        if (list.Count == 0)
+        {
+            throw new TradersPostInvalidArgumentException("At least one symbol is required.", nameof(symbols));
+        }
+
         var extra = new JsonObject();
 
         if (minInterval is { } interval)
@@ -149,21 +166,20 @@ public sealed class StreamSubscription
 
         if (accounts != null)
         {
-            extra["accounts"] = new JsonArray(accounts.Select(account => (JsonNode?)JsonValue.Create(account)).ToArray());
+            extra["accounts"] = AccountIds(accounts);
         }
 
         if (sources != null)
         {
+            // With no accounts named, the gateway takes this to mean the sources alone; it refuses an empty list.
             extra["sources"] = new JsonArray(sources.Select(source => (JsonNode?)JsonValue.Create(source)).ToArray());
-
-            if (accounts == null)
-            {
-                extra["accounts"] = new JsonArray();
-            }
         }
 
-        return new StreamSubscription(StreamEndpoint.Market, new[] { "quotes" }, symbols, extra);
+        return new StreamSubscription(StreamEndpoint.Market, new[] { "quotes" }, list, extra);
     }
+
+    // The API takes an id in any case, the gateway compares it as it is written: in lower case.
+    private static JsonArray AccountIds(IEnumerable<string> accounts) => new JsonArray(accounts.Select(account => (JsonNode?)JsonValue.Create(account?.ToLowerInvariant())).ToArray());
 
     /// <summary>The orders and the positions of your broker accounts: a snapshot first, then each change.</summary>
     /// <param name="orders">Receive orders.</param>
@@ -194,7 +210,7 @@ public sealed class StreamSubscription
 
         if (accounts != null)
         {
-            extra["accounts"] = new JsonArray(accounts.Select(account => (JsonNode?)JsonValue.Create(account)).ToArray());
+            extra["accounts"] = AccountIds(accounts);
         }
 
         if (assetClasses != null)
@@ -210,12 +226,17 @@ public sealed class StreamSubscription
         return new StreamSubscription(StreamEndpoint.Trading, channels, Array.Empty<string>(), extra);
     }
 
-    internal void ChangeSymbols(IEnumerable<string> add, IEnumerable<string> remove)
+    /// <summary>Changes the symbols and answers what really changed, so that a refused change can be undone.</summary>
+    internal (IReadOnlyList<string> Added, IReadOnlyList<string> Removed) ChangeSymbols(IEnumerable<string> add, IEnumerable<string> remove)
     {
         lock (this.symbols)
         {
-            this.symbols.RemoveAll(symbol => remove.Contains(symbol));
-            this.symbols.AddRange(add.Where(symbol => !this.symbols.Contains(symbol)));
+            var removed = this.symbols.Where(remove.Contains).ToList();
+            this.symbols.RemoveAll(removed.Contains);
+            var added = add.Where(symbol => !this.symbols.Contains(symbol)).Distinct().ToList();
+            this.symbols.AddRange(added);
+
+            return (added, removed);
         }
     }
 

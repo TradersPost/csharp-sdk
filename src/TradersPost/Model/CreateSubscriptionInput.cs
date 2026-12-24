@@ -39,141 +39,541 @@ namespace TradersPost.Model
         /// Which direction buy, sell, add and resize signals may trade: &#x60;both&#x60; long and short, &#x60;long&#x60; only long (a sell with no long position to exit is rejected), &#x60;short&#x60; only short. &#x60;reverse&#x60; signals ignore it, and &#x60;short&#x60; needs a broker that can short the asset class. Default: &#x60;long&#x60;.
         /// </summary>
         /// <value>Which direction buy, sell, add and resize signals may trade: &#x60;both&#x60; long and short, &#x60;long&#x60; only long (a sell with no long position to exit is rejected), &#x60;short&#x60; only short. &#x60;reverse&#x60; signals ignore it, and &#x60;short&#x60; needs a broker that can short the asset class. Default: &#x60;long&#x60;.</value>
-        [DataMember(Name = "sides", EmitDefaultValue = false)]
-        public AllowedSides? Sides { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "sides", EmitDefaultValue = true)]
+        public AllowedSides? Sides
+        {
+            get { return this._Sides; }
+            set
+            {
+                this._Sides = value;
+                this._flagSides = true;
+            }
+        }
+
+        private AllowedSides? _Sides;
+
+        private bool _flagSides;
+
+        /// <summary>Whether Sides was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeSides()
+        {
+            return this._flagSides;
+        }
 
         /// <summary>
         /// What is traded: us_equity (US stocks and ETFs), option (equity and ETF options), index_options (options on an index), futures, crypto (crypto pairs) or forex (currency pairs written BASE/QUOTE, such as EUR/USD). &#x60;crypto_futures&#x60; is an asset class of orders and positions that a strategy does not trade: it is a 422. It decides which tickers are valid and which settings apply: option contract scanning only applies to option and index_options, extended hours only to us_equity, futures cannot use the dynamic quantity methods, and fractional quantity cannot be used with options, futures or forex. Default: us_equity.
         /// </summary>
         /// <value>What is traded: us_equity (US stocks and ETFs), option (equity and ETF options), index_options (options on an index), futures, crypto (crypto pairs) or forex (currency pairs written BASE/QUOTE, such as EUR/USD). &#x60;crypto_futures&#x60; is an asset class of orders and positions that a strategy does not trade: it is a 422. It decides which tickers are valid and which settings apply: option contract scanning only applies to option and index_options, extended hours only to us_equity, futures cannot use the dynamic quantity methods, and fractional quantity cannot be used with options, futures or forex. Default: us_equity.</value>
-        [DataMember(Name = "asset_class", EmitDefaultValue = false)]
-        public AssetClass? AssetClass { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "asset_class", EmitDefaultValue = true)]
+        public AssetClass? AssetClass
+        {
+            get { return this._AssetClass; }
+            set
+            {
+                this._AssetClass = value;
+                this._flagAssetClass = true;
+            }
+        }
+
+        private AssetClass? _AssetClass;
+
+        private bool _flagAssetClass;
+
+        /// <summary>Whether AssetClass was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeAssetClass()
+        {
+            return this._flagAssetClass;
+        }
 
         /// <summary>
         /// Which option contracts signals trade: &#x60;both&#x60; buys calls on buy and puts on sell, &#x60;call&#x60; buys calls on buy and sells calls short on sell, &#x60;put&#x60; buys puts on buy and sells puts short on sell (see &#x60;invert_puts&#x60;). Only for &#x60;option&#x60; and &#x60;index_options&#x60;.
         /// </summary>
         /// <value>Which option contracts signals trade: &#x60;both&#x60; buys calls on buy and puts on sell, &#x60;call&#x60; buys calls on buy and sells calls short on sell, &#x60;put&#x60; buys puts on buy and sells puts short on sell (see &#x60;invert_puts&#x60;). Only for &#x60;option&#x60; and &#x60;index_options&#x60;.</value>
-        [DataMember(Name = "option_type", EmitDefaultValue = false)]
-        public OptionTypeFilter? OptionType { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "option_type", EmitDefaultValue = true)]
+        public OptionTypeFilter? OptionType
+        {
+            get { return this._OptionType; }
+            set
+            {
+                this._OptionType = value;
+                this._flagOptionType = true;
+            }
+        }
+
+        private OptionTypeFilter? _OptionType;
+
+        private bool _flagOptionType;
+
+        /// <summary>Whether OptionType was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeOptionType()
+        {
+            return this._flagOptionType;
+        }
 
         /// <summary>
         /// Which contract the option scan picks: &#x60;itm&#x60; in the money (a call with a strike below the underlying price, a put above it) or &#x60;otm&#x60; out of the money. Only for &#x60;option&#x60; and &#x60;index_options&#x60;.
         /// </summary>
         /// <value>Which contract the option scan picks: &#x60;itm&#x60; in the money (a call with a strike below the underlying price, a put above it) or &#x60;otm&#x60; out of the money. Only for &#x60;option&#x60; and &#x60;index_options&#x60;.</value>
-        [DataMember(Name = "intrinsic_value", EmitDefaultValue = false)]
-        public IntrinsicValue? IntrinsicValue { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "intrinsic_value", EmitDefaultValue = true)]
+        public IntrinsicValue? IntrinsicValue
+        {
+            get { return this._IntrinsicValue; }
+            set
+            {
+                this._IntrinsicValue = value;
+                this._flagIntrinsicValue = true;
+            }
+        }
+
+        private IntrinsicValue? _IntrinsicValue;
+
+        private bool _flagIntrinsicValue;
+
+        /// <summary>Whether IntrinsicValue was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeIntrinsicValue()
+        {
+            return this._flagIntrinsicValue;
+        }
 
         /// <summary>
         /// Limits the option scan to one expiration series: &#x60;zero_dte&#x60; expires today, &#x60;end_of_month&#x60; and &#x60;quarterly&#x60; at the end of a month or quarter, &#x60;leaps&#x60; are long dated, the others are the series of their name. Empty scans every series. Only for &#x60;option&#x60; and &#x60;index_options&#x60;.
         /// </summary>
         /// <value>Limits the option scan to one expiration series: &#x60;zero_dte&#x60; expires today, &#x60;end_of_month&#x60; and &#x60;quarterly&#x60; at the end of a month or quarter, &#x60;leaps&#x60; are long dated, the others are the series of their name. Empty scans every series. Only for &#x60;option&#x60; and &#x60;index_options&#x60;.</value>
-        [DataMember(Name = "expiration_type", EmitDefaultValue = false)]
-        public ExpirationType? ExpirationType { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "expiration_type", EmitDefaultValue = true)]
+        public ExpirationType? ExpirationType
+        {
+            get { return this._ExpirationType; }
+            set
+            {
+                this._ExpirationType = value;
+                this._flagExpirationType = true;
+            }
+        }
+
+        private ExpirationType? _ExpirationType;
+
+        private bool _flagExpirationType;
+
+        /// <summary>Whether ExpirationType was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeExpirationType()
+        {
+            return this._flagExpirationType;
+        }
 
         /// <summary>
         /// How the size of each entry is worked out, each method with its own member: &#x60;fixed_quantity&#x60; takes &#x60;quantity&#x60;, &#x60;amount_per_position&#x60; spends &#x60;amount_per_position&#x60; dollars, &#x60;risk_per_position&#x60; risks &#x60;risk_per_position&#x60; dollars at the stop, &#x60;risk_percent_per_position&#x60; risks that percent of equity at the stop, &#x60;percent_of_equity&#x60; spends &#x60;percent_of_buying_power&#x60; percent of equity. Send only the member of the chosen method: values for two methods, or a method without its value, are rejected. On a PATCH that switches the method, send the previous method&#39;s member as &#x60;null&#x60; in the same call (&#x60;{\&quot;quantity_calculation_method\&quot;: \&quot;amount_per_position\&quot;, \&quot;amount_per_position\&quot;: \&quot;1000\&quot;, \&quot;quantity\&quot;: null}&#x60;), or it is a &#x60;422&#x60; that names it. Futures only take &#x60;fixed_quantity&#x60;.
         /// </summary>
         /// <value>How the size of each entry is worked out, each method with its own member: &#x60;fixed_quantity&#x60; takes &#x60;quantity&#x60;, &#x60;amount_per_position&#x60; spends &#x60;amount_per_position&#x60; dollars, &#x60;risk_per_position&#x60; risks &#x60;risk_per_position&#x60; dollars at the stop, &#x60;risk_percent_per_position&#x60; risks that percent of equity at the stop, &#x60;percent_of_equity&#x60; spends &#x60;percent_of_buying_power&#x60; percent of equity. Send only the member of the chosen method: values for two methods, or a method without its value, are rejected. On a PATCH that switches the method, send the previous method&#39;s member as &#x60;null&#x60; in the same call (&#x60;{\&quot;quantity_calculation_method\&quot;: \&quot;amount_per_position\&quot;, \&quot;amount_per_position\&quot;: \&quot;1000\&quot;, \&quot;quantity\&quot;: null}&#x60;), or it is a &#x60;422&#x60; that names it. Futures only take &#x60;fixed_quantity&#x60;.</value>
-        [DataMember(Name = "quantity_calculation_method", EmitDefaultValue = false)]
-        public QuantityCalculationMethod? QuantityCalculationMethod { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "quantity_calculation_method", EmitDefaultValue = true)]
+        public QuantityCalculationMethod? QuantityCalculationMethod
+        {
+            get { return this._QuantityCalculationMethod; }
+            set
+            {
+                this._QuantityCalculationMethod = value;
+                this._flagQuantityCalculationMethod = true;
+            }
+        }
+
+        private QuantityCalculationMethod? _QuantityCalculationMethod;
+
+        private bool _flagQuantityCalculationMethod;
+
+        /// <summary>Whether QuantityCalculationMethod was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeQuantityCalculationMethod()
+        {
+            return this._flagQuantityCalculationMethod;
+        }
 
         /// <summary>
         /// How the take profit leg sent with the entry is set: &#x60;percent&#x60; of the entry price (&#x60;take_profit_percent&#x60;), a dollar &#x60;amount&#x60; from the entry price (&#x60;take_profit_amount&#x60;) or a &#x60;pnl&#x60; profit target in dollars (&#x60;take_profit_pnl_amount&#x60;). Sending only one of those members picks its type, and switching type clears the others. Needs a broker that attaches exit legs to entries. Empty: no take profit.
         /// </summary>
         /// <value>How the take profit leg sent with the entry is set: &#x60;percent&#x60; of the entry price (&#x60;take_profit_percent&#x60;), a dollar &#x60;amount&#x60; from the entry price (&#x60;take_profit_amount&#x60;) or a &#x60;pnl&#x60; profit target in dollars (&#x60;take_profit_pnl_amount&#x60;). Sending only one of those members picks its type, and switching type clears the others. Needs a broker that attaches exit legs to entries. Empty: no take profit.</value>
-        [DataMember(Name = "take_profit_value_type", EmitDefaultValue = false)]
-        public ProfitLossValueType? TakeProfitValueType { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "take_profit_value_type", EmitDefaultValue = true)]
+        public ProfitLossValueType? TakeProfitValueType
+        {
+            get { return this._TakeProfitValueType; }
+            set
+            {
+                this._TakeProfitValueType = value;
+                this._flagTakeProfitValueType = true;
+            }
+        }
+
+        private ProfitLossValueType? _TakeProfitValueType;
+
+        private bool _flagTakeProfitValueType;
+
+        /// <summary>Whether TakeProfitValueType was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeTakeProfitValueType()
+        {
+            return this._flagTakeProfitValueType;
+        }
 
         /// <summary>
         /// How the stop loss leg sent with the entry is set: &#x60;percent&#x60; of the entry price (&#x60;stop_loss_percent&#x60;), a dollar &#x60;amount&#x60; from the entry price (&#x60;stop_loss_amount&#x60;) or a &#x60;pnl&#x60; loss cap in dollars (&#x60;stop_loss_pnl_amount&#x60;, only with &#x60;stop_loss_type&#x60; &#x60;stop&#x60; or &#x60;stop_limit&#x60;). Sending only one of those members picks its type, and switching type clears the others. Default: &#x60;percent&#x60;.
         /// </summary>
         /// <value>How the stop loss leg sent with the entry is set: &#x60;percent&#x60; of the entry price (&#x60;stop_loss_percent&#x60;), a dollar &#x60;amount&#x60; from the entry price (&#x60;stop_loss_amount&#x60;) or a &#x60;pnl&#x60; loss cap in dollars (&#x60;stop_loss_pnl_amount&#x60;, only with &#x60;stop_loss_type&#x60; &#x60;stop&#x60; or &#x60;stop_limit&#x60;). Sending only one of those members picks its type, and switching type clears the others. Default: &#x60;percent&#x60;.</value>
-        [DataMember(Name = "stop_loss_value_type", EmitDefaultValue = false)]
-        public ProfitLossValueType? StopLossValueType { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "stop_loss_value_type", EmitDefaultValue = true)]
+        public ProfitLossValueType? StopLossValueType
+        {
+            get { return this._StopLossValueType; }
+            set
+            {
+                this._StopLossValueType = value;
+                this._flagStopLossValueType = true;
+            }
+        }
+
+        private ProfitLossValueType? _StopLossValueType;
+
+        private bool _flagStopLossValueType;
+
+        /// <summary>Whether StopLossValueType was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeStopLossValueType()
+        {
+            return this._flagStopLossValueType;
+        }
 
         /// <summary>
         /// Unit of an entry trailing stop: &#x60;percent&#x60; uses &#x60;entry_trail_percent&#x60;, &#x60;amount&#x60; uses &#x60;entry_trail_amount&#x60;. Only kept with &#x60;entry_order_type&#x60; &#x60;trailing_stop&#x60;; another entry order type clears both trail values. Default: &#x60;percent&#x60;.
         /// </summary>
         /// <value>Unit of an entry trailing stop: &#x60;percent&#x60; uses &#x60;entry_trail_percent&#x60;, &#x60;amount&#x60; uses &#x60;entry_trail_amount&#x60;. Only kept with &#x60;entry_order_type&#x60; &#x60;trailing_stop&#x60;; another entry order type clears both trail values. Default: &#x60;percent&#x60;.</value>
-        [DataMember(Name = "entry_trail_type", EmitDefaultValue = false)]
-        public AmountOrPercent? EntryTrailType { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "entry_trail_type", EmitDefaultValue = true)]
+        public AmountOrPercent? EntryTrailType
+        {
+            get { return this._EntryTrailType; }
+            set
+            {
+                this._EntryTrailType = value;
+                this._flagEntryTrailType = true;
+            }
+        }
+
+        private AmountOrPercent? _EntryTrailType;
+
+        private bool _flagEntryTrailType;
+
+        /// <summary>Whether EntryTrailType was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeEntryTrailType()
+        {
+            return this._flagEntryTrailType;
+        }
 
         /// <summary>
         /// Unit of the entry spread cap: &#x60;amount&#x60; uses &#x60;entry_bid_ask_spread_filter&#x60;, &#x60;percent&#x60; uses &#x60;entry_bid_ask_spread_filter_percent&#x60;. Only one of the two may be set; sending one clears the other. The cap is off when neither is set, and is not applied for a broker without quotes.
         /// </summary>
         /// <value>Unit of the entry spread cap: &#x60;amount&#x60; uses &#x60;entry_bid_ask_spread_filter&#x60;, &#x60;percent&#x60; uses &#x60;entry_bid_ask_spread_filter_percent&#x60;. Only one of the two may be set; sending one clears the other. The cap is off when neither is set, and is not applied for a broker without quotes.</value>
-        [DataMember(Name = "entry_bid_ask_spread_value_type", EmitDefaultValue = false)]
-        public AmountOrPercent? EntryBidAskSpreadValueType { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "entry_bid_ask_spread_value_type", EmitDefaultValue = true)]
+        public AmountOrPercent? EntryBidAskSpreadValueType
+        {
+            get { return this._EntryBidAskSpreadValueType; }
+            set
+            {
+                this._EntryBidAskSpreadValueType = value;
+                this._flagEntryBidAskSpreadValueType = true;
+            }
+        }
+
+        private AmountOrPercent? _EntryBidAskSpreadValueType;
+
+        private bool _flagEntryBidAskSpreadValueType;
+
+        /// <summary>Whether EntryBidAskSpreadValueType was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeEntryBidAskSpreadValueType()
+        {
+            return this._flagEntryBidAskSpreadValueType;
+        }
 
         /// <summary>
         /// Unit of an exit trailing stop: &#x60;percent&#x60; uses &#x60;exit_trail_percent&#x60;, &#x60;amount&#x60; uses &#x60;exit_trail_amount&#x60;. Only kept with &#x60;exit_order_type&#x60; &#x60;trailing_stop&#x60;; another exit order type clears both trail values. Default: &#x60;percent&#x60;.
         /// </summary>
         /// <value>Unit of an exit trailing stop: &#x60;percent&#x60; uses &#x60;exit_trail_percent&#x60;, &#x60;amount&#x60; uses &#x60;exit_trail_amount&#x60;. Only kept with &#x60;exit_order_type&#x60; &#x60;trailing_stop&#x60;; another exit order type clears both trail values. Default: &#x60;percent&#x60;.</value>
-        [DataMember(Name = "exit_trail_type", EmitDefaultValue = false)]
-        public AmountOrPercent? ExitTrailType { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "exit_trail_type", EmitDefaultValue = true)]
+        public AmountOrPercent? ExitTrailType
+        {
+            get { return this._ExitTrailType; }
+            set
+            {
+                this._ExitTrailType = value;
+                this._flagExitTrailType = true;
+            }
+        }
+
+        private AmountOrPercent? _ExitTrailType;
+
+        private bool _flagExitTrailType;
+
+        /// <summary>Whether ExitTrailType was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeExitTrailType()
+        {
+            return this._flagExitTrailType;
+        }
 
         /// <summary>
         /// Unit of the exit spread cap: &#x60;amount&#x60; uses &#x60;exit_bid_ask_spread_filter&#x60;, &#x60;percent&#x60; uses &#x60;exit_bid_ask_spread_filter_percent&#x60;. Only one of the two may be set; sending one clears the other. The cap is off when neither is set, and is not applied for a broker without quotes.
         /// </summary>
         /// <value>Unit of the exit spread cap: &#x60;amount&#x60; uses &#x60;exit_bid_ask_spread_filter&#x60;, &#x60;percent&#x60; uses &#x60;exit_bid_ask_spread_filter_percent&#x60;. Only one of the two may be set; sending one clears the other. The cap is off when neither is set, and is not applied for a broker without quotes.</value>
-        [DataMember(Name = "exit_bid_ask_spread_value_type", EmitDefaultValue = false)]
-        public AmountOrPercent? ExitBidAskSpreadValueType { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "exit_bid_ask_spread_value_type", EmitDefaultValue = true)]
+        public AmountOrPercent? ExitBidAskSpreadValueType
+        {
+            get { return this._ExitBidAskSpreadValueType; }
+            set
+            {
+                this._ExitBidAskSpreadValueType = value;
+                this._flagExitBidAskSpreadValueType = true;
+            }
+        }
+
+        private AmountOrPercent? _ExitBidAskSpreadValueType;
+
+        private bool _flagExitBidAskSpreadValueType;
+
+        /// <summary>Whether ExitBidAskSpreadValueType was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeExitBidAskSpreadValueType()
+        {
+            return this._flagExitBidAskSpreadValueType;
+        }
 
         /// <summary>
         /// Which quote price prices an entry order when the signal carries none: &#x60;ask_bid&#x60; the ask for buys and the bid for sells, &#x60;mark&#x60; the midpoint of bid and ask, &#x60;last&#x60; the last trade, or the &#x60;ask&#x60; or &#x60;bid&#x60;. A broker without quotes needs a price in every signal. Default: &#x60;mark&#x60;.
         /// </summary>
         /// <value>Which quote price prices an entry order when the signal carries none: &#x60;ask_bid&#x60; the ask for buys and the bid for sells, &#x60;mark&#x60; the midpoint of bid and ask, &#x60;last&#x60; the last trade, or the &#x60;ask&#x60; or &#x60;bid&#x60;. A broker without quotes needs a price in every signal. Default: &#x60;mark&#x60;.</value>
-        [DataMember(Name = "entry_market_price_type", EmitDefaultValue = false)]
-        public MarketPriceType? EntryMarketPriceType { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "entry_market_price_type", EmitDefaultValue = true)]
+        public MarketPriceType? EntryMarketPriceType
+        {
+            get { return this._EntryMarketPriceType; }
+            set
+            {
+                this._EntryMarketPriceType = value;
+                this._flagEntryMarketPriceType = true;
+            }
+        }
+
+        private MarketPriceType? _EntryMarketPriceType;
+
+        private bool _flagEntryMarketPriceType;
+
+        /// <summary>Whether EntryMarketPriceType was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeEntryMarketPriceType()
+        {
+            return this._flagEntryMarketPriceType;
+        }
 
         /// <summary>
         /// Which quote price prices an exit order when the signal carries none: &#x60;ask_bid&#x60; the ask for buys and the bid for sells, &#x60;mark&#x60; the midpoint of bid and ask, &#x60;last&#x60; the last trade, or the &#x60;ask&#x60; or &#x60;bid&#x60;. A broker without quotes needs a price in every signal. Default: &#x60;mark&#x60;.
         /// </summary>
         /// <value>Which quote price prices an exit order when the signal carries none: &#x60;ask_bid&#x60; the ask for buys and the bid for sells, &#x60;mark&#x60; the midpoint of bid and ask, &#x60;last&#x60; the last trade, or the &#x60;ask&#x60; or &#x60;bid&#x60;. A broker without quotes needs a price in every signal. Default: &#x60;mark&#x60;.</value>
-        [DataMember(Name = "exit_market_price_type", EmitDefaultValue = false)]
-        public MarketPriceType? ExitMarketPriceType { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "exit_market_price_type", EmitDefaultValue = true)]
+        public MarketPriceType? ExitMarketPriceType
+        {
+            get { return this._ExitMarketPriceType; }
+            set
+            {
+                this._ExitMarketPriceType = value;
+                this._flagExitMarketPriceType = true;
+            }
+        }
+
+        private MarketPriceType? _ExitMarketPriceType;
+
+        private bool _flagExitMarketPriceType;
+
+        /// <summary>Whether ExitMarketPriceType was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeExitMarketPriceType()
+        {
+            return this._flagExitMarketPriceType;
+        }
 
         /// <summary>
         /// Order type of entries: &#x60;market&#x60; fills at the current price, &#x60;limit&#x60; at the price or better, &#x60;stop&#x60; turns into a market order at the stop price, &#x60;stop_limit&#x60; into a limit order, &#x60;trailing_stop&#x60; follows the price (set &#x60;entry_trail_type&#x60; and its trail value). Must be one the broker supports (&#x60;GET /v1/brokers/{id}/capabilities&#x60;); a signal order type the broker cannot take falls back to this one. Default: &#x60;limit&#x60;.
         /// </summary>
         /// <value>Order type of entries: &#x60;market&#x60; fills at the current price, &#x60;limit&#x60; at the price or better, &#x60;stop&#x60; turns into a market order at the stop price, &#x60;stop_limit&#x60; into a limit order, &#x60;trailing_stop&#x60; follows the price (set &#x60;entry_trail_type&#x60; and its trail value). Must be one the broker supports (&#x60;GET /v1/brokers/{id}/capabilities&#x60;); a signal order type the broker cannot take falls back to this one. Default: &#x60;limit&#x60;.</value>
-        [DataMember(Name = "entry_order_type", EmitDefaultValue = false)]
-        public OrderType? EntryOrderType { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "entry_order_type", EmitDefaultValue = true)]
+        public OrderType? EntryOrderType
+        {
+            get { return this._EntryOrderType; }
+            set
+            {
+                this._EntryOrderType = value;
+                this._flagEntryOrderType = true;
+            }
+        }
+
+        private OrderType? _EntryOrderType;
+
+        private bool _flagEntryOrderType;
+
+        /// <summary>Whether EntryOrderType was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeEntryOrderType()
+        {
+            return this._flagEntryOrderType;
+        }
 
         /// <summary>
         /// Order type of exits: &#x60;market&#x60; fills at the current price, &#x60;limit&#x60; at the price or better, &#x60;stop&#x60; turns into a market order at the stop price, &#x60;stop_limit&#x60; into a limit order, &#x60;trailing_stop&#x60; follows the price (set &#x60;exit_trail_type&#x60; and its trail value). Must be one the broker supports (&#x60;GET /v1/brokers/{id}/capabilities&#x60;). Default: &#x60;limit&#x60;.
         /// </summary>
         /// <value>Order type of exits: &#x60;market&#x60; fills at the current price, &#x60;limit&#x60; at the price or better, &#x60;stop&#x60; turns into a market order at the stop price, &#x60;stop_limit&#x60; into a limit order, &#x60;trailing_stop&#x60; follows the price (set &#x60;exit_trail_type&#x60; and its trail value). Must be one the broker supports (&#x60;GET /v1/brokers/{id}/capabilities&#x60;). Default: &#x60;limit&#x60;.</value>
-        [DataMember(Name = "exit_order_type", EmitDefaultValue = false)]
-        public OrderType? ExitOrderType { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "exit_order_type", EmitDefaultValue = true)]
+        public OrderType? ExitOrderType
+        {
+            get { return this._ExitOrderType; }
+            set
+            {
+                this._ExitOrderType = value;
+                this._flagExitOrderType = true;
+            }
+        }
+
+        private OrderType? _ExitOrderType;
+
+        private bool _flagExitOrderType;
+
+        /// <summary>Whether ExitOrderType was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeExitOrderType()
+        {
+            return this._flagExitOrderType;
+        }
 
         /// <summary>
         /// How long an entry order stays working: &#x60;day&#x60; until the close, &#x60;gtc&#x60; until canceled, &#x60;gtd&#x60; until a date, &#x60;opg&#x60; only at the open, &#x60;cls&#x60; only at the close, &#x60;ioc&#x60; fill at once or cancel, &#x60;fok&#x60; fill all at once or cancel. A value the broker does not support is rejected. Empty: &#x60;gtc&#x60; or &#x60;day&#x60;, as fits the broker and order.
         /// </summary>
         /// <value>How long an entry order stays working: &#x60;day&#x60; until the close, &#x60;gtc&#x60; until canceled, &#x60;gtd&#x60; until a date, &#x60;opg&#x60; only at the open, &#x60;cls&#x60; only at the close, &#x60;ioc&#x60; fill at once or cancel, &#x60;fok&#x60; fill all at once or cancel. A value the broker does not support is rejected. Empty: &#x60;gtc&#x60; or &#x60;day&#x60;, as fits the broker and order.</value>
-        [DataMember(Name = "entry_time_in_force", EmitDefaultValue = false)]
-        public TimeInForce? EntryTimeInForce { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "entry_time_in_force", EmitDefaultValue = true)]
+        public TimeInForce? EntryTimeInForce
+        {
+            get { return this._EntryTimeInForce; }
+            set
+            {
+                this._EntryTimeInForce = value;
+                this._flagEntryTimeInForce = true;
+            }
+        }
+
+        private TimeInForce? _EntryTimeInForce;
+
+        private bool _flagEntryTimeInForce;
+
+        /// <summary>Whether EntryTimeInForce was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeEntryTimeInForce()
+        {
+            return this._flagEntryTimeInForce;
+        }
 
         /// <summary>
         /// How long an exit order stays working: &#x60;day&#x60; until the close, &#x60;gtc&#x60; until canceled, &#x60;gtd&#x60; until a date, &#x60;opg&#x60; only at the open, &#x60;cls&#x60; only at the close, &#x60;ioc&#x60; fill at once or cancel, &#x60;fok&#x60; fill all at once or cancel. A value the broker does not support is rejected. Empty: &#x60;gtc&#x60; or &#x60;day&#x60;, as fits the broker and order.
         /// </summary>
         /// <value>How long an exit order stays working: &#x60;day&#x60; until the close, &#x60;gtc&#x60; until canceled, &#x60;gtd&#x60; until a date, &#x60;opg&#x60; only at the open, &#x60;cls&#x60; only at the close, &#x60;ioc&#x60; fill at once or cancel, &#x60;fok&#x60; fill all at once or cancel. A value the broker does not support is rejected. Empty: &#x60;gtc&#x60; or &#x60;day&#x60;, as fits the broker and order.</value>
-        [DataMember(Name = "exit_time_in_force", EmitDefaultValue = false)]
-        public TimeInForce? ExitTimeInForce { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "exit_time_in_force", EmitDefaultValue = true)]
+        public TimeInForce? ExitTimeInForce
+        {
+            get { return this._ExitTimeInForce; }
+            set
+            {
+                this._ExitTimeInForce = value;
+                this._flagExitTimeInForce = true;
+            }
+        }
+
+        private TimeInForce? _ExitTimeInForce;
+
+        private bool _flagExitTimeInForce;
+
+        /// <summary>Whether ExitTimeInForce was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeExitTimeInForce()
+        {
+            return this._flagExitTimeInForce;
+        }
 
         /// <summary>
         /// Order type of the stop loss leg sent with the entry: a &#x60;stop&#x60; market order, a &#x60;stop_limit&#x60; order, or a &#x60;trailing_stop&#x60; that trails by &#x60;stop_loss_percent&#x60; or &#x60;stop_loss_amount&#x60; (needs a broker that supports trailing stop legs). Sending a stop loss value without a type picks &#x60;stop&#x60;; clearing the last value clears the type. Empty: no stop loss.
         /// </summary>
         /// <value>Order type of the stop loss leg sent with the entry: a &#x60;stop&#x60; market order, a &#x60;stop_limit&#x60; order, or a &#x60;trailing_stop&#x60; that trails by &#x60;stop_loss_percent&#x60; or &#x60;stop_loss_amount&#x60; (needs a broker that supports trailing stop legs). Sending a stop loss value without a type picks &#x60;stop&#x60;; clearing the last value clears the type. Empty: no stop loss.</value>
-        [DataMember(Name = "stop_loss_type", EmitDefaultValue = false)]
-        public StopLossOrderType? StopLossType { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "stop_loss_type", EmitDefaultValue = true)]
+        public StopLossOrderType? StopLossType
+        {
+            get { return this._StopLossType; }
+            set
+            {
+                this._StopLossType = value;
+                this._flagStopLossType = true;
+            }
+        }
+
+        private StopLossOrderType? _StopLossType;
+
+        private bool _flagStopLossType;
+
+        /// <summary>Whether StopLossType was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeStopLossType()
+        {
+            return this._flagStopLossType;
+        }
 
         /// <summary>
         /// When &#x60;emails_to_notify&#x60; receive email about this subscription: never, for every signal, entry, exit and failure, or only for failed signals and trades. &#x60;everything&#x60; and &#x60;failures_only&#x60; need &#x60;emails_to_notify&#x60;; &#x60;none&#x60; clears them. Default: as the strategy.
         /// </summary>
         /// <value>When &#x60;emails_to_notify&#x60; receive email about this subscription: never, for every signal, entry, exit and failure, or only for failed signals and trades. &#x60;everything&#x60; and &#x60;failures_only&#x60; need &#x60;emails_to_notify&#x60;; &#x60;none&#x60; clears them. Default: as the strategy.</value>
-        [DataMember(Name = "notifications_choice", EmitDefaultValue = false)]
-        public NotificationChoice? NotificationsChoice { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "notifications_choice", EmitDefaultValue = true)]
+        public NotificationChoice? NotificationsChoice
+        {
+            get { return this._NotificationsChoice; }
+            set
+            {
+                this._NotificationsChoice = value;
+                this._flagNotificationsChoice = true;
+            }
+        }
+
+        private NotificationChoice? _NotificationsChoice;
+
+        private bool _flagNotificationsChoice;
+
+        /// <summary>Whether NotificationsChoice was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeNotificationsChoice()
+        {
+            return this._flagNotificationsChoice;
+        }
 
         /// <summary>
         /// Whether the subscription trades on the paper or the live side of the connection. Live needs the write:trading:live scope.
@@ -1507,7 +1907,7 @@ namespace TradersPost.Model
         /// <returns>String presentation of the object</returns>
         public override string ToString()
         {
-            return Newtonsoft.Json.JsonConvert.SerializeObject(this);
+            return TradersPost.ModelText.Of(this);
         }
 
         /// <summary>

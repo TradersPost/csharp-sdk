@@ -518,7 +518,7 @@ namespace TradersPost.Client
                 InterceptRequest(req);
 
                 HttpResponseMessage response;
-                    response = await _httpClient.SendAsync(req, finalToken).ConfigureAwait(false);
+                    response = await SendBoundedAsync(req, finalToken).ConfigureAwait(false);
 
                 if (!response.IsSuccessStatusCode)
                 {

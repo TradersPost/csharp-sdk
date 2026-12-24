@@ -881,6 +881,12 @@ public partial class OAuthTests
             Assert.DoesNotContain(Verifier(), text);
         }
 
+        // Turned into JSON, by either serializer, a token set and a registration keep their secrets to themselves.
+        foreach (var json in new[] { System.Text.Json.JsonSerializer.Serialize(set), Newtonsoft.Json.JsonConvert.SerializeObject(set), System.Text.Json.JsonSerializer.Serialize(registered), Newtonsoft.Json.JsonConvert.SerializeObject(registered) })
+        {
+            Assert.DoesNotContain("secret", json);
+        }
+
         Assert.Equal("secret-registered", registered.ClientSecret);
         Assert.Contains("app-1", options.ToString());
     }
@@ -973,5 +979,13 @@ public partial class OAuthTests
 
             return response;
         }
+    }
+
+    [Theory]
+    [InlineData("https://api.example.test?a=b")]
+    [InlineData("https://api.example.test#a")]
+    public void ABaseUrlWithAQueryOrAFragmentIsRefused(string baseUrl)
+    {
+        Assert.Throws<TradersPostConfigurationException>(() => new OAuthClient(new OAuthOptions { BaseUrl = baseUrl }));
     }
 }

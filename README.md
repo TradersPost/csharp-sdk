@@ -8,7 +8,7 @@ read and change your account, strategies, subscriptions, orders and positions fr
 | Package | NuGet package `TradersPost` (assembly and root namespace `TradersPost`) |
 | Requires | .NET 8 or newer; built and tested on .NET 8, 9 and 10 |
 | API | `https://api.traderspost.io`, version 1 (`/v1`) |
-| Status | **Preview.** Version 0.4.0 is published to NuGet. |
+| Status | **Preview.** Version 0.5.0 is published to NuGet. |
 
 ## Install
 
@@ -57,19 +57,26 @@ token for [Authentication](#authentication): the account of the person who appro
    comes from the authorization server you asked (the `iss` of RFC 9207). A redirect that repeats `state`, `iss` or `code` is refused.
    When the person said no, or anything is wrong, it raises `OAuthException`, and the code is not used.
 5. **Trade the code for tokens** with `oauth.ExchangeAsync(code, redirectUri, codeVerifier)` and the code verifier. A code works once: using it twice is an
-   `invalid_grant` that also revokes the tokens it gave. If the call ends in a connection or timeout error, the server may already have
+   `invalid_grant` that also revokes the tokens it gave. If the call ends without an answer (a connection or timeout error, or a call
+   you cancelled or aborted), or with an answer that cannot be used (a proxy's 5xx, not JSON, too large), the server may already have
    spent the code: start the sign-in again rather than send it twice.
 6. **Use the access token** as the token of the client, where you would pass a personal API token ([Authentication](#authentication)).
 7. **Renew it** with `oauth.RefreshAsync(refreshToken)` before it ends (`tokens.Expired(margin)` says when). The refresh token changes at each renewal:
    **store the new one**, and keep the tokens like passwords. A renewal may ask for fewer scopes than the approval gave, never more.
-   After a connection or timeout error the old refresh token may already be spent, and sending a spent one again revokes the whole
-   grant: if the renewal fails that way, sign the person in again instead of retrying with it.
+   A renewal that ends without an answer (a connection or timeout error, or a call you cancelled or aborted), or with an answer that
+   cannot be used (a proxy's 5xx, not JSON, too large), may already have spent the old refresh token, and sending a spent one again
+   revokes the whole grant: sign the person in again instead of retrying with it.
    A program that renews by itself (a token provider) therefore forgets the refresh token before it sends it, and keeps the new tokens in
-   memory before it stores them, so a failure of either step never sends a spent token.
+   memory before it stores them, so a failure of either step never sends a spent token. It lets a renewal that has started finish and
+   keeps its tokens, also when the caller that needed them gives up or the program is about to end.
+   Programs that share one stored token need a lock that all of them take. Under it, each reads the stored tokens again and renews only
+   if those have expired. It stores them **without** the refresh token before it sends it, so none is there to be sent twice, and stores
+   the new tokens before it lets the lock go. If the renewal fails, it puts the old token back and never sends it again itself: another
+   program, or a restart, may try it once. A program that finds no refresh token signs the person in again.
 
 The tokens come back as `TokenSet`. The SDK does not store them, does not renew them by itself and does not listen for the
 redirect: your app does, in the way its kind of app does it (a web page, a command line tool on a loopback address, a private-use
-address scheme on a phone). Printing a `TokenSet` or turning it into JSON (`json_encode`, `JSON.stringify`) leaves the
+address scheme on a phone). Printing a `TokenSet` or turning it into JSON leaves the
 tokens out on purpose, so store the access token, the refresh token, the expiry and the scopes yourself
 (in an encrypted store, like a password) and rebuild the `TokenSet` from them with `new TokenSet(accessToken, "Bearer", refreshToken, scopes, expiresAt)`.
 
@@ -167,51 +174,85 @@ using TradersPost;
 using TradersPost.OAuth;
 
 var oauth = new OAuthClient(new OAuthOptions { ClientId = "..." });
-var gate = new SemaphoreSlim(1, 1);
+var sync = new object();
 var tokens = await LoadTokens();
 string? unsent = tokens.RefreshToken; // the refresh token that was never sent
+Task<string>? current = null; // shared by every call that needs a token
 
-using var client = new TradersPostClient(new TradersPostClientOptions
+try
 {
-    TokenProvider = async cancellationToken =>
+    using var client = new TradersPostClient(new TradersPostClientOptions
     {
-        await gate.WaitAsync(cancellationToken);
+        TokenProvider = cancellationToken =>
+        {
+            lock (sync)
+            {
+                if (current == null || current.IsCompleted)
+                {
+                    current = AccessToken();
+                }
+
+                // A call that times out stops waiting; the refresh it started goes on.
+                return current.WaitAsync(cancellationToken);
+            }
+        },
+    });
+
+    await client.Account.GetAsync(); // your calls
+}
+finally
+{
+    // Before the program ends, however it ends: a refresh that is still running holds the only copy of the new tokens.
+    Task<string>? running;
+
+    lock (sync)
+    {
+        running = current;
+    }
+
+    if (running != null)
+    {
+        try
+        {
+            await running;
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine("The access token was not renewed: " + error.Message);
+        }
+    }
+}
+
+async Task<string> AccessToken()
+{
+    if (tokens.Expired(TimeSpan.FromSeconds(60)))
+    {
+        var spent = unsent ?? throw new InvalidOperationException("Sign in again: there is no refresh token that is safe to send.");
+        unsent = null; // never sent twice
+        tokens = await oauth.RefreshAsync(spent); // no call's token; in memory first
+        unsent = tokens.RefreshToken;
 
         try
         {
-            if (tokens.Expired(TimeSpan.FromSeconds(60)))
-            {
-                var spent = unsent ?? throw new InvalidOperationException("Sign in again: there is no refresh token that is safe to send.");
-                unsent = null; // never sent twice
-                tokens = await oauth.RefreshAsync(spent, cancellationToken: cancellationToken); // in memory first
-                unsent = tokens.RefreshToken;
-
-                try
-                {
-                    await SaveTokens(tokens);
-                }
-                catch (Exception error)
-                {
-                    Console.Error.WriteLine("The new tokens are not stored: " + error.Message);
-                }
-            }
-
-            return tokens.AccessToken;
+            await SaveTokens(tokens);
         }
-        finally
+        catch (Exception error)
         {
-            gate.Release();
+            Console.Error.WriteLine("The new tokens are not stored: " + error.Message);
         }
-    },
-});
+    }
+
+    return tokens.AccessToken;
+}
 
 Task<TokenSet> LoadTokens() => throw new NotImplementedException("read them from your store");
 Task SaveTokens(TokenSet set) => throw new NotImplementedException("write them to your store");
 ```
 
-**Never send a refresh token twice.** Each one works once, and using a spent one revokes the whole sign-in: a refresh that fails may have
-spent it, so the person signs in again. The semaphore covers one process:
-programs that share a store need a lock of their own around the load, the refresh and the save.
+**Never send a refresh token twice.** The shared task covers one process: programs that share a store take a lock of their own, as the
+renewal step above describes.
+
+Cancelling `RefreshAsync` stops it only before it is sent: once sent, it is read within the timeout and returns the new tokens.
 
 Behind a private certificate authority, the helpers take `OAuthOptions.CaCertificateFile`, the same option as the client, or your own
 `OAuthOptions.HttpClient`.
@@ -254,7 +295,7 @@ catch (TradersPostException error)
 
 `TradersPostClient` is the entry point. It has one property per group of the API (`Account`, `Brokers`, `ConnectionAccounts`, `Connections`, `Options`, `Orders`, `Positions`, `Quotes`, `Signals`, `Strategies`, `Streaming`, `Subscriptions`, `Tickers` and `Trades`) with one method per operation, named for what it does: the name the `tp` command line gives the operation plus `Async`.
 
-Every method is asynchronous and takes a `CancellationToken` last. Optional parameters are named and default to nothing:
+Every method is asynchronous and takes a `CancellationToken`, which only the [per-call options](#per-call-options) follow. Optional parameters are named and default to nothing:
 
 ```csharp
 var account = await client.Account.GetAsync();                           // the account of the token
@@ -279,7 +320,7 @@ Every property is typed as an interface (`ITradersPostClient`, `IStrategiesResou
   or a currency code: `Exchange.NASDAQ`) is a code and keeps its capitals; every other value is `PascalCase` of the wire value.
 - **Clearing a field.** A nullable optional property is sent when you assign it, `null` included: `new UpdateStrategyInput { StrikeCount = null }`
   sends `"strike_count": null` and clears it, while a property you never assign is left out.
-- **Lists and times.** `symbols` and `assetClasses` take a sequence (`symbols: new[] { "AAPL", "MSFT" }`, sent as `AAPL,MSFT`); `start` and `end`
+- **Lists and times.** `symbols` and `assetClasses` take a sequence (`symbols: new[] { "AAPL", "MSFT" }`, sent as `AAPL,MSFT`), except that `Quotes.ListAsync` takes its symbols as one string, `"AAPL,MSFT"`; `start` and `end`
   take a `DateTimeOffset` (a `DateTime` converts implicitly), sent as RFC 3339.
 - **Orders and the other inputs are built by name.** A constructor takes only the values the API requires, and every optional value is a
   property, set with an object initializer: `new CreateOrderInput(symbol: "AAPL", side: OrderSide.Buy, orderType: OrderType.Limit) { Quantity = "10", LimitPrice = "189.50" }`.
@@ -293,7 +334,8 @@ Every property is typed as an interface (`ITradersPostClient`, `IStrategiesResou
   policy or source-generated context the application sets. Reading a model with either serializer gives the same values. A test in the package
   serializes models with both and compares the JSON. The package depends on `Newtonsoft.Json` (the models and the wire format are built on it) and
   on `Microsoft.Extensions.DependencyInjection.Abstractions` (for `AddTradersPost`); it has no other dependency.
-- `model.ToString()` is the compact JSON of the model and `model.ToJson()` the indented one.
+- `model.ToString()` is the compact JSON of the model, with the address of a webhook and the ticket of a streaming session masked (`***`), and `model.ToJson()` the indented one with both in full.
+  That masking is `ToString()` only: JSON of a `WebhookUrl`, `StreamingEndpoint` or `StreamingSession` (`Streaming.OpenAsync`) from either serializer holds the URL and the tickets in full.
 
 ### Ids
 
@@ -319,7 +361,7 @@ using var client = new TradersPostClient(new TradersPostClientOptions
     Timeout = TimeSpan.FromSeconds(30),          // per attempt, headers and body; default 30 seconds
     HttpClient = httpClient,                     // your own HttpClient (proxy, handler, logging, tests); default: the client makes one
     UserAgentSuffix = "my-bot/1.0",              // appended to traderspost-dotnet/<version>
-    CaCertificateFile = "/etc/ssl/dev-ca.pem",   // a private certificate authority, for the REST calls and the stream sockets
+    // CaCertificateFile = "/etc/ssl/dev-ca.pem", // instead of HttpClient: a private certificate authority, for the REST calls and the stream sockets
     RequireIdempotencyKey = false,               // true: a write without an idempotencyKey is refused (see Retries and idempotency)
 });
 ```
@@ -334,6 +376,9 @@ With dependency injection, `AddTradersPost` registers one `ITradersPostClient` f
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
 
+// The API never redirects: a followed redirect would send an order and its key again, possibly to another host.
+services.AddHttpClient("traderspost")
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 services.AddTradersPost((provider, options) =>
 {
     options.HttpClient = provider.GetRequiredService<IHttpClientFactory>().CreateClient("traderspost");
@@ -346,7 +391,7 @@ The same in every SDK:
 - **Production by default.** The client calls `https://api.traderspost.io` unless you set `BaseUrl`; [Another environment](#another-environment-development-and-testing) shows the options and the opt-in helper that read an address.
 - **Gateway.** `GatewayUrl` moves the streams only (a path on it, such as a proxy at `/tp`, is kept in front of the stream path); left out, a stream connects to the address its streaming session names. The ticket is sent to that host: name only one you trust.
 - **Timeout.** 30 seconds by default, for the headers and the body of one request.
-- **Sharing.** The client is safe to share between threads and tasks: make one and keep it. It is `IDisposable`: it disposes the `HttpClient` it made, never one you gave it.
+- **Sharing.** The client is safe to share between threads and tasks: make one and keep it. It is `IDisposable`: disposing it ends the streams it opened, and disposes the `HttpClient` it made, never one you gave it.
 
 ## Another environment (development and testing)
 
@@ -381,7 +426,7 @@ Console.WriteLine((await fromEnvironment.Account.GetAsync()).Name);
 
 ## Pagination
 
-A list call answers one page: `Data` holds the items and `Pagination.NextCursor` the cursor of the next page. To walk every item without handling cursors, use the `ListAllAsync` form of a list method, which returns an `IAsyncEnumerable<T>` over every item. It requests a page only when the loop needs one, so you can stop early and the requests stop with you: nothing is read ahead, and no helper collects everything (each page is one request, so you decide how many to make). It keeps the filters you set, `limit` sets the size of a page, and the walk ends when the API says there is no next page or a page repeats its cursor. An error from the API throws from the loop.
+A list call answers one page: `Data` holds the items and `Pagination.NextCursor` the cursor of the next page. To walk every item without handling cursors, use the `ListAllAsync` form of a list method, which returns an `IAsyncEnumerable<T>` over every item. It requests a page only when the loop needs one, so you can stop early and the requests stop with you: nothing is read ahead, and no helper collects everything (each page is one request, so you decide how many to make). It keeps the filters you set, `limit` sets the size of a page, and the walk ends when the API says there is no next page or a page repeats its cursor. An error from the API throws from the loop. Quotes and the expirations and strikes of options are not paged, so there is no next page to ask for: a call quotes at most 25 symbols, and strikes are the 12 rows nearest the current price unless you ask for more (200 at most).
 
 ```csharp
 await foreach (var strategy in client.Strategies.ListAllAsync(owned: true, limit: 100))
@@ -400,8 +445,8 @@ The last argument of every method, after the `CancellationToken`, is a `TradersP
 |---|---|
 | `Timeout` | This call's deadline, for the headers **and** the body, instead of the client's. A `TimeSpan`. |
 | `IdempotencyKey` | A write only: the key this call is sent with, instead of the random one. A read or a preview given one is an invalid-argument error, since a key means nothing there. The same as the `idempotencyKey` argument. A key on a read or on a preview, or one that differs from that argument, is a `TradersPostInvalidArgumentException`. |
-| `Headers` | Extra request headers for this call (a trace id). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` are the SDK's (add to the User-Agent with the client's own option): naming one is an invalid-argument error, and nothing is sent. `User-Agent` is the SDK's too (add to it with `TradersPostClientOptions.UserAgentSuffix`). A header with one of those names, in any case, is a `TradersPostInvalidArgumentException`. |
-| `OnResponse` | A callback that receives the status, the headers and the request id of the final answer, an error answer included. |
+| `Headers` | Extra request headers for this call (a trace id). `Authorization`, `Content-Type`, `Accept`, `User-Agent` and `Idempotency-Key` are the SDK's (add to the User-Agent with the client's own option): naming one is an invalid-argument error, and nothing is sent. `Host` is refused as well, and `User-Agent` is the SDK's too (add to it with `TradersPostClientOptions.UserAgentSuffix`). A header with one of those names, in any case, is a `TradersPostInvalidArgumentException`. |
+| `OnResponse` | A callback that receives the status, the headers and the request id of the final answer, an error answer included. What it throws after a write ends the call in a `TradersPostConnectionException` with it as the inner exception (an answer did come), with the key and the request id. |
 | Cancelling: the `CancellationToken` | Every method takes one, last before the options. |
 
 ```csharp
@@ -442,9 +487,9 @@ A preview has no `idempotencyKey` parameter, and a key given in its per-call opt
 
 ## Errors
 
-Every error of the SDK is a `TradersPostException`, the root of all of them. `TradersPostApiException` is an answer of the API, `TradersPostConnectionException` (with its `TradersPostTimeoutException`) is a call that got no answer, and `TradersPostConfigurationException` and `TradersPostInvalidArgumentException` are mistakes of the caller that are refused before anything is sent.
+Every error of the SDK is a `TradersPostException`, the root of all of them. `TradersPostApiException` is an answer of the API, `TradersPostConnectionException` (with its `TradersPostTimeoutException`) is a call that got no answer (or one that could not be unpacked, or a write whose `OnResponse` callback threw), and `TradersPostConfigurationException` and `TradersPostInvalidArgumentException` are mistakes of the caller that are refused before anything is sent.
 
-API errors share the branch `TradersPostApiException`, with a subclass for each status in the table below; any other status is `TradersPostApiException` itself, so no refusal is lost. Connection, timeout, configuration and invalid-argument errors are outside that branch: nothing answered, or nothing was sent.
+API errors share the branch `TradersPostApiException`, with a subclass for each status in the table below; any other status is `TradersPostApiException` itself, so no refusal is lost. Connection, timeout, configuration and invalid-argument errors are outside that branch: no whole answer arrived, or nothing was sent.
 
 | Status | Exception | When |
 |---|---|---|
@@ -458,7 +503,7 @@ API errors share the branch `TradersPostApiException`, with a subclass for each 
 | 429 | `TradersPostRateLimitException` | too many requests; `RetryAfter` says how long the API asks to wait |
 | 5xx | `TradersPostServerException` | the API or a broker behind it failed |
 | any other (405, 410, 413, ...) | `TradersPostApiException` itself | a refusal without a kind of its own |
-| none | `TradersPostConnectionException` | no answer: refused, reset, DNS, TLS |
+| none | `TradersPostConnectionException` | no whole answer arrived: refused, reset, cut off, DNS, TLS |
 | none | `TradersPostTimeoutException` (a `TradersPostConnectionException`) | the deadline passed, before the headers or while the body was read |
 | none | `TradersPostConfigurationException` | the client was built without a token, or with an option that cannot work: nothing was sent |
 | none | `TradersPostInvalidArgumentException` | an argument the client refuses before sending it: nothing was sent |
@@ -510,16 +555,18 @@ What an error holds (the status, the headers, the body and the problem only when
 | `RequestId` | the id to quote to TradersPost support (the problem's, else the `X-Request-Id` header) |
 | `RetryAfter` | how long the API asked to wait, from `Retry-After` as seconds or as an HTTP date (a `TimeSpan?`, null when the API sent no `Retry-After`) |
 | `Headers` | all the headers of the answer |
-| `Body` | the body of the answer exactly as it came |
-| `IdempotencyKey` | for a write, the `Idempotency-Key` it was sent with (yours, or the one the SDK made), also when no answer came; empty for a read |
+| `Body` | the body of the answer, not parsed |
+| `IdempotencyKey` | for a write, the `Idempotency-Key` it was sent with (yours, or the one the SDK made), also when no whole answer came; empty for a read |
 | `Retryable` | advice: whether sending the same call again is safe (below) |
 | `OutcomeUnknown` | whether a write may have been applied (below) |
 
-`Status`, `Code`, `Problem`, `RequestId`, `RetryAfter`, `Headers` and `Body` are on `TradersPostApiException`; `Retryable`, `OutcomeUnknown` and `IdempotencyKey` are on every `TradersPostException`. A `TradersPostConnectionException` has no `Status`, and the cause is in `InnerException`; a `TradersPostTimeoutException` is a call that took longer than `Timeout`. An answer that cannot be read is a `TradersPostApiException` with the code `invalid_response`, and for a write its `OutcomeUnknown` is true.
+`Status`, `Code`, `Problem`, `RequestId`, `RetryAfter`, `Headers` and `Body` are on `TradersPostApiException`; `Retryable`, `OutcomeUnknown` and `IdempotencyKey` are on every `TradersPostException`. A `TradersPostConnectionException` has no `Status`, and the cause is in `InnerException`; a `TradersPostTimeoutException` is a call that took longer than `Timeout`. A success answer that cannot be read as what the call documents is a `TradersPostApiException` with the code `invalid_response`, and for a write its `OutcomeUnknown` is true. The SDK follows no redirect: a `3xx` is a `TradersPostApiException`. With an `HttpClient` of your own, turn `AllowAutoRedirect` off on its handler, so an order and its key are never sent to another address.
 
 A mistake of the caller is an SDK error too, and is raised before anything is sent: a `TradersPostConfigurationException` for a client or a stream that cannot be made as configured (no token, a timeout that is not positive, `CaCertificateFile` together with an `HttpClient`, a gateway address that is not one, a `BaseBackoff` under a second), and a `TradersPostInvalidArgumentException` for an argument or per-call option the SDK refuses (an id that is not a UUID, a required argument that is null, a header the SDK owns, an idempotency key on a read or on a preview, a timeout that is not positive); `ParameterName` names the argument. Neither is a `TradersPostApiException`, and `Retryable` and `OutcomeUnknown` are false for both. Cancelling a call through its `CancellationToken` throws an `OperationCanceledException`, as usual. For a write that may have been sent it is a `TradersPostCanceledException`, which is one, with the `IdempotencyKey` of the call and `OutcomeUnknown` true: catch it before `OperationCanceledException`.
 
-`retryable` is advice only: the SDK never retries a call, you decide. **`outcome_unknown`** is true only for a write that may have been applied and for which there is no definitive answer: a problem body that says `outcome_unknown: true` marks a write so on any status, a `4xx` included, as is a write answered `409` `idempotency_in_progress`, and a read and a preview never are; [Retries and idempotency](#retries-and-idempotency) says when, and what to do then.
+An answer that cannot be read keeps its text on `Body`, and neither the message nor `ToString()` repeats it. An answer that could not be unpacked, or whose character set is unknown, is a `TradersPostConnectionException` and has no `Body`; a compressed body that nobody unpacked is on `Body` as unreadable text. The exception is an operation whose successful answer holds a secret (the webhook address, the stream ticket, an OAuth token): the body of its 2xx answer is never kept, whatever went wrong with it.
+
+`retryable` is advice only: the SDK never retries a call, you decide. **`outcome_unknown`** is true only for a write that may have been applied and for which there is no definitive answer: a problem body that says `outcome_unknown: true` marks a write so on any status, a `4xx` included, as is a write answered `409` `idempotency_in_progress` (or a `409` whose body names no code), and a read and a preview never are; [Retries and idempotency](#retries-and-idempotency) says when, and what to do then.
 
 ## Retries and idempotency
 
@@ -531,7 +578,10 @@ the whole answer, headers and body.
 Every write (`POST`, `PUT`, `PATCH`, `DELETE`) carries an `Idempotency-Key`: a random UUID for each call, or yours (`idempotencyKey:` on the call). The error of a
 failed write names the key it was sent with (`error.IdempotencyKey`). To repeat a write, send it again with the **same** key: the API answers the first
 result if the call was applied and applies it once if not, so nothing is done twice. A new key is a new call. The API keeps a key for 24 hours and answers a
-repeated key with the first result and the header `Idempotent-Replayed: true`. A call that failed before anything was applied does not use its key up. When
+repeated key with the first result and the header `Idempotent-Replayed: true`. One answer is not repeated in full: the new URL of a rotated
+strategy webhook is a secret, so a repeated key of that call says the rotation was applied and leaves the URL out, and the SDK reports it as an
+error with the code `secret_not_replayed`. Read the URL with the get-webhook call (`GET /v1/strategies/{id}/webhook`); do not
+rotate again with a new key, which replaces the URL again. A call that failed before anything was applied does not use its key up. When
 the answer says the key is kept (`Idempotency-Key-Kept: true`) the call may have been applied: the same key is refused with a `409`
 `idempotency_in_progress` until the first call is settled, so read the state first. A missed order is better than a duplicate one.
 
@@ -558,7 +608,7 @@ catch (TradersPostConnectionException ex)
 `Retryable` is **advice only**, and the SDK never acts on it. It is true only where repeating the same call (a write: with the same idempotency key)
 is safe:
 
-- A read: after a `429`, `502`, `503` or `504`, and when no answer came (a timeout included).
+- A read: after a `429`, `502`, `503` or `504`, and when no whole answer came (a timeout included).
 - A write: only after a `429`, after a `503` that carries `Retry-After` and does not say `outcome_unknown` or `Idempotency-Key-Kept: true`, and after a
   connection that failed before the request was sent (host not found, connection refused).
 - A write that reaches a broker (placing, modifying or cancelling an order, cancelling all orders, closing a position, closing all positions, and the
@@ -568,17 +618,17 @@ is safe:
   state, then decide), and for every other `4xx`.
 
 `OutcomeUnknown` is true only for a **write** that may have been applied, with no definitive answer. A problem body that says
-`outcome_unknown: true` marks a write unknown on **any** status, a `422` included. It is also true for a write after a timeout, a lost connection or a
-stalled body once the request was sent, a success answer that cannot be read, a `408`, or a bare `502`, `503` or `504` (a `503` without `Retry-After`,
-or one that says `Idempotency-Key-Kept: true`); a `500` or any other `5xx` never counts on its own for a write that does not reach a broker. For a write
+`outcome_unknown: true`, or an answer with `Idempotency-Key-Kept: true`, marks a write unknown on **any** status, a `422` or a `500` included. It is also true for a write after a timeout, a lost connection or a
+stalled body once the request was sent, a success answer that cannot be read, a `408`, or a bare `502`, `503` or `504` (a `503` without `Retry-After`); a `500` or any other `5xx` never counts on its own for a write that does not reach a broker. For a write
 that reaches a broker (the list above) any `5xx` (`500`, `502`, `503` with or without `Retry-After`, `504`) and a `408` leave the outcome unknown,
-whatever `Retry-After` or the body say: the API cannot tell whether the order reached the broker. It is never true for a read or a preview (a dry run
-changes nothing), whatever the answer says, nor for a failure before the request was sent, nor for a `429` or another `4xx` whose body does not say it
+whatever `Retry-After` or the body say: the API cannot tell whether the order reached the broker. A `5xx` whose
+compressed body cannot be read leaves any write of unknown outcome, also with `Retry-After`: the unread body may have said so. It is never true for a read or a preview (a dry run
+changes nothing), whatever the answer says, nor for a failure before the request was sent, nor for a `429` or another `4xx` whose body and headers do not say it
 (one exception, below), and never together with the advice to retry. **When the
 outcome is unknown the call may have been applied: read the state, or repeat it with the same idempotency key; never repeat it with a new key.**
 
-The exception is a write answered `409` `idempotency_in_progress`: its outcome is unknown too, because the answer does not say whether the first
-call was applied. It comes when a key is used again while the first call is still running (also when the HTTP library underneath sent the same request
+The exception is a write answered `409` `idempotency_in_progress`, or a `409` whose body names no code: its outcome is unknown too, because the answer does not say whether the first
+call was applied. That code comes when a key is used again while the first call is still running (also when the HTTP library underneath sent the same request
 a second time over a connection that had died), or when the key was kept by a call that may have been applied. With `Retry-After` the first call is
 still running: wait that long and send the same request with the same key. Without `Retry-After` the same key is not run again: read the state, and
 only if the change did not happen send it with a new key.
@@ -591,6 +641,23 @@ only if the change did not happen send it with a new key.
 
 `OutcomeUnknown` is also true for a write whenever the API's problem says `outcome_unknown: true`, whatever the status, and it is never true for a
 preview (a dry run), which changes nothing.
+>
+> One answer is not repeated: a rotated webhook address is a secret, so `RotateWebhookAsync` with a key the API has already answered throws a
+> `TradersPostApiException` with the code `secret_not_replayed`. The rotation was applied: read the address with `GetWebhookAsync`, and do not rotate
+> again with a new key, which replaces it again.
+> The same error is thrown for any rotation answered without a usable address, whether or not it was a repeat.
+
+A write that your own `HttpClient` or handler fails with any exception, a runtime one included, is a `TradersPostConnectionException` that is
+`OutcomeUnknown` and carries the key of the call, without that exception as its inner one. A cancellation goes on as before.
+For a call that answers a secret (a webhook address, a stream ticket), what your `OnResponse` callback throws after a write is named, not kept.
+A `TokenProvider` that does not answer within the call's `Timeout` ends the call with a `TradersPostTimeoutException`: nothing was sent, so it is
+safe to repeat. Callbacks that return nothing (`OnResponse`, `ConfigureWebSocket`, `AddTradersPost`) are synchronous: an `async` one is refused with
+an `ArgumentException`.
+After `access.changed` a stream subscription that names accounts goes on with those that are left (your own object is not changed), an account that
+comes back must be subscribed again, and one with no account or source left is ended.
+An `HttpClient` of your own must not retry by itself (a retry handler such as Polly, or the standard resilience handler of
+`IHttpClientFactory`): what the SDK reports of a write is the last attempt. A write that client fails is of unknown outcome, also a refused connection: only
+the SDK's own client calls a refused connection retryable.
 
 ## The HTTP answer
 
@@ -743,6 +810,9 @@ A subscription names what to watch:
 
 Every subscription is sent again after each reconnect, so you subscribe once. A subscription over the limits of your plan is refused.
 
+The gateway limits how fast commands may arrive, so the SDK paces what it sends: more than 15 subscriptions take a moment to start (100
+take about 11 seconds), and so they do again after a reconnect. Those already accepted deliver meanwhile.
+
 `StreamSubscription.Quotes(symbols, minInterval: ...)` and `StreamSubscription.Trading(orders: true, positions: true)` build one, and `StreamOptions.Subscriptions` holds them. Change what you receive while it runs with `stream.ModifyAsync(quotes, addSymbols: new[] { "MSFT" })`, `stream.SubscribeAsync`, `stream.UnsubscribeAsync` and `stream.ResyncAsync` (after a gap in `Seq`).
 
 ### TradersPost Paper accounts
@@ -766,7 +836,7 @@ var paperQuotes = StreamSubscription.Quotes(new[] { "AAPL" });
 var feedQuotes = StreamSubscription.Quotes(new[] { "AAPL" }, sources: new[] { "massive" });
 ```
 
-A quote from an account carries `QuoteMessage.Source.Account`, a quote from a source carries `QuoteMessage.Source.SourceId` (and a null `Account`), and the state of a source is a `SourceStatusMessage`. A token with no connection at all also gets a market-only session. If you subscribe to orders or positions (`StreamSubscription.Trading`) and the session has no trading endpoint, the stream ends with a `TradersPostStreamException` whose `Reason` is `MissingScope`; a token with only `stream:trading` and nothing that streams orders or positions is refused with `Code` `no_streamable_accounts` (the API answered 422). Poll over REST for a Paper account's orders and positions.
+A quote from an account carries `QuoteMessage.Source.Account`, a quote from a source carries `QuoteMessage.Source.SourceId` (and a null `Account`), and the state of a source is a `SourceStatusMessage`. A token with no connection at all also gets a market-only session. If you subscribe to orders or positions (`StreamSubscription.Trading`) and the session has no trading endpoint, the stream ends with a `TradersPostStreamException` whose `Reason` is `MissingScope` (when only `SubscribeAsync` on the open stream asked for that endpoint and something else is subscribed, it ends alone: a `ClosedMessage` whose `Error` is that exception, its subscriptions are dropped, and the rest of the stream goes on); a token with only `stream:trading` and nothing that streams orders or positions is refused with `Code` `no_streamable_accounts` (the API answered 422). Poll over REST for a Paper account's orders and positions.
 
 ### Staying connected
 
@@ -790,7 +860,7 @@ positions: replace what you hold with a snapshot, do not merge it (a large state
 snapshots: the next quote replaces the last. Each order and position event carries a `seq` that rises by one for each account and stream,
 so a `seq` that skips means you missed something: ask for new snapshots.
 
-Each close is reported as a `ClosedMessage` (`Code`, `Reconnecting`, and `Error` when the session or the socket could not be opened: an untrusted certificate, a refused connection). The back-off is `BaseBackoff` (1 s, the least wait: a shorter one is a `TradersPostConfigurationException`), doubling up to `MaxBackoff`, starting over after a connection stayed up for `StableAfter`. One session request opens the tickets of both endpoints, so a connect (or a renewal) of the market and trading sockets together costs one request; a failed renewal waits before it is tried again. After a gap in `Seq`, `ResyncAsync` asks for new snapshots.
+Each close is reported as a `ClosedMessage` (`Code`, `Reconnecting`, and `Error` when the session or the socket could not be opened: an untrusted certificate, a refused connection). The back-off is `BaseBackoff` (1 s, the least wait: a shorter one is a `TradersPostConfigurationException`), doubling up to `MaxBackoff`, starting over after a connection stayed up for `StableAfter`. One session request opens the tickets of both endpoints, so a connect (or a renewal) of the market and trading sockets together costs one request; a failed renewal waits before it is tried again, and a session whose end is missing or already past is not renewed. Pings, the silence check (`SilenceTimeout`) and the renewal each keep their own time, so an infinite `PingInterval` stops only the pings. After a gap in `Seq`, `ResyncAsync` asks for new snapshots.
 
 ### Close codes and refusals
 
@@ -798,7 +868,7 @@ Each close is reported as a `ClosedMessage` (`Code`, `Reconnecting`, and `Error`
 |---|---|---|
 | `4403` | access removed (a revoked token, a lost scope) | stops with an error, no retry |
 | `4400` | protocol error | stops with an error, no retry |
-| `4410` | idle: nothing subscribed, or no ping answered | ends that endpoint for good |
+| `4410` | idle: nothing subscribed, or no ping answered | reconnects while you have a subscription there; otherwise ends that endpoint (a new subscribe opens it again, unless it was the last one and the stream has ended) |
 | `4409` | a newer connection of yours replaced this one | stops with an error (both endpoints, when one stream carries both), unless you ask to reconnect: two programs that share a token would otherwise replace each other for ever |
 | any other (`1006`, `4401`, `4408`, `4429`, `4500`, `4503`, `4509`...) | the connection ended | reconnects with the back-off, new session |
 
@@ -817,7 +887,7 @@ A stream ends with a `TradersPostStreamException` only when retrying cannot help
 | `Reason` | `Code` | When | What to do |
 |---|---|---|---|
 | `SessionRefused` | the `code` of the API's problem: `no_streamable_accounts`, `streaming_not_available`, `insufficient_scope`... | the API refused the session (400, 401, 402, 403, 404, 422); `Status` and `RequestId` tell which | Fix the token, the plan or the account |
-| `MissingScope` | `missing_scope` | the session has no endpoint for what you subscribed to (no market endpoint: the token lacks `stream:market`; no trading endpoint: it lacks `stream:trading` or none of its accounts carries orders and positions, as with TradersPost Paper) | Give the token the scope, connect a broker account that streams orders (a broker's own paper account works), or poll over REST |
+| `MissingScope` | `missing_scope` | the session has no endpoint for what you subscribed to (no market endpoint: the token lacks `stream:market`; no trading endpoint: it lacks `stream:trading` or none of its accounts carries orders and positions, as with TradersPost Paper) | Give the token the scope, connect a broker account that streams orders (a broker's own paper account works), or poll over REST. An endpoint only `SubscribeAsync` added ends alone while something else is subscribed |
 | `AccessRemoved` | `access_removed` | the socket closed with 4403: the token was revoked or lost its scope | Make a new token |
 | `ProtocolError` | `protocol_error` | the socket closed with 4400 | A bug in the client: report it |
 | `Replaced` | `replaced` | the socket closed with 4409: a newer connection replaced this one, and `ReconnectWhenReplaced` is not set | Stop the other program, or leave the stream to it |
@@ -826,7 +896,7 @@ A stream ends with a `TradersPostStreamException` only when retrying cannot help
 
 `CloseCode` has the 4400, 4403 or 4409. A `TradersPostStreamException` is a `TradersPostException`, and its `Retryable` is `false` for all of them: everything that can pass is already retried by the stream, with a
 back-off and jitter, for as long as it is open: a 429 or a 5xx when a session is opened (waiting its `Retry-After`; any other 4xx except 408 and 429 ends the stream at once, and so does a handshake the gateway refuses with an HTTP 4xx, except that a 401 gets one more try with a fresh session: a second 401 in a row ends it, and a connection that reached `hello` gives the next 401 its retry again), a connection that fails, and every close code
-except 4403, 4400, 4410 (idle: that endpoint ends) and 4409 (replaced by a newer connection of the same credential: the stream ends
+except 4403, 4400, 4410 (idle: the endpoint reconnects while it has a subscription, otherwise it ends, and a later `SubscribeAsync` opens it again unless the whole stream has ended, which `SubscribeAsync` refuses with a `TradersPostInvalidArgumentException`) and 4409 (replaced by a newer connection of the same credential: the stream ends
 unless `ReconnectWhenReplaced` is set). So the exception is terminal for that stream, and an unattended program must **open a new stream**
 after it (unless it was `Replaced`; for a `SessionRefused`, after the cause is fixed), for instance from a loop that waits between attempts:
 
@@ -856,7 +926,14 @@ while (!cancellation.IsCancellationRequested)
         break;
     }
 
-    await Task.Delay(TimeSpan.FromMinutes(1), cancellation.Token);   // do not hammer an API that keeps refusing
+    try
+    {
+        await Task.Delay(TimeSpan.FromMinutes(1), cancellation.Token);   // do not hammer an API that keeps refusing
+    }
+    catch (OperationCanceledException)
+    {
+        break;
+    }
 }
 ```
 
@@ -871,12 +948,12 @@ latest, and `minInterval` paces them further). Between the socket and your code 
 Orders, positions and snapshots are never dropped silently. A reader that stays far behind is handled by the server, which sends only the latest quote
 of each symbol and, at a backlog of about 2 MiB, closes the socket with `4509`; the stream reconnects and the snapshots bring you up to date.
 
-`QueueCapacity` is the length of the queue (1024 by default). When it is full the stream stops reading the socket (nothing is lost; the server closes a socket that stays behind and the stream reconnects). Set `Backpressure = StreamBackpressure.DropOldest` to drop the oldest message instead.
+`QueueCapacity` is the length of the queue (1024 by default). When it is full the stream stops reading the socket (nothing is lost; the server closes a socket that stays behind and the stream reconnects). Set `Backpressure = StreamBackpressure.DropOldest` to drop the oldest waiting quote instead: nothing else is ever dropped, and with no quote waiting it stops reading as above.
 
 ### Closing
 
-Close the stream when you are done: it closes the sockets with `1000`, ends every wait and releases its tasks or threads. Closing it twice
-is safe. A ticket or a token is never written to an error message, a message or a log.
+Close the stream when you are done: it closes the sockets, ends every wait and releases its tasks or threads. Closing it twice
+is safe. The SDK never writes a ticket or a token to an error message, a message or a log.
 
 Dispose the stream (`await using`) to close the sockets; cancelling the token you pass to `ReadAllAsync` ends your loop.
 
@@ -931,7 +1008,7 @@ host name or an expired certificate) and give it to the `HttpClient` of the clie
 ```csharp
 var trust = TradersPostTls.TrustCertificateAuthority("/etc/ssl/dev-ca.pem");
 
-using var httpClient = new HttpClient(new SocketsHttpHandler { SslOptions = { RemoteCertificateValidationCallback = trust } });
+using var httpClient = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, SslOptions = { RemoteCertificateValidationCallback = trust } });
 using var client = new TradersPostClient(new TradersPostClientOptions { BaseUrl = "https://api.dev.example.test", HttpClient = httpClient });
 
 var options = new StreamOptions
@@ -994,6 +1071,8 @@ Assert.Equal("Test Account", await new Portfolio(fake).AccountNameAsync());
 - **Decimal amounts (quantities, prices) are strings**, so nothing is rounded on the way; see [Decimals](#decimals).
 - **Errors are `application/problem+json`** (RFC 9457) with a stable `code` (`error.Code`): switch on it, never on
   the message.
+- **Do not log webhook URLs or stream tickets.** The object you ask for holds the real value, and what your program logs is up to
+  it. Anyone with a webhook URL can send signals to the strategy.
 - **The SDK never retries a call.** It sends each call once; the `retryable` and `outcome_unknown` flags of an error are advice for you to act
   on, spelled as the language does (see [Retries and idempotency](#retries-and-idempotency)).
 

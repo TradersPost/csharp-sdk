@@ -153,6 +153,15 @@ public class ModelJsonTests
     }
 
     [Fact]
+    public void ANullReadBySystemTextJsonIsStillSentToClearTheField()
+    {
+        var input = JsonSerializer.Deserialize<UpdateStrategyInput>("""{"name":"Renamed","strike_count":null}""")!;
+
+        Assert.True(input.ShouldSerializeStrikeCount());
+        Assert.Contains("\"strike_count\":null", JsonSerializer.Serialize(input));
+    }
+
+    [Fact]
     public void AnInputWithAnOptionalValueSetByNameWritesItAndLeavesTheOthersOut()
     {
         var input = new CreateOrderInput(symbol: "AAPL", side: OrderSide.Buy, orderType: OrderType.Limit) { Quantity = "10", LimitPrice = "190.45" };

@@ -39,8 +39,28 @@ namespace TradersPost.Model
         /// Which side to connect when the broker has both. Left out, the person picks in the browser. The TradersPost paper broker is paper only.
         /// </summary>
         /// <value>Which side to connect when the broker has both. Left out, the person picks in the browser. The TradersPost paper broker is paper only.</value>
-        [DataMember(Name = "mode", EmitDefaultValue = false)]
-        public TradingMode? Mode { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "mode", EmitDefaultValue = true)]
+        public TradingMode? Mode
+        {
+            get { return this._Mode; }
+            set
+            {
+                this._Mode = value;
+                this._flagMode = true;
+            }
+        }
+
+        private TradingMode? _Mode;
+
+        private bool _flagMode;
+
+        /// <summary>Whether Mode was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeMode()
+        {
+            return this._flagMode;
+        }
         /// <summary>
         /// Initializes a new instance of the <see cref="CreateConnectionInput" /> class.
         /// </summary>
@@ -72,7 +92,7 @@ namespace TradersPost.Model
         /// <returns>String presentation of the object</returns>
         public override string ToString()
         {
-            return Newtonsoft.Json.JsonConvert.SerializeObject(this);
+            return TradersPost.ModelText.Of(this);
         }
 
         /// <summary>

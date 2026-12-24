@@ -29,7 +29,7 @@ public class TradersPostException : Exception
     /// <summary>
     /// <b>Advice only: the SDK never retries a call, you decide.</b> Whether sending the same call again is safe, by the rule below: a read that was refused with a
     /// 429, 502, 503 or 504 or got no answer (a timeout included); a write only where nothing was applied: a 429, a 503 with <c>Retry-After</c> that does not
-    /// say <c>outcome_unknown</c> or <c>Idempotency-Key-Kept: true</c>, or a connection that failed before the request was sent; never an order or a position
+    /// say <c>outcome_unknown</c> or <c>Idempotency-Key-Kept: true</c>, or a connection the SDK's own client never made (with an <c>HttpClient</c> of yours a failed write is of unknown outcome); never an order or a position
     /// change after a 503. It is <b>false</b> for every write whose outcome is unknown (a bare 502, 503 or 504, a timeout, a reset, a stalled body) and
     /// for every answer that repeating cannot change (a 4xx other than 429). Wait <see cref="TradersPostApiException.RetryAfter"/> when it is set.
     /// <para>
@@ -42,7 +42,7 @@ public class TradersPostException : Exception
     /// <summary>
     /// True only for a write (POST, PUT, PATCH, DELETE) that may have been applied and for which there is no definitive answer: a timeout or a lost connection after the
     /// request was sent, a stalled body, a 408, a bare 502, 503 or 504 (a 503 without <c>Retry-After</c>, or with <c>outcome_unknown</c> or <c>Idempotency-Key-Kept: true</c>), any 5xx of
-    /// an order or position write, and on any status when the answer to a write says <c>outcome_unknown: true</c>. Otherwise never true for another 4xx. Never true for a read, a preview (dry run) or a failure before the request was sent. A write answered 409 <c>idempotency_in_progress</c> (its key is in progress or kept) is unknown too: that answer does not say whether the first call was applied. <b>When it is true the call may have been
+    /// an order or position write, and on any status when the answer to a write says <c>outcome_unknown: true</c>. A success answer that cannot be read, and a 5xx whose compressed body cannot be read, are unknown too. Never true for another 4xx, except the 409 below. Never true for a read, a preview (dry run) or a failure before the request was sent. A write answered 409 <c>idempotency_in_progress</c> (its key is in progress or kept), or 409 with no code that can be read, is unknown too: that answer does not say whether the first call was applied. <b>When it is true the call may have been
     /// applied: read the state, or repeat it with the same idempotency key; never repeat it with a new key.</b> <see cref="Retryable"/> and <see cref="OutcomeUnknown"/> are never both true.
     /// </summary>
     public bool OutcomeUnknown { get; internal set; }
@@ -123,7 +123,10 @@ public class TradersPostApiException : TradersPostException
     /// <summary>How long the API asked to wait before the call is tried again: the <c>Retry-After</c> header as delta-seconds or an HTTP date, null when absent.</summary>
     public TimeSpan? RetryAfter { get; }
 
-    /// <summary>The body of the answer exactly as received, for what <see cref="Problem"/> does not hold.</summary>
+    /// <summary>
+    /// The body of the answer as text, not parsed, for what <see cref="Problem"/> does not hold. A compressed body that was not unpacked is not readable text. Null for a successful (2xx) answer of an operation
+    /// whose answer holds a secret (a webhook address, a stream ticket, an OAuth token), whatever went wrong with it.
+    /// </summary>
     public string? Body { get; internal set; }
 
     /// <summary>The headers of the answer, by name (case-insensitive).</summary>
@@ -184,6 +187,22 @@ public class TradersPostApiException : TradersPostException
         return exception;
     }
 
+    internal static TradersPostApiException SecretNotReplayed(int status, IReadOnlyDictionary<string, IReadOnlyList<string>> headers, bool applied)
+    {
+        var requestId = headers.TryGetValue("X-Request-Id", out var ids) && ids.Count > 0 ? FirstText(ids[0]) : null;
+
+        // Answered with a success, so the outcome is not unknown and a repeat changes nothing. The key is added where the call was sent from.
+        return new TradersPostApiException(
+            (applied
+                ? "The webhook address was already rotated: the answer to a repeated idempotency key leaves out the new URL. "
+                : "The answer to the rotation had no webhook URL. ")
+            + "Read it with Strategies.GetWebhookAsync. Do not rotate again with a new key: that replaces the URL again.",
+            status,
+            "secret_not_replayed",
+            requestId: requestId,
+            headers: headers);
+    }
+
     private static string? Header(Dictionary<string, IReadOnlyList<string>> headers, string name)
     {
         return headers.TryGetValue(name, out var values) && values.Count > 0 ? FirstText(values[0]) : null;
@@ -220,7 +239,10 @@ public class TradersPostApiException : TradersPostException
         return null;
     }
 
-    /// <summary>The problem of the body (null when the body is not one: an HTML page of a proxy) and its <c>errors</c> that name a field.</summary>
+    // An answer of another shape (a proxy's) must not raise an error of its own: a write would lose its key.
+    private static string? Text(JToken? token) => token is JValue value ? (string?)value : null;
+
+    /// <summary>The problem of the body (null when the body is not one: an HTML page of a proxy), with its <c>errors</c>, and those of them that name a field.</summary>
     private static Problem? ParseProblem(string? body, out IReadOnlyList<FieldError> fieldErrors)
     {
         fieldErrors = Array.Empty<FieldError>();
@@ -241,29 +263,55 @@ public class TradersPostApiException : TradersPostException
             return null;
         }
 
+        // A code that is no text is none: the model would read a number as one, and a 409 without a code is of unknown outcome.
+        if (json["code"] is not { Type: JTokenType.String })
+        {
+            json.Remove("code");
+        }
+
         var errors = new List<FieldError>();
+        var entries = new List<ProblemError>();
 
         if (json["errors"] is JArray list)
         {
             foreach (var item in list)
             {
-                if (item is JObject entry && entry["field"] != null && entry["message"] != null)
+                if (item is not JObject entry)
                 {
-                    errors.Add(new FieldError((string?)entry["field"] ?? string.Empty, (string?)entry["message"] ?? string.Empty));
+                    continue;
+                }
+
+                if (entry["field"] != null && entry["message"] != null)
+                {
+                    var field = new FieldError(Text(entry["field"]) ?? string.Empty, Text(entry["message"]) ?? string.Empty);
+                    errors.Add(field);
+                    entries.Add(new ProblemError(field));
+                }
+                else if (entry["code"] != null)
+                {
+                    entries.Add(new ProblemError(new SignalError(Text(entry["code"]) ?? string.Empty, Text(entry["title"]), Text(entry["description"]))));
                 }
             }
         }
 
         fieldErrors = errors;
 
-        // The errors of a problem are one of two shapes, which the generated model reads as a union that may not match: the rest of the problem is kept when it does not.
-        json.Remove("errors");
+        // The errors of a problem are one of two shapes (a field of the request, or a mistake of a signal payload). The generated model reads them as a union
+        // that refuses any field it does not know, so they are read above and the rest of the problem by the model.
+        var hasErrors = json.Remove("errors");
 
         try
         {
-            return json.ToObject<Problem>();
+            var problem = json.ToObject<Problem>();
+
+            if (problem != null && hasErrors)
+            {
+                problem.Errors = entries;
+            }
+
+            return problem;
         }
-        catch (JsonException)
+        catch (Exception exception) when (exception is JsonException or ArgumentException or FormatException or OverflowException or InvalidCastException)
         {
             return null;
         }
@@ -323,7 +371,7 @@ public class TradersPostNotFoundException : TradersPostApiException
     }
 }
 
-/// <summary>409: the call conflicts with the state of the resource, or its <c>Idempotency-Key</c> is in use.</summary>
+/// <summary>409: the call conflicts with the state of the resource, or its <c>Idempotency-Key</c> is in use. A write answered with <c>idempotency_in_progress</c>, or with no code that can be read, is of unknown outcome (<see cref="TradersPostException.OutcomeUnknown"/>).</summary>
 public class TradersPostConflictException : TradersPostApiException
 {
     /// <summary>A conflict.</summary>
@@ -357,7 +405,7 @@ public class TradersPostRateLimitException : TradersPostApiException
     }
 }
 
-/// <summary>5xx: the API failed. <see cref="TradersPostException.Retryable"/> depends on the call: a read after a 502, 503 or 504, a write only after a 503 that says when to come back.</summary>
+/// <summary>5xx: the API failed. <see cref="TradersPostException.Retryable"/> depends on the call: a read after a 502, 503 or 504, a write only after a 503 that says when to come back, and an order or position write never: any 5xx leaves its outcome unknown.</summary>
 public class TradersPostServerException : TradersPostApiException
 {
     /// <summary>A failure of the API.</summary>
@@ -367,7 +415,7 @@ public class TradersPostServerException : TradersPostApiException
     }
 }
 
-/// <summary>There was no answer: the connection failed, was reset or timed out. A write may or may not have reached the API (<see cref="TradersPostException.Retryable"/> is false for it, except a connection that was never made); sending it again with the same <c>Idempotency-Key</c> (<see cref="TradersPostException.IdempotencyKey"/>) is safe, with a new one it is a new call.</summary>
+/// <summary>There was no answer: the connection failed, was reset or timed out. A write may or may not have reached the API (<see cref="TradersPostException.Retryable"/> is false for it, except a connection the SDK's own client never made); sending it again with the same <c>Idempotency-Key</c> (<see cref="TradersPostException.IdempotencyKey"/>) is safe, with a new one it is a new call. Two cases did get an answer: one that could not be unpacked or whose character set is unknown, and a <see cref="TradersPostRequestOptions.OnResponse"/> callback that throws on a write ends in one, with that as the <see cref="Exception.InnerException"/>.</summary>
 public class TradersPostConnectionException : TradersPostException
 {
     /// <summary>A call that got no answer.</summary>
@@ -375,6 +423,9 @@ public class TradersPostConnectionException : TradersPostException
         : base(message, innerException)
     {
     }
+
+    /// <summary>The id of the request of the answer a throwing <see cref="TradersPostRequestOptions.OnResponse"/> callback was told of; null when there was no answer or it named none.</summary>
+    public string? RequestId { get; internal set; }
 
 }
 

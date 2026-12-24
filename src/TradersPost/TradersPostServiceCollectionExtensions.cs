@@ -14,12 +14,15 @@ public static class TradersPostServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddTradersPost(this IServiceCollection services, Action<TradersPostClientOptions>? configure = null)
     {
+        Callbacks.Synchronous(configure, nameof(configure));
+
         return AddTradersPost(services, configure == null ? null : (_, options) => configure(options));
     }
 
     /// <summary>
     /// Registers one <see cref="ITradersPostClient"/> for the whole application, with the options set by <paramref name="configure"/> from the services:
-    /// <c>(services, options) =&gt; options.HttpClient = services.GetRequiredService&lt;IHttpClientFactory&gt;().CreateClient("traderspost")</c>.
+    /// <c>(services, options) =&gt; options.HttpClient = services.GetRequiredService&lt;IHttpClientFactory&gt;().CreateClient("traderspost")</c> (register that client with a primary handler
+    /// whose <c>AllowAutoRedirect</c> is false).
     /// </summary>
     public static IServiceCollection AddTradersPost(this IServiceCollection services, Action<IServiceProvider, TradersPostClientOptions>? configure)
     {
@@ -27,6 +30,8 @@ public static class TradersPostServiceCollectionExtensions
         {
             throw new TradersPostInvalidArgumentException("The service collection is required.", nameof(services));
         }
+
+        Callbacks.Synchronous(configure, nameof(configure));
 
         return services.AddSingleton<ITradersPostClient>(provider =>
         {

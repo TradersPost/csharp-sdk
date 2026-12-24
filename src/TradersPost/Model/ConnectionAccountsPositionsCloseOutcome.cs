@@ -164,7 +164,7 @@ namespace TradersPost.Model
             catch (Exception exception)
             {
                 // deserialization failed, try the next one
-                System.Diagnostics.Debug.WriteLine(string.Format("Failed to deserialize `{0}` into ConnectionAccountsPositionsClosePreviewed: {1}", jsonString, exception.ToString()));
+                _ = exception;
             }
 
             try
@@ -184,16 +184,16 @@ namespace TradersPost.Model
             catch (Exception exception)
             {
                 // deserialization failed, try the next one
-                System.Diagnostics.Debug.WriteLine(string.Format("Failed to deserialize `{0}` into ConnectionAccountsPositionsCloseWritten: {1}", jsonString, exception.ToString()));
+                _ = exception;
             }
 
             if (match == 0)
             {
-                throw new InvalidDataException("The JSON string `" + jsonString + "` cannot be deserialized into any schema defined.");
+                throw new InvalidDataException("The JSON cannot be deserialized into any schema defined.");
             }
             else if (match > 1)
             {
-                throw new InvalidDataException("The JSON string `" + jsonString + "` incorrectly matches more than one schema (should be exactly one match): " + String.Join(",", matchedTypes));
+                throw new InvalidDataException("The JSON incorrectly matches more than one schema (should be exactly one match): " + String.Join(",", matchedTypes));
             }
 
             // deserialization is considered successful at this point if no exception has been thrown.

@@ -29,7 +29,7 @@ public class BrokersResource : IBrokersResource
             throw new TradersPostInvalidArgumentException("The argument id is required.", nameof(id));
         }
 
-        return CallScope.Run(options, () => this.api.GetBrokerAsync(id, cancellationToken));
+        return CallScope.Run(options, () => this.api.GetBrokerAsync(Ids.Segment(id, nameof(id)), cancellationToken));
     }
 
     /// <inheritdoc/>
@@ -40,7 +40,7 @@ public class BrokersResource : IBrokersResource
             throw new TradersPostInvalidArgumentException("The argument id is required.", nameof(id));
         }
 
-        var response = await CallScope.Run(options, () => this.api.GetBrokerWithHttpInfoAsync(id, cancellationToken)).ConfigureAwait(false);
+        var response = await CallScope.Run(options, () => this.api.GetBrokerWithHttpInfoAsync(Ids.Segment(id, nameof(id)), cancellationToken)).ConfigureAwait(false);
 
         return new TradersPostResponse<Broker>(response.Data, response);
     }
@@ -53,7 +53,7 @@ public class BrokersResource : IBrokersResource
             throw new TradersPostInvalidArgumentException("The argument id is required.", nameof(id));
         }
 
-        return CallScope.Run(options, () => this.api.GetBrokerCapabilitiesAsync(id, assetClass, cancellationToken));
+        return CallScope.Run(options, () => this.api.GetBrokerCapabilitiesAsync(Ids.Segment(id, nameof(id)), assetClass, cancellationToken));
     }
 
     /// <inheritdoc/>
@@ -64,7 +64,7 @@ public class BrokersResource : IBrokersResource
             throw new TradersPostInvalidArgumentException("The argument id is required.", nameof(id));
         }
 
-        var response = await CallScope.Run(options, () => this.api.GetBrokerCapabilitiesWithHttpInfoAsync(id, assetClass, cancellationToken)).ConfigureAwait(false);
+        var response = await CallScope.Run(options, () => this.api.GetBrokerCapabilitiesWithHttpInfoAsync(Ids.Segment(id, nameof(id)), assetClass, cancellationToken)).ConfigureAwait(false);
 
         return new TradersPostResponse<BrokerCapabilities>(response.Data, response);
     }

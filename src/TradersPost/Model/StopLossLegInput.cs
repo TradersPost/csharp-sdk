@@ -39,15 +39,55 @@ namespace TradersPost.Model
         /// stop (market once &#x60;stop_price&#x60; trades; needs &#x60;stop_price&#x60;), stop_limit (needs &#x60;stop_price&#x60; and &#x60;limit_price&#x60;) or trailing_stop (needs &#x60;trail_type&#x60; with &#x60;trail_amount&#x60; or &#x60;trail_percent&#x60;, and a broker that supports trailing stop legs). Read from the values when left out.
         /// </summary>
         /// <value>stop (market once &#x60;stop_price&#x60; trades; needs &#x60;stop_price&#x60;), stop_limit (needs &#x60;stop_price&#x60; and &#x60;limit_price&#x60;) or trailing_stop (needs &#x60;trail_type&#x60; with &#x60;trail_amount&#x60; or &#x60;trail_percent&#x60;, and a broker that supports trailing stop legs). Read from the values when left out.</value>
-        [DataMember(Name = "type", EmitDefaultValue = false)]
-        public StopLossOrderType? Type { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "type", EmitDefaultValue = true)]
+        public StopLossOrderType? Type
+        {
+            get { return this._Type; }
+            set
+            {
+                this._Type = value;
+                this._flagType = true;
+            }
+        }
+
+        private StopLossOrderType? _Type;
+
+        private bool _flagType;
+
+        /// <summary>Whether Type was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeType()
+        {
+            return this._flagType;
+        }
 
         /// <summary>
         /// How a trailing_stop stop loss trails: amount (&#x60;trail_amount&#x60;) or percent (&#x60;trail_percent&#x60;).
         /// </summary>
         /// <value>How a trailing_stop stop loss trails: amount (&#x60;trail_amount&#x60;) or percent (&#x60;trail_percent&#x60;).</value>
-        [DataMember(Name = "trail_type", EmitDefaultValue = false)]
-        public AmountOrPercent? TrailType { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "trail_type", EmitDefaultValue = true)]
+        public AmountOrPercent? TrailType
+        {
+            get { return this._TrailType; }
+            set
+            {
+                this._TrailType = value;
+                this._flagTrailType = true;
+            }
+        }
+
+        private AmountOrPercent? _TrailType;
+
+        private bool _flagTrailType;
+
+        /// <summary>Whether TrailType was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeTrailType()
+        {
+            return this._flagTrailType;
+        }
         /// <summary>
         /// Initializes a new instance of the <see cref="StopLossLegInput" /> class.
         /// </summary>
@@ -173,7 +213,7 @@ namespace TradersPost.Model
         /// <returns>String presentation of the object</returns>
         public override string ToString()
         {
-            return Newtonsoft.Json.JsonConvert.SerializeObject(this);
+            return TradersPost.ModelText.Of(this);
         }
 
         /// <summary>

@@ -39,8 +39,28 @@ namespace TradersPost.Model
         /// Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.
         /// </summary>
         /// <value>Only needed when the symbol alone is ambiguous: which kind of product the symbol is. us_equity (US stocks and ETFs), option (stock options), index_options (index options such as SPX), futures, crypto, crypto_futures or forex. Left out, it is read from the format of the symbol.</value>
-        [DataMember(Name = "asset_class", EmitDefaultValue = false)]
-        public AssetClass? AssetClass { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "asset_class", EmitDefaultValue = true)]
+        public AssetClass? AssetClass
+        {
+            get { return this._AssetClass; }
+            set
+            {
+                this._AssetClass = value;
+                this._flagAssetClass = true;
+            }
+        }
+
+        private AssetClass? _AssetClass;
+
+        private bool _flagAssetClass;
+
+        /// <summary>Whether AssetClass was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeAssetClass()
+        {
+            return this._flagAssetClass;
+        }
 
         /// <summary>
         /// buy or sell. A sell larger than the open long position swaps sides (it closes the position and opens a short), and a sell with no position opens a short where the broker allows shorting; the preview warns about a swap.
@@ -60,29 +80,109 @@ namespace TradersPost.Model
         /// How a trailing_stop order trails: amount (a fixed dollar distance, &#x60;trail_amount&#x60;) or percent (&#x60;trail_percent&#x60;). Only for a trailing_stop order; read from whichever of &#x60;trail_amount&#x60; and &#x60;trail_percent&#x60; is sent when left out.
         /// </summary>
         /// <value>How a trailing_stop order trails: amount (a fixed dollar distance, &#x60;trail_amount&#x60;) or percent (&#x60;trail_percent&#x60;). Only for a trailing_stop order; read from whichever of &#x60;trail_amount&#x60; and &#x60;trail_percent&#x60; is sent when left out.</value>
-        [DataMember(Name = "trail_type", EmitDefaultValue = false)]
-        public AmountOrPercent? TrailType { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "trail_type", EmitDefaultValue = true)]
+        public AmountOrPercent? TrailType
+        {
+            get { return this._TrailType; }
+            set
+            {
+                this._TrailType = value;
+                this._flagTrailType = true;
+            }
+        }
+
+        private AmountOrPercent? _TrailType;
+
+        private bool _flagTrailType;
+
+        /// <summary>Whether TrailType was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeTrailType()
+        {
+            return this._flagTrailType;
+        }
 
         /// <summary>
         /// How long the order works: day (until the close), gtc (good until canceled), opg (on the open), cls (on the close), ioc (immediate or cancel) or fok (fill or kill). Only the values the broker supports for the asset class are accepted (&#x60;time_in_forces&#x60; of the broker capabilities); left out, the broker default for the asset class.
         /// </summary>
         /// <value>How long the order works: day (until the close), gtc (good until canceled), opg (on the open), cls (on the close), ioc (immediate or cancel) or fok (fill or kill). Only the values the broker supports for the asset class are accepted (&#x60;time_in_forces&#x60; of the broker capabilities); left out, the broker default for the asset class.</value>
-        [DataMember(Name = "time_in_force", EmitDefaultValue = false)]
-        public TimeInForceInput? TimeInForce { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "time_in_force", EmitDefaultValue = true)]
+        public TimeInForceInput? TimeInForce
+        {
+            get { return this._TimeInForce; }
+            set
+            {
+                this._TimeInForce = value;
+                this._flagTimeInForce = true;
+            }
+        }
+
+        private TimeInForceInput? _TimeInForce;
+
+        private bool _flagTimeInForce;
+
+        /// <summary>Whether TimeInForce was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeTimeInForce()
+        {
+            return this._flagTimeInForce;
+        }
 
         /// <summary>
         /// simple (one order, no legs), bracket (the entry plus both a &#x60;take_profit&#x60; and a &#x60;stop_loss&#x60; that cancel each other) or oto (the entry plus one exit leg, &#x60;take_profit&#x60; or &#x60;stop_loss&#x60;). Inferred from the legs when left out. Only the classes the broker lists in &#x60;order_classes&#x60; for the asset class are accepted.
         /// </summary>
         /// <value>simple (one order, no legs), bracket (the entry plus both a &#x60;take_profit&#x60; and a &#x60;stop_loss&#x60; that cancel each other) or oto (the entry plus one exit leg, &#x60;take_profit&#x60; or &#x60;stop_loss&#x60;). Inferred from the legs when left out. Only the classes the broker lists in &#x60;order_classes&#x60; for the asset class are accepted.</value>
-        [DataMember(Name = "order_class", EmitDefaultValue = false)]
-        public OrderClassInput? OrderClass { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "order_class", EmitDefaultValue = true)]
+        public OrderClassInput? OrderClass
+        {
+            get { return this._OrderClass; }
+            set
+            {
+                this._OrderClass = value;
+                this._flagOrderClass = true;
+            }
+        }
+
+        private OrderClassInput? _OrderClass;
+
+        private bool _flagOrderClass;
+
+        /// <summary>Whether OrderClass was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeOrderClass()
+        {
+            return this._flagOrderClass;
+        }
 
         /// <summary>
         /// Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.
         /// </summary>
         /// <value>Which side of the connection account to use: &#x60;paper&#x60; or &#x60;live&#x60;. Only needed for a legacy connection that has both a paper and a live account, where it is never defaulted. Otherwise leave it out.</value>
-        [DataMember(Name = "mode", EmitDefaultValue = false)]
-        public TradingMode? Mode { get; set; }
+        // A nullable enum that is optional is sent when it was set, null included, as the other nullable properties are.
+        [DataMember(Name = "mode", EmitDefaultValue = true)]
+        public TradingMode? Mode
+        {
+            get { return this._Mode; }
+            set
+            {
+                this._Mode = value;
+                this._flagMode = true;
+            }
+        }
+
+        private TradingMode? _Mode;
+
+        private bool _flagMode;
+
+        /// <summary>Whether Mode was set (null included), so it is sent.</summary>
+        /// <returns>true when it was set</returns>
+        public bool ShouldSerializeMode()
+        {
+            return this._flagMode;
+        }
         /// <summary>
         /// Initializes a new instance of the <see cref="CreateOrderInput" /> class.
         /// </summary>
@@ -346,7 +446,7 @@ namespace TradersPost.Model
         /// <returns>String presentation of the object</returns>
         public override string ToString()
         {
-            return Newtonsoft.Json.JsonConvert.SerializeObject(this);
+            return TradersPost.ModelText.Of(this);
         }
 
         /// <summary>

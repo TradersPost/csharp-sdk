@@ -3,6 +3,8 @@
 using System;
 using System.Buffers;
 using System.IO;
+using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Net.WebSockets;
 using System.Text;
@@ -38,7 +40,16 @@ public interface IStreamSocket : IAsyncDisposable
     void Abort();
 }
 
-/// <summary>An <see cref="IStreamSocket"/> over <see cref="ClientWebSocket"/>: no dependency beyond the platform.</summary>
+/// <summary>A refused upgrade with what the answer asked for, which <see cref="HttpRequestException"/> has no place for.</summary>
+internal sealed class HandshakeRefusedException : HttpRequestException
+{
+    internal HandshakeRefusedException(string message, Exception inner, HttpStatusCode status, TimeSpan? retryAfter)
+        : base(message, inner, status) => this.RetryAfter = retryAfter;
+
+    internal TimeSpan? RetryAfter { get; }
+}
+
+/// <summary>An <see cref="IStreamSocket"/> over <see cref="ClientWebSocket"/>: no dependency beyond the platform. A message over 1 MiB closes the connection with 1009, which the stream reconnects from.</summary>
 public sealed class ClientWebSocketAdapter : IStreamSocket
 {
     private const int FrameSize = 16 * 1024;
@@ -46,6 +57,9 @@ public sealed class ClientWebSocketAdapter : IStreamSocket
     // A snapshot of thousands of orders arrives in many frames, a quote in one. The stream reads one message at a time, so one buffer serves every message of the socket; the
     // spill that joins the frames of a long message is kept for the next long one unless it grew large.
     private const int KeepSpill = 256 * 1024;
+
+    // The gateway splits a snapshot into messages of about 16 KiB, so nothing it sends comes near this: without a limit one message could fill the memory.
+    private const int MaxMessage = 1 << 20;
 
     private readonly ClientWebSocket socket = new ClientWebSocket();
     private readonly byte[] buffer = new byte[FrameSize];
@@ -55,7 +69,7 @@ public sealed class ClientWebSocketAdapter : IStreamSocket
     /// <param name="configure">Sets up the <see cref="ClientWebSocketOptions"/> (a proxy, client certificates, <c>RemoteCertificateValidationCallback</c>) before the subprotocol and the ticket are added.</param>
     public ClientWebSocketAdapter(Action<ClientWebSocketOptions>? configure = null)
     {
-        configure?.Invoke(this.socket.Options);
+        Callbacks.Synchronous(configure, nameof(configure))?.Invoke(this.socket.Options);
     }
 
     /// <inheritdoc/>
@@ -63,6 +77,8 @@ public sealed class ClientWebSocketAdapter : IStreamSocket
     {
         this.socket.Options.AddSubProtocol(subprotocol);
         this.socket.Options.SetRequestHeader("Authorization", "Bearer " + ticket);
+        // Without this a refused upgrade reports no status and no headers, and looks like a network failure.
+        this.socket.Options.CollectHttpResponseDetails = true;
 
         try
         {
@@ -71,7 +87,9 @@ public sealed class ClientWebSocketAdapter : IStreamSocket
         catch (WebSocketException exception) when ((int)this.socket.HttpStatusCode >= 400)
         {
             // The gateway refused the upgrade with an HTTP answer: the stream decides from its status whether a retry can help.
-            throw new HttpRequestException("The gateway refused the connection with HTTP " + (int)this.socket.HttpStatusCode + ".", exception, this.socket.HttpStatusCode);
+            var retryAfter = this.socket.HttpResponseHeaders?.FirstOrDefault(header => string.Equals(header.Key, "Retry-After", StringComparison.OrdinalIgnoreCase)).Value?.FirstOrDefault();
+
+            throw new HandshakeRefusedException("The gateway refused the connection with HTTP " + (int)this.socket.HttpStatusCode + ".", exception, this.socket.HttpStatusCode, TradersPostApiException.ParseRetryAfter(retryAfter));
         }
 
         if (!string.Equals(this.socket.SubProtocol, subprotocol, StringComparison.Ordinal))
@@ -119,6 +137,14 @@ public sealed class ClientWebSocketAdapter : IStreamSocket
                     return new StreamFrame(null, code);
                 }
 
+                if ((this.spill?.Length ?? 0) + result.Count > MaxMessage)
+                {
+                    this.spill = null;
+                    await this.CloseTooBigAsync().ConfigureAwait(false);
+
+                    return new StreamFrame(null, (int)WebSocketCloseStatus.MessageTooBig);
+                }
+
                 if (result.EndOfMessage && this.spill is not { Length: > 0 })
                 {
                     // The usual case: the whole message came in one frame, so it is read from the buffer the socket reuses, without a copy.
@@ -142,6 +168,19 @@ public sealed class ClientWebSocketAdapter : IStreamSocket
             this.spill = null;
 
             return new StreamFrame(null, 1006);
+        }
+    }
+
+    private async ValueTask CloseTooBigAsync()
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+
+        try
+        {
+            await this.socket.CloseOutputAsync(WebSocketCloseStatus.MessageTooBig, "message too big", timeout.Token).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is WebSocketException or ObjectDisposedException or OperationCanceledException or InvalidOperationException)
+        {
         }
     }
 

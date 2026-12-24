@@ -25,7 +25,9 @@ public class AuthorizationRequest
     /// <summary>To be compared with the <c>state</c> of the redirect (<see cref="OAuthClient.ParseCallback"/> does).</summary>
     public string State { get; }
 
-    /// <summary>The secret half of the PKCE pair; <see cref="OAuthClient.ExchangeAsync"/> sends it.</summary>
+    /// <summary>The secret half of the PKCE pair; <see cref="OAuthClient.ExchangeAsync"/> sends it. It is left out of JSON of this object: keep it on its own.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    [Newtonsoft.Json.JsonIgnore]
     public string CodeVerifier { get; }
 
     /// <summary>Hides the verifier.</summary>
