@@ -83,6 +83,11 @@ public sealed class OAuthClient : IDisposable
 
         RequireSecure(this.baseUrl, "The base URL of the OAuth helpers");
 
+        if (this.baseUrl.Contains('?') || this.baseUrl.Contains('#'))
+        {
+            throw new TradersPostConfigurationException("The base URL of the OAuth helpers takes no query and no fragment: the paths of the endpoints are added to it.");
+        }
+
         this.clientId = options.ClientId ?? string.Empty;
         this.clientSecret = string.IsNullOrEmpty(options.ClientSecret) ? null : options.ClientSecret;
         this.clientAuth = options.ClientAuth ?? (this.clientSecret != null ? ClientAuthMethod.ClientSecretPost : ClientAuthMethod.None);
@@ -400,6 +405,7 @@ public sealed class OAuthClient : IDisposable
     }
 
     /// <summary>Trades the code for tokens. A code works once: using it again is an <c>invalid_grant</c> that also revokes what it issued.</summary>
+    /// <remarks>After a cancellation, a timeout, a connection error or an answer that cannot be used (a 5xx of a proxy, no JSON, too large) the code counts as spent: do not send it again; the person signs in again.</remarks>
     /// <param name="code">The code of <see cref="ParseCallback"/>.</param>
     /// <param name="redirectUri">The one of the authorization request, exactly.</param>
     /// <param name="codeVerifier">The <see cref="AuthorizationRequest.CodeVerifier"/> of the request.</param>
@@ -440,16 +446,22 @@ public sealed class OAuthClient : IDisposable
     }
 
     /// <summary>Renews the access token. The refresh token rotates: store the one in the result. A server that answers none keeps the old one valid, so the result carries it.</summary>
+    /// <remarks>After a cancellation, a timeout, a connection error or an answer that cannot be used (a 5xx of a proxy, no JSON, too large) the refresh token counts as spent: do not send it again; the person signs in again.</remarks>
     /// <param name="refreshToken">The refresh token of the grant.</param>
     /// <param name="scopes">Asks for fewer scopes than the grant has; the new access token carries only those. A scope the grant never had is an <c>invalid_scope</c>.</param>
     /// <param name="resource">Optional (RFC 8707).</param>
-    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <param name="cancellationToken">Stops the call before anything is sent. Once sent, it does not: the server may already have spent the old refresh token, so the answer is read (within the timeout) and returned. To stop waiting sooner, keep the task and await <c>task.WaitAsync(cancellationToken)</c>.</param>
     /// <returns>The renewed tokens.</returns>
     public Task<TokenSet> RefreshAsync(string refreshToken, IEnumerable<Scope>? scopes = null, string? resource = null, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrEmpty(refreshToken))
         {
             throw new TradersPostInvalidArgumentException("A refresh needs the refresh token.", nameof(refreshToken));
+        }
+
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return Task.FromCanceled<TokenSet>(cancellationToken);
         }
 
         var form = new List<KeyValuePair<string, string>>
@@ -470,7 +482,8 @@ public sealed class OAuthClient : IDisposable
             form.Add(new KeyValuePair<string, string>("resource", resource!));
         }
 
-        return this.TokenAsync(form, refreshToken, cancellationToken);
+        // The refresh token rotates: an answer that is not read loses the new one.
+        return this.TokenAsync(form, refreshToken, CancellationToken.None);
     }
 
     /// <summary>Releases the <see cref="HttpClient"/> the helpers made (one of your own is left alone).</summary>
@@ -730,7 +743,7 @@ public sealed class OAuthClient : IDisposable
         {
             throw new TradersPostTimeoutException("The OAuth request to " + host + " did not finish in time.", exception);
         }
-        catch (Exception exception) when (exception is HttpRequestException || exception is IOException)
+        catch (Exception exception) when (exception is HttpRequestException or IOException or InvalidDataException or InvalidOperationException)
         {
             throw new TradersPostConnectionException("The OAuth request to " + host + " failed: " + exception.Message, exception);
         }
@@ -794,6 +807,21 @@ public sealed class OAuthClient : IDisposable
         return null;
     }
 
+    // An object that was cut anywhere does not parse.
+    private static bool IsWhole(MemoryStream body)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(body.ToArray());
+
+            return document.RootElement.ValueKind == JsonValueKind.Object;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
     // Reads at most the limit; a longer answer is reported, not truncated into something that could parse.
     private static async Task<(byte[] Body, bool TooLarge)> ReadBodyAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {
@@ -803,7 +831,17 @@ public sealed class OAuthClient : IDisposable
 
         while (true)
         {
-            var read = await stream.ReadAsync(buffer.AsMemory(0, buffer.Length), cancellationToken).ConfigureAwait(false);
+            int read;
+
+            try
+            {
+                read = await stream.ReadAsync(buffer.AsMemory(0, buffer.Length), cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception exception) when (response.IsSuccessStatusCode && (exception is HttpRequestException or IOException or OperationCanceledException) && IsWhole(collected))
+            {
+                // The answer was whole before the connection broke: the server has spent the old token, so the new ones are not thrown away.
+                return (collected.ToArray(), false);
+            }
 
             if (read == 0)
             {

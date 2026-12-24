@@ -11,7 +11,9 @@ public class RegisteredClient
     /// <summary>The id of the app.</summary>
     public string ClientId { get; init; } = string.Empty;
 
-    /// <summary>The secret of a confidential app, empty for a public one.</summary>
+    /// <summary>The secret of a confidential app, empty for a public one. Left out when the registration is turned into JSON.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    [Newtonsoft.Json.JsonIgnore]
     public string ClientSecret { get; init; } = string.Empty;
 
     /// <summary>When the id was issued, in seconds since 1970 (0 when the server did not say).</summary>

@@ -14,7 +14,9 @@ public class OAuthOptions
     /// <summary>The app: a registered id, or the https address of its client metadata document.</summary>
     public string? ClientId { get; set; }
 
-    /// <summary>The secret of a confidential app, null for a public one. Keep it out of source control. <see cref="ToString"/> hides it.</summary>
+    /// <summary>The secret of a confidential app, null for a public one. Keep it out of source control. <see cref="ToString"/> hides it, and JSON of the options writes null for it.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(SecretSystemTextJsonConverter))]
+    [Newtonsoft.Json.JsonConverter(typeof(SecretNewtonsoftConverter))]
     public string? ClientSecret { get; set; }
 
     /// <summary>How the secret is sent. The default is <see cref="ClientAuthMethod.ClientSecretPost"/> when there is a secret, else <see cref="ClientAuthMethod.None"/>.</summary>

@@ -35,7 +35,7 @@ public static class TradersPostTls
             throw new TradersPostConfigurationException("The file has no certificate: " + pemFile);
         }
 
-        return (_, certificate, _, errors) =>
+        return (_, certificate, presented, errors) =>
         {
             if (errors == SslPolicyErrors.None)
             {
@@ -52,6 +52,12 @@ public static class TradersPostTls
             chain.ChainPolicy.TrustMode = X509ChainTrustMode.CustomRootTrust;
             chain.ChainPolicy.CustomTrustStore.AddRange(roots);
             chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck;
+
+            // The intermediates the server sent: they complete the chain, and only the authorities of the file are trusted as its end.
+            if (presented != null)
+            {
+                chain.ChainPolicy.ExtraStore.AddRange(presented.ChainPolicy.ExtraStore);
+            }
 
             return chain.Build(new X509Certificate2(certificate));
         };

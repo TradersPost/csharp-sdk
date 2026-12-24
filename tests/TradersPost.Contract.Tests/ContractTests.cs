@@ -337,6 +337,313 @@ public class ContractTests
         Assert.Equal("enable-1", handler.Requests[^1].Headers["Idempotency-Key"]);
     }
 
+    [Theory]
+    [InlineData("signal-1\r\nX-Injected: 1")]
+    [InlineData("se\u00f1al-1")]
+    public async Task AnIdempotencyKeyOrAHeaderValueThatCannotBeAHeaderIsRefusedBeforeAnythingIsSent(string value)
+    {
+        var handler = new StubHandler(request => Json(HttpStatusCode.OK, Fixture("GET /v1/account")));
+        using var client = new TradersPostClient(new TradersPostClientOptions { Token = "t", HttpClient = new HttpClient(handler) });
+        var header = new TradersPostRequestOptions();
+        header.Headers["X-Trace"] = value;
+
+        foreach (var call in new Func<Task>[]
+        {
+            () => client.Strategies.EnableAsync(StrategyId, idempotencyKey: value),
+            () => client.Strategies.EnableAsync(StrategyId, options: new TradersPostRequestOptions { IdempotencyKey = value }),
+            () => client.Account.GetAsync(options: header),
+        })
+        {
+            var refused = await Assert.ThrowsAsync<TradersPostInvalidArgumentException>(call);
+            Assert.DoesNotContain(value, refused.Message);
+        }
+
+        Assert.Empty(handler.Requests);
+    }
+
+    [Theory]
+    [InlineData("t", "my\u2019app/1.0")]
+    [InlineData("t", "app/1.0\r\nX-Injected: 1")]
+    [InlineData("tok\u2019en", null)]
+    [InlineData("tok\r\nen", null)]
+    public void ATokenOrAUserAgentSuffixThatCannotBeAHeaderIsRefusedWhenTheClientIsBuilt(string token, string? suffix)
+    {
+        var refused = Assert.Throws<TradersPostConfigurationException>(() => new TradersPostClient(new TradersPostClientOptions { Token = token, UserAgentSuffix = suffix }));
+
+        Assert.DoesNotContain(suffix ?? token, refused.Message);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Created, true)]
+    [InlineData(HttpStatusCode.UnprocessableEntity, false)]
+    public async Task AnOnResponseThatThrowsOnAWriteLeavesItsKeyAndWhetherTheOutcomeIsKnown(HttpStatusCode status, bool unknown)
+    {
+        var handler = new StubHandler(request =>
+        {
+            var response = Json(status, "{}");
+            response.Headers.Add("X-Request-Id", "req_9");
+
+            return response;
+        });
+        using var client = new TradersPostClient(new TradersPostClientOptions { Token = "t", HttpClient = new HttpClient(handler) });
+        var thrown = new InvalidOperationException("the log is full");
+
+        var caught = await Assert.ThrowsAsync<TradersPostConnectionException>(() => client.Strategies.EnableAsync(StrategyId, options: new TradersPostRequestOptions { OnResponse = _ => throw thrown }));
+
+        Assert.Same(thrown, caught.InnerException);
+        Assert.Equal(unknown, caught.OutcomeUnknown);
+        Assert.False(caught.Retryable);
+        Assert.Equal("req_9", caught.RequestId);
+        Assert.Equal(handler.Requests[0].Headers["Idempotency-Key"], caught.IdempotencyKey);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AnOnResponseThatThrowsOnAnErrorStatusCarriesTheApiError(bool write)
+    {
+        var handler = new StubHandler(request => Json(HttpStatusCode.UnprocessableEntity, """{"code":"strategy_locked","title":"Locked","detail":"It is locked.","request_id":"req_9","status":422}"""));
+        using var client = new TradersPostClient(new TradersPostClientOptions { Token = "t", HttpClient = new HttpClient(handler) });
+        var options = new TradersPostRequestOptions { OnResponse = _ => throw new InvalidOperationException("the log is full") };
+
+        var caught = await Assert.ThrowsAnyAsync<Exception>(() => write ? client.Strategies.EnableAsync(StrategyId, options: options) : client.Account.GetAsync(options: options));
+
+        Assert.IsType(write ? typeof(TradersPostConnectionException) : typeof(InvalidOperationException), caught);
+        var refusal = Assert.IsAssignableFrom<TradersPostApiException>(caught.Data["TradersPost.ApiError"]);
+        Assert.Equal(422, refusal.Status);
+        Assert.Equal("strategy_locked", refusal.Code);
+        Assert.Equal("req_9", refusal.RequestId);
+        Assert.Equal("It is locked.", refusal.Problem?.Detail);
+        Assert.False(refusal.OutcomeUnknown);
+    }
+
+    [Theory]
+    [InlineData("https://user:s3cr3t@api.example.test")]
+    [InlineData("https://api.example.test?a=b")]
+    [InlineData("https://api.example.test#a")]
+    public void ABaseUrlWithCredentialsAQueryOrAFragmentIsRefusedWithoutShowingIt(string baseUrl)
+    {
+        var refused = Assert.Throws<TradersPostConfigurationException>(() => new TradersPostClient(new TradersPostClientOptions { Token = "t", BaseUrl = baseUrl }));
+
+        Assert.DoesNotContain("s3cr3t", refused.ToString());
+    }
+
+    [Theory]
+    [InlineData("ftp://stream.example.test")]
+    [InlineData("wss://user:s3cr3t@stream.example.test")]
+    [InlineData("not an address")]
+    public void AGatewayUrlThatCannotBeUsedIsRefusedWhenTheClientIsBuilt(string gatewayUrl)
+    {
+        var refused = Assert.Throws<TradersPostConfigurationException>(() => new TradersPostClient(new TradersPostClientOptions { Token = "t", GatewayUrl = gatewayUrl }));
+
+        Assert.DoesNotContain("s3cr3t", refused.ToString());
+    }
+
+    [Theory]
+    [InlineData("X-Bad\r\nName")]
+    [InlineData("")]
+    [InlineData("X-Caf\u00e9")]
+    [InlineData("X Space")]
+    [InlineData("Host")]
+    [InlineData("host")]
+    public async Task AHeaderNameThatCannotBeSentIsRefusedBeforeAnythingIsSent(string name)
+    {
+        var handler = new StubHandler(request => Json(HttpStatusCode.OK, Fixture("GET /v1/account")));
+        using var client = new TradersPostClient(new TradersPostClientOptions { Token = "t", HttpClient = new HttpClient(handler) });
+        var options = new TradersPostRequestOptions();
+        options.Headers[name] = "v";
+
+        await Assert.ThrowsAsync<TradersPostInvalidArgumentException>(() => client.Account.GetAsync(options: options));
+
+        Assert.Empty(handler.Requests);
+    }
+
+    [Theory]
+    [InlineData("api.example.test")]
+    [InlineData("localhost:8080")]
+    [InlineData("/v1")]
+    [InlineData("ftp://api.example.test")]
+    [InlineData("https://")]
+    public void ABaseUrlWithoutAnHttpSchemeAndAHostIsRefused(string baseUrl)
+    {
+        Assert.Throws<TradersPostConfigurationException>(() => new TradersPostClient(new TradersPostClientOptions { Token = "t", BaseUrl = baseUrl }));
+    }
+
+    // A listener that never answers the TLS handshake: the connection is never made, so nothing of the call was sent.
+    [Fact]
+    public async Task AWriteWhoseConnectionNeverOpensIsNotOfUnknownOutcome()
+    {
+        var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+
+        try
+        {
+            var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+            using var client = new TradersPostClient(new TradersPostClientOptions { Token = "t", BaseUrl = "https://127.0.0.1:" + port, Timeout = TimeSpan.FromMilliseconds(500) });
+
+            var error = await Assert.ThrowsAnyAsync<TradersPostConnectionException>(() => client.Strategies.EnableAsync(StrategyId, idempotencyKey: "enable-1"));
+
+            Assert.False(error.OutcomeUnknown, error.Message);
+            Assert.True(error.Retryable);
+        }
+        finally
+        {
+            listener.Stop();
+        }
+    }
+
+    // The call's own timeout ends the connection attempt before the client's connect timeout does.
+    [Fact]
+    public async Task AWriteThatTimesOutBeforeItsConnectionOpensIsNotOfUnknownOutcome()
+    {
+        var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+
+        try
+        {
+            var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+            using var client = new TradersPostClient(new TradersPostClientOptions { Token = "t", BaseUrl = "https://127.0.0.1:" + port });
+            var options = new TradersPostRequestOptions { Timeout = TimeSpan.FromMilliseconds(500) };
+
+            var error = await Assert.ThrowsAsync<TradersPostTimeoutException>(() => client.Strategies.EnableAsync(StrategyId, idempotencyKey: "enable-1", options: options));
+
+            Assert.False(error.OutcomeUnknown, error.Message);
+            Assert.True(error.Retryable);
+        }
+        finally
+        {
+            listener.Stop();
+        }
+    }
+
+    // The request is read and never answered: it may have been applied.
+    [Fact]
+    public async Task AWriteThatIsSentAndNotAnsweredInTimeIsOfUnknownOutcome()
+    {
+        var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+
+        try
+        {
+            var accepted = listener.AcceptTcpClientAsync();
+            var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+            using var client = new TradersPostClient(new TradersPostClientOptions { Token = "t", BaseUrl = "http://127.0.0.1:" + port });
+            var options = new TradersPostRequestOptions { Timeout = TimeSpan.FromSeconds(1) };
+
+            var error = await Assert.ThrowsAsync<TradersPostTimeoutException>(() => client.Strategies.EnableAsync(StrategyId, idempotencyKey: "enable-1", options: options));
+
+            Assert.True(error.OutcomeUnknown, error.Message);
+            (await accepted).Dispose();
+        }
+        finally
+        {
+            listener.Stop();
+        }
+    }
+
+    // The write goes on a reused connection that dies after reading it: it may have been applied, whatever a second attempt would meet.
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public async Task AWriteOnAReusedConnectionThatDiesIsSentOnceAndOfUnknownOutcome(bool refuseAfter, bool ownHttpClient)
+    {
+        var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+        var writes = 0;
+        var account = Fixture("GET /v1/account");
+
+        var server = Task.Run(async () =>
+        {
+            while (true)
+            {
+                using var accepted = await listener.AcceptTcpClientAsync();
+                var stream = accepted.GetStream();
+                var buffer = new byte[16 * 1024];
+
+                while (await stream.ReadAsync(buffer) is var count and > 0)
+                {
+                    if (System.Text.Encoding.ASCII.GetString(buffer, 0, count).StartsWith("GET ", StringComparison.Ordinal))
+                    {
+                        var head = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: " + System.Text.Encoding.UTF8.GetByteCount(account) + "\r\n\r\n";
+                        await stream.WriteAsync(System.Text.Encoding.UTF8.GetBytes(head + account));
+                        continue;
+                    }
+
+                    Interlocked.Increment(ref writes);
+
+                    if (refuseAfter)
+                    {
+                        listener.Stop();
+                    }
+
+                    break;
+                }
+            }
+        });
+
+        try
+        {
+            var options = new TradersPostClientOptions { Token = "t", BaseUrl = "http://127.0.0.1:" + port, Timeout = TimeSpan.FromSeconds(10) };
+
+            if (ownHttpClient)
+            {
+                options.HttpClient = new HttpClient(new SocketsHttpHandler());
+            }
+
+            using var client = new TradersPostClient(options);
+            await client.Account.GetAsync();
+
+            var error = await Assert.ThrowsAnyAsync<TradersPostConnectionException>(() => client.Strategies.EnableAsync(StrategyId, idempotencyKey: "enable-1"));
+
+            Assert.True(error.OutcomeUnknown, error.Message);
+            Assert.Equal(1, writes);
+        }
+        finally
+        {
+            listener.Stop();
+        }
+    }
+
+    // What an HttpClient of the caller's does with a request is not known.
+    [Fact]
+    public async Task AWriteThatTimesOutInTheCallersOwnHttpClientIsOfUnknownOutcome()
+    {
+        var handler = new UnreadHandler();
+        using var client = new TradersPostClient(new TradersPostClientOptions { Token = "t", HttpClient = new HttpClient(handler), Timeout = TimeSpan.FromMilliseconds(100) });
+
+        var error = await Assert.ThrowsAsync<TradersPostTimeoutException>(() => client.Strategies.EnableAsync(StrategyId, idempotencyKey: "enable-1"));
+
+        Assert.True(error.OutcomeUnknown, error.Message);
+    }
+
+    private sealed class UnreadHandler : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            await Task.Delay(TimeSpan.FromSeconds(10), cancellationToken);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        }
+    }
+
+    [Fact]
+    public void TheWebhookAddressAndTheStreamingTicketAreNotPrinted()
+    {
+        var webhook = Newtonsoft.Json.JsonConvert.DeserializeObject<WebhookUrl>("""{"webhook_id":"w1","url":"https://hooks.example/w1/the-password"}""", new Newtonsoft.Json.JsonSerializerSettings { ConstructorHandling = Newtonsoft.Json.ConstructorHandling.AllowNonPublicDefaultConstructor })!;
+        var session = Newtonsoft.Json.JsonConvert.DeserializeObject<StreamingSession>("""{"subprotocol":"traderspost.v1","endpoints":{"market":{"url":"wss://stream.example/market","ticket":"the-ticket","expires_at":"2099-01-02T15:05:05Z"}},"accounts":[],"limits":{"max_connections":2,"max_subscriptions":25,"max_symbols":100,"max_message_bytes":16384}}""", new Newtonsoft.Json.JsonSerializerSettings { ConstructorHandling = Newtonsoft.Json.ConstructorHandling.AllowNonPublicDefaultConstructor })!;
+
+        Assert.Contains("w1", webhook.ToString());
+        Assert.DoesNotContain("the-password", webhook.ToString());
+        foreach (var text in new[] { session.ToString(), session.Endpoints.ToString(), session.Endpoints.Market.ToString() })
+        {
+            Assert.DoesNotContain("the-ticket", text);
+        }
+
+        Assert.Equal("the-ticket", session.Endpoints.Market.Ticket);
+    }
+
     [Fact]
     public async Task AnAttemptThatTakesLongerThanTheTimeoutIsATimeoutException()
     {
@@ -451,6 +758,25 @@ public class ContractTests
         Assert.Contains("holographic", strategy.ToString());
     }
 
+    /// <summary>The API adds fields to an answer without a new version: a write that was done must not read as one that failed.</summary>
+    [Fact]
+    public async Task AFieldAddedToTheAnswerOfAWriteOrAPreviewIsIgnoredAtAnyDepth()
+    {
+        var written = System.Text.Json.Nodes.JsonNode.Parse(Fixture("POST /v1/connection-accounts/{id}/orders"))!;
+        written["added_later"] = 1;
+        written["result"]!["added_later"] = 1;
+        written["result"]!["order"]!["added_later"] = 1;
+        var previewed = """{"dry_run":true,"result":null,"preview":{"would_change":[],"unchanged":[],"not_found":[],"added_later":1},"added_later":1}""";
+        var handler = new StubHandler(request => Json(HttpStatusCode.OK, request.Uri.Contains("dry_run=true") ? previewed : written.ToJsonString()));
+        using var client = this.Stubbed(handler);
+
+        var order = await client.Orders.CreateAsync(StrategyId, new CreateOrderInput(symbol: "AAPL", side: OrderSide.Buy, orderType: OrderType.Market));
+        var preview = await client.Strategies.PreviewEnableAsync(StrategyId);
+
+        Assert.Equal((string?)written["result"]!["order"]!["id"], order.Order.Id);
+        Assert.Empty(preview.WouldChange);
+    }
+
     [Fact]
     public async Task AnAnswerThatCannotBeReadReportsTheStatusTheApiSent()
     {
@@ -462,6 +788,22 @@ public class ContractTests
         Assert.Equal(200, error.Status);
         Assert.Equal("invalid_response", error.Code);
         Assert.False(error.Retryable);
+    }
+
+    /// <summary>A refused signal payload lists its mistakes by code, not by field: they are on the problem.</summary>
+    [Fact]
+    public async Task TheMistakesOfARefusedSignalPayloadAreOnTheProblem()
+    {
+        var handler = new StubHandler(request => Json(HttpStatusCode.UnprocessableEntity, """{"status":422,"title":"x","code":"invalid_payload","errors":[{"code":"invalid-action","title":"Invalid action","description":"The action is not one of the allowed values.","added_later":1},{"field":"ticker","message":"Required."}]}"""));
+        using var client = this.Stubbed(handler);
+
+        var error = await Assert.ThrowsAsync<TradersPostValidationException>(() => client.Strategies.ListAsync());
+
+        var mistake = error.Problem!.Errors![0].GetSignalError();
+        Assert.Equal("invalid-action", mistake.Code);
+        Assert.Equal("Invalid action", mistake.Title);
+        Assert.Equal("ticker", error.Problem.Errors[1].GetFieldError().Field);
+        Assert.Equal("ticker", Assert.Single(error.Errors).Field);
     }
 
     [Fact]
@@ -776,11 +1118,10 @@ public class ContractTests
                 await fromEnvironment.Account.GetAsync();
                 Environment.SetEnvironmentVariable("TRADERSPOST_GATEWAY_URL", "ftp://stream.dev.example.test");
 
-                using var badGateway = TradersPostClient.FromEnvironment();
+                Assert.Throws<TradersPostConfigurationException>(() => TradersPostClient.FromEnvironment()); // the variable reached the client: its scheme is refused
+
                 var streamOptions = new TradersPost.Streaming.StreamOptions();
                 streamOptions.Subscriptions.Add(TradersPost.Streaming.StreamSubscription.Quotes(new[] { "AAPL" }));
-                Assert.Throws<TradersPostConfigurationException>(() => badGateway.OpenStream(streamOptions)); // the variable reached the stream: its scheme is refused
-
                 using var plainClient = new TradersPostClient(new TradersPostClientOptions());
                 await using var ignored = plainClient.OpenStream(streamOptions); // the plain constructor never read it
                 Environment.SetEnvironmentVariable("TRADERSPOST_GATEWAY_URL", "wss://stream.dev.example.test");
@@ -869,10 +1210,10 @@ public class ContractTests
     [InlineData("read", "timeout", true)]
     [InlineData("write", "reset", false)]
     [InlineData("write", "timeout", false)]
-    [InlineData("write", "never-sent", true)]
+    [InlineData("write", "never-sent", false)] // the caller's own client may have repeated it
     [InlineData("order", "reset", false)]
     [InlineData("order", "timeout", false)]
-    [InlineData("order", "never-sent", true)]
+    [InlineData("order", "never-sent", false)]
     public async Task ARepeatAfterNoAnswerIsRetryableOnlyForAReadOrAConnectionThatWasNeverMade(string kind, string failure, bool expected)
     {
         var handler = new StubHandler(async (request, token) =>
@@ -1236,16 +1577,16 @@ public class ContractTests
     }
 
     [Fact]
-    public async Task OnlyTheFiveHeadersTheSdkOwnsAreRefusedAndContentLengthAndHostCannotCorruptTheRequest()
+    public async Task ContentLengthStaysTheHttpStacksAndCannotCorruptTheRequest()
     {
         var handler = new StubHandler(request => Json(HttpStatusCode.OK, Fixture("GET /v1/account")));
         using var client = this.Stubbed(handler);
 
-        await client.Account.GetAsync(options: new TradersPostRequestOptions { Headers = { ["Content-Length"] = "999", ["Host"] = "proxy.example", ["X-Trace"] = "abc" } });
+        await client.Account.GetAsync(options: new TradersPostRequestOptions { Headers = { ["Content-Length"] = "999", ["X-Trace"] = "abc" } });
 
         Assert.Single(handler.Requests);
         Assert.Equal("abc", handler.Requests[0].Headers["X-Trace"]);
-        Assert.StartsWith("https://api.traderspost.io/v1/account", handler.Requests[0].Uri); // the address is not changed by a Host header
+        Assert.StartsWith("https://api.traderspost.io/v1/account", handler.Requests[0].Uri);
     }
 
     [Fact]

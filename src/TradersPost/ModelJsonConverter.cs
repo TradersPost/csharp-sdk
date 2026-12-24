@@ -24,6 +24,10 @@ public sealed class ModelJsonConverter : JsonConverterFactory
         ContractResolver = new DefaultContractResolver { NamingStrategy = new CamelCaseNamingStrategy { OverrideSpecifiedNames = false } },
     };
 
+    // Not what the SDK reads answers with, which ignores nulls: a null an application reads here has to reach the setter, or a PATCH bound from a
+    // request body would leave out the field it was to clear.
+    private static readonly JsonSerializerSettings ReadSettings = new JsonSerializerSettings(Transport.Settings) { NullValueHandling = NullValueHandling.Include };
+
     /// <inheritdoc/>
     public override bool CanConvert(Type typeToConvert) => typeToConvert.Namespace == "TradersPost.Model" && !typeToConvert.IsValueType;
 
@@ -40,7 +44,7 @@ public sealed class ModelJsonConverter : JsonConverterFactory
         {
             using var document = JsonDocument.ParseValue(ref reader);
 
-            return JsonConvert.DeserializeObject<T>(document.RootElement.GetRawText(), Transport.Settings);
+            return JsonConvert.DeserializeObject<T>(document.RootElement.GetRawText(), ReadSettings);
         }
 
         public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)

@@ -116,15 +116,56 @@ public class TlsTests
             var refused = new StreamOptions { GatewayUri = new Uri("wss://localhost:" + server.Port), ConfigureWebSocket = socket => socket.RemoteCertificateValidationCallback = TradersPostTls.TrustCertificateAuthority(otherPem) };
             refused.Subscriptions.Add(StreamSubscription.Quotes(new[] { "AAPL" }));
             await using var refusedStream = untrusting.OpenStream(refused);
-            using var short1 = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+            // Stopped by the report of the first attempt that failed; the time limit only ends a run where none comes.
+            using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            var failed = false;
 
             await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
             {
-                await foreach (var message in refusedStream.ReadAllAsync(short1.Token))
+                await foreach (var message in refusedStream.ReadAllAsync(stop.Token))
                 {
                     Assert.IsNotType<HelloMessage>(message);
+                    if (message is ClosedMessage)
+                    {
+                        failed = true;
+                        stop.Cancel();
+                    }
                 }
             });
+            Assert.True(failed, "no attempt was reported as failed");
+        }
+        finally
+        {
+            File.Delete(pem);
+            File.Delete(otherPem);
+        }
+    }
+
+    [Fact]
+    public async Task AServerThatSendsAnIntermediateCertificateIsTrustedByTheRootAlone()
+    {
+        using var root = Authority("CN=Corporate Root CA");
+        using var intermediate = Intermediate("CN=Corporate Issuing CA", root);
+        using var other = Authority("CN=Other CA");
+        var pem = Path.GetTempFileName();
+        var otherPem = Path.GetTempFileName();
+
+        try
+        {
+            File.WriteAllText(pem, root.ExportCertificatePem());
+            File.WriteAllText(otherPem, other.ExportCertificatePem());
+            await using var server = new TlsServer(intermediate, sendIssuer: true);
+            var baseUrl = "https://localhost:" + server.Port;
+
+            using (var trusting = new TradersPostClient(new TradersPostClientOptions { Token = "t", BaseUrl = baseUrl, CaCertificateFile = pem }))
+            {
+                await Assert.ThrowsAsync<TradersPostNotFoundException>(() => trusting.Account.GetAsync());
+            }
+
+            using (var wrong = new TradersPostClient(new TradersPostClientOptions { Token = "t", BaseUrl = baseUrl, CaCertificateFile = otherPem }))
+            {
+                await Assert.ThrowsAsync<TradersPostConnectionException>(() => wrong.Account.GetAsync());
+            }
         }
         finally
         {
@@ -148,7 +189,9 @@ public class TlsTests
         private readonly CancellationTokenSource stop = new CancellationTokenSource();
         private readonly Task loop;
 
-        public TlsServer(X509Certificate2 authority)
+        private readonly SslStreamCertificateContext context;
+
+        public TlsServer(X509Certificate2 authority, bool sendIssuer = false)
         {
             using var key = RSA.Create(2048);
             var request = new CertificateRequest("CN=localhost", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
@@ -159,6 +202,14 @@ public class TlsTests
             using var signed = request.Create(authority, DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(10), RandomNumberGenerator.GetBytes(8));
             using var withKey = signed.CopyWithPrivateKey(key);
             this.certificate = new X509Certificate2(withKey.Export(X509ContentType.Pfx));
+            var issuers = new X509Certificate2Collection();
+
+            if (sendIssuer)
+            {
+                issuers.Add(new X509Certificate2(authority.RawData));
+            }
+
+            this.context = SslStreamCertificateContext.Create(this.certificate, issuers, offline: true);
 
             this.listener.Start();
             this.Port = ((IPEndPoint)this.listener.LocalEndpoint).Port;
@@ -202,7 +253,7 @@ public class TlsTests
                 try
                 {
                     await using var ssl = new SslStream(client.GetStream());
-                    await ssl.AuthenticateAsServerAsync(this.certificate);
+                    await ssl.AuthenticateAsServerAsync(new SslServerAuthenticationOptions { ServerCertificateContext = this.context });
                     var head = await ReadHeadAsync(ssl);
                     var lines = head.Split("\r\n");
 
@@ -267,6 +318,17 @@ public class TlsTests
         request.CertificateExtensions.Add(new X509BasicConstraintsExtension(true, false, 0, true));
 
         return request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(30));
+    }
+
+    private static X509Certificate2 Intermediate(string name, X509Certificate2 root)
+    {
+        using var key = RSA.Create(2048);
+        var request = new CertificateRequest(name, key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        request.CertificateExtensions.Add(new X509BasicConstraintsExtension(true, false, 0, true));
+        using var signed = request.Create(root, DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(20), RandomNumberGenerator.GetBytes(8));
+        using var withKey = signed.CopyWithPrivateKey(key);
+
+        return new X509Certificate2(withKey.Export(X509ContentType.Pfx));
     }
 
     private static X509Certificate2 Leaf(string name, X509Certificate2 authority)

@@ -30,6 +30,9 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
         ContractResolver = new DefaultContractResolver { NamingStrategy = new CamelCaseNamingStrategy { OverrideSpecifiedNames = false } },
     };
 
+    // Only the SDK's own client is known to send a request once: a caller's may repeat it, so how its last attempt failed says nothing of the earlier ones.
+    private readonly bool ownsConnections;
+
     /// <summary>The key of the write each answer that is a choice of shapes came from: the method that reads the choice is past the transport.</summary>
     internal static readonly ConditionalWeakTable<object, string> WriteKeys = new ConditionalWeakTable<object, string>();
 
@@ -39,8 +42,9 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
 
     private readonly Func<CancellationToken, Task<string>>? tokenProvider;
 
-    internal Transport(IAsynchronousClient inner, bool requireIdempotencyKey = false, Func<CancellationToken, Task<string>>? tokenProvider = null)
+    internal Transport(IAsynchronousClient inner, bool requireIdempotencyKey = false, Func<CancellationToken, Task<string>>? tokenProvider = null, bool ownsConnections = false)
     {
+        this.ownsConnections = ownsConnections;
         this.tokenProvider = tokenProvider;
         this.inner = inner;
         this.requireKey = requireIdempotencyKey;
@@ -94,7 +98,9 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
         // The per-call options of the facade method that started this call (read before the first await, while its scope is current).
         var call = CallScope.Current;
         var preview = write && options.QueryParameters.ContainsKey("dry_run");
+        DropEmptyKey(options);
         configuration = this.Apply(call, write, preview, options, configuration);
+        SendableHeaders(options);
 
         // A preview changes nothing, so it carries no key at all: the API has nothing to make idempotent.
         if (write && !preview && !HasIdempotencyKey(options))
@@ -113,13 +119,43 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
         // Asked before anything is sent: a failure is the caller's to see, and no write is left unknown.
         if (this.tokenProvider != null)
         {
-            var token = await ProvidedAsync(this.tokenProvider, cancellationToken).ConfigureAwait(false);
+            // The wait for the token is part of the call: one deadline for both.
+            var limit = configuration.Timeout;
+            var started = System.Diagnostics.Stopwatch.GetTimestamp();
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
+            if (limit > TimeSpan.Zero)
+            {
+                deadline.CancelAfter(limit);
+            }
+
+            string token;
+
+            try
+            {
+                token = await ProvidedAsync(this.tokenProvider, deadline.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException exception) when (deadline.IsCancellationRequested)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                throw new TradersPostTimeoutException("The token provider did not answer in time: nothing was sent.", exception) { Retryable = true, OutcomeUnknown = false, IdempotencyKey = write ? KeyOf(options) : null };
+            }
+
+            if (limit > TimeSpan.Zero)
+            {
+                var left = limit - System.Diagnostics.Stopwatch.GetElapsedTime(started);
+                configuration = Configuration.MergeConfigurations(configuration, new Configuration { Timeout = left > TimeSpan.FromMilliseconds(1) ? left : TimeSpan.FromMilliseconds(1), BasePath = configuration.BasePath, UserAgent = configuration.UserAgent });
+            }
+
             options.HeaderParameters.Remove("Authorization");
             options.HeaderParameters.Add("Authorization", "Bearer " + token);
         }
-        else
+
+        // A call canceled while its token was fetched is not sent: a provider may answer all the same.
+        if (this.tokenProvider != null)
         {
-            SendableFixedToken(options);
+            cancellationToken.ThrowIfCancellationRequested();
         }
 
         try
@@ -158,7 +194,11 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
 
         try
         {
-            token = await provider(cancellationToken).ConfigureAwait(false);
+            var asked = provider(cancellationToken);
+
+            // One that is given up on still has its exception looked at.
+            _ = asked.ContinueWith(task => _ = task.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+            token = await asked.WaitAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -187,23 +227,32 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
     /// <summary>Whether a token can be a header value. The HTTP stack may quote one it refuses, so such a token is refused first, without showing it.</summary>
     internal static bool Sendable(string token) => token.All(character => character >= 0x20 && character < 0x7f);
 
-    /// <summary>The token the client was given goes out as one read from a file with a line break means it, or not at all.</summary>
-    private static void SendableFixedToken(RequestOptions options)
+    /// <summary>
+    /// The key and the headers of a call may be built from data of others (a signal's text): a line break would add a header, and other characters fail while
+    /// the request is written, which reads as an unknown outcome. So they are refused before anything is sent, without showing them. The token has its own check.
+    /// </summary>
+    private static void SendableHeaders(RequestOptions options)
     {
-        if (!options.HeaderParameters.TryGetValue("Authorization", out var values) || values.FirstOrDefault() is not { } value || !value.StartsWith("Bearer ", StringComparison.Ordinal))
+        foreach (var header in options.HeaderParameters)
         {
-            return;
+            if (!string.Equals(header.Key, "Authorization", StringComparison.OrdinalIgnoreCase) && !header.Value.All(Sendable))
+            {
+                var key = string.Equals(header.Key, IdempotencyKey, StringComparison.OrdinalIgnoreCase);
+
+                throw new TradersPostInvalidArgumentException(
+                    (key ? "The idempotencyKey" : "The header " + header.Key) + " cannot be sent in a header (printable ASCII only): nothing was sent.",
+                    key ? "idempotencyKey" : "Headers");
+            }
         }
+    }
 
-        var token = value.Substring("Bearer ".Length).Trim();
-
-        if (!Sendable(token))
+    /// <summary>An empty key is no key: a write then gets a random one, and nothing is sent for a read or a preview.</summary>
+    private static void DropEmptyKey(RequestOptions options)
+    {
+        if (string.IsNullOrWhiteSpace(KeyOf(options)))
         {
-            throw new TradersPostConfigurationException("The token cannot be sent in a header: nothing was sent.");
+            options.HeaderParameters.Remove(IdempotencyKey);
         }
-
-        options.HeaderParameters.Remove("Authorization");
-        options.HeaderParameters.Add("Authorization", "Bearer " + token);
     }
 
     private static string? KeyOf(RequestOptions options)
@@ -234,7 +283,7 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
             return configuration;
         }
 
-        if (call.IdempotencyKey != null)
+        if (!string.IsNullOrWhiteSpace(call.IdempotencyKey))
         {
             if (!write)
             {
@@ -244,11 +293,6 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
             if (preview)
             {
                 throw new TradersPostInvalidArgumentException("An idempotency key is for a write that changes something: a preview takes none.", nameof(call.IdempotencyKey));
-            }
-
-            if (string.IsNullOrWhiteSpace(call.IdempotencyKey))
-            {
-                throw new TradersPostInvalidArgumentException("The idempotency key is empty.", nameof(call.IdempotencyKey));
             }
 
             if (HasIdempotencyKey(options) && !string.Equals(KeyOf(options), call.IdempotencyKey, StringComparison.Ordinal))
@@ -264,6 +308,12 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
 
         foreach (var header in call.Headers)
         {
+            // An invalid name would be dropped without a word. Content-Length stays the HTTP stack's, whatever is given.
+            if (!HeaderName.IsMatch(header.Key))
+            {
+                throw new TradersPostInvalidArgumentException("A header name must be an HTTP token (letters, digits and -_.): nothing was sent.", nameof(call.Headers));
+            }
+
             if (ReservedHeaders.Contains(header.Key))
             {
                 throw new TradersPostInvalidArgumentException("The header " + header.Key + " is set by the SDK and cannot be overridden" + (string.Equals(header.Key, IdempotencyKey, StringComparison.OrdinalIgnoreCase) ? " here: use the idempotencyKey option." : "."), nameof(call.Headers));
@@ -280,13 +330,15 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
                 throw new TradersPostInvalidArgumentException("Timeout must be positive.", nameof(call.Timeout));
             }
 
-            configuration = Configuration.MergeConfigurations(configuration, new Configuration { Timeout = timeout, BasePath = configuration.BasePath, UserAgent = configuration.UserAgent });
+            configuration = Configuration.MergeConfigurations(configuration, new Configuration { Timeout = Durations.Bounded(timeout), BasePath = configuration.BasePath, UserAgent = configuration.UserAgent });
         }
 
         return configuration;
     }
 
-    private static readonly HashSet<string> ReservedHeaders = new HashSet<string>(new[] { "Authorization", "Content-Type", "Accept", "Idempotency-Key", "User-Agent" }, StringComparer.OrdinalIgnoreCase);
+    private static readonly System.Text.RegularExpressions.Regex HeaderName = new System.Text.RegularExpressions.Regex("^[!#$%&'*+.^_`|~0-9A-Za-z-]+$");
+
+    private static readonly HashSet<string> ReservedHeaders = new HashSet<string>(new[] { "Authorization", "Content-Type", "Accept", "Idempotency-Key", "User-Agent", "Host" }, StringComparer.OrdinalIgnoreCase);
 
     private async Task<ApiResponse<T>> SendCoreAsync<T>(bool write, bool preview, RequestOptions options, Func<IReadableConfiguration, Task<ApiResponse<string>>> send, IReadableConfiguration configuration, TradersPostRequestOptions? call, CancellationToken cancellationToken, bool brokered)
     {
@@ -296,12 +348,29 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
         {
             response = await send(configuration).ConfigureAwait(false);
         }
+        catch (Exception exception) when (write && !preview && exception.Data.Contains(TradersPost.Client.ApiClient.SentKey)
+            && exception is not (HttpRequestException or OperationCanceledException or OutOfMemoryException or System.Threading.ThreadInterruptedException))
+        {
+            // Not chained: what a client of the caller says is not known to be safe to print.
+            throw new TradersPostConnectionException("The HTTP client failed (" + exception.GetType().Name + ") before the answer was read: the write may have been applied.") { Retryable = false, OutcomeUnknown = true };
+        }
+        catch (System.IO.InvalidDataException exception)
+        {
+            // A client of the caller that unpacks answers failed on the body. A write is handled above: this is a read or a preview.
+            throw new TradersPostConnectionException("The answer of the API could not be unpacked.", exception) { Retryable = false, OutcomeUnknown = false };
+        }
         catch (HttpRequestException exception)
         {
-            var (retryable, unknown) = Advise(write, brokered, 0, NeverSent(exception), null, null);
+            var (retryable, unknown) = Advise(write, brokered, 0, this.ownsConnections && NeverSent(exception), null, null);
             unknown &= !preview;
 
             throw new TradersPostConnectionException("The TradersPost API could not be reached: " + exception.Message, exception) { Retryable = retryable, OutcomeUnknown = unknown };
+        }
+        catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested && MarkedNeverSent(exception))
+        {
+            var (retryable, unknown) = Advise(write, brokered, 0, true, null, null);
+
+            throw new TradersPostTimeoutException("The TradersPost API was not reached in time: nothing was sent.", exception) { Retryable = retryable, OutcomeUnknown = unknown };
         }
         catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
@@ -313,34 +382,91 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
         }
         catch (ApiException exception)
         {
-            throw new TradersPostApiException("The answer of the API could not be read: " + exception.Message, (int)exception.ErrorCode, "invalid_response", innerException: exception);
+            // Its message is the parser's, which quotes the answer: neither it nor the parser error goes on.
+            throw new TradersPostApiException("The answer of the API could not be read.", (int)exception.ErrorCode, "invalid_response");
         }
 
         var status = (int)response.StatusCode;
 
-        // The callback of the call sees the final answer, success or failure.
-        call?.OnResponse?.Invoke(new TradersPostResponseInfo(status, Copy(response.Headers)));
-
-        if (status < 400)
+        if (status < 300)
         {
+            // A write that was applied is unknown to a caller who never gets its result.
+            Notify(call, status, response, write, write && !preview, null, SecretAnswers.Holds(typeof(T)));
+
             return Read<T>(response);
         }
 
         var error = TradersPostApiException.FromResponse(status, response.RawContent, response.Headers);
         (error.Retryable, error.OutcomeUnknown) = Advise(write, brokered, status, false, error, response.RawContent);
 
-        // A preview changes nothing. For a write, what the server says about the outcome counts on any status, and then the call is never advised to be repeated.
-        // A key in progress or kept (409) does not say whether the first call was applied, so it counts as said.
+        // A preview changes nothing. For a write, what the server says about the outcome (in the body, or by keeping the key) counts on any status, and then the
+        // call is never advised to be repeated. A key in progress (409) does not say whether the first call was applied, so it
+        // counts as said, and so does a 409 with no code to read: every one the API documents has one.
         if (preview)
         {
             error.OutcomeUnknown = false;
         }
-        else if (write && (SaysOutcomeUnknown(response.RawContent) || (status == 409 && error.Code == "idempotency_in_progress")))
+        else if (write && (SaysOutcomeUnknown(response.RawContent) || KeyKept(error) || (status == 409 && (string.IsNullOrEmpty(error.Code) || error.Code == "idempotency_in_progress")) || (status >= 500 && StillPacked(response))))
         {
             (error.Retryable, error.OutcomeUnknown) = (false, true);
         }
 
+        Notify(call, status, response, write, error.OutcomeUnknown, error, SecretAnswers.Holds(typeof(T)));
+
         throw error;
+    }
+
+    // A body that arrived packed and is no JSON was never read: it may have said that the outcome is unknown.
+    private static bool StillPacked(ApiResponse<string> response)
+    {
+        if (response.Headers == null || !response.Headers.TryGetValue("Content-Encoding", out var encodings) || encodings.All(encoding => string.Equals(encoding, "identity", StringComparison.OrdinalIgnoreCase)))
+        {
+            return false;
+        }
+
+        try
+        {
+            using var document = System.Text.Json.JsonDocument.Parse(response.RawContent ?? string.Empty);
+
+            return document.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Tells the callback of the call of the final answer, success or failure. What it throws after a write is reported as every failure of a write is,
+    /// with the key that was sent and whether the outcome is known; the thrown exception is the inner one. When the API refused the call, its error is
+    /// in the <see cref="Exception.Data"/> of what is thrown, under <c>TradersPost.ApiError</c>.
+    /// </summary>
+    private static void Notify(TradersPostRequestOptions? call, int status, ApiResponse<string> response, bool write, bool unknown, TradersPostApiException? refusal, bool secret)
+    {
+        try
+        {
+            call?.OnResponse?.Invoke(new TradersPostResponseInfo(status, Copy(response.Headers)));
+        }
+        catch (Exception exception) when (write || refusal != null)
+        {
+            if (!write)
+            {
+                // A read fails with what the callback threw.
+                exception.Data["TradersPost.ApiError"] = refusal;
+
+                throw;
+            }
+
+            var requestId = refusal?.RequestId ?? (Copy(response.Headers).TryGetValue("X-Request-Id", out var ids) && ids.Count > 0 ? ids[0] : null);
+            var failure = new TradersPostConnectionException("The response callback threw before the call returned: " + (secret ? exception.GetType().Name : exception.Message), secret ? null : exception) { Retryable = false, OutcomeUnknown = unknown, RequestId = requestId };
+
+            if (refusal != null)
+            {
+                failure.Data["TradersPost.ApiError"] = refusal;
+            }
+
+            throw failure;
+        }
     }
 
     private static IReadOnlyDictionary<string, IReadOnlyList<string>> Copy(IDictionary<string, IList<string>>? raw)
@@ -375,7 +501,7 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
             }
             else if (typeof(TradersPost.Model.AbstractOpenAPISchema).IsAssignableFrom(typeof(T)))
             {
-                data = typeof(T).GetMethod("FromJson")!.Invoke(null, new object[] { raw });
+                data = ReadOutcome(typeof(T), raw, response.Headers, (int)response.StatusCode);
             }
             else
             {
@@ -388,7 +514,7 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
                 throw new InvalidOperationException("The body is empty.");
             }
         }
-        catch (Exception exception) when (exception is JsonException or System.Reflection.TargetInvocationException or InvalidOperationException or ArgumentException)
+        catch (Exception exception) when (exception is JsonException or System.Reflection.TargetInvocationException or InvalidOperationException or ArgumentException or FormatException or OverflowException)
         {
             var status = (int)response.StatusCode;
             var headers = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
@@ -398,16 +524,44 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
                 headers[header.Key] = new List<string>(header.Value);
             }
 
-            throw new TradersPostApiException(
-                "The answer of the API (HTTP " + status + ") could not be read as " + typeof(T).Name + ": " + (exception.InnerException ?? exception).Message,
+            // A parser's error quotes the answer, so neither its message nor the error itself goes on.
+            var secret = SecretAnswers.Holds(typeof(T));
+            var failure = new TradersPostApiException(
+                "The answer of the API (HTTP " + status + ") could not be read as " + typeof(T).Name + ". " + (secret ? "The body was left out, as it can hold a secret." : "Body has the answer."),
                 status,
                 "invalid_response",
                 requestId: headers.TryGetValue("X-Request-Id", out var ids) && ids.Count > 0 ? ids[0] : null,
-                headers: headers,
-                innerException: exception);
+                headers: headers);
+            failure.Body = secret ? null : raw;
+
+            throw failure;
         }
 
         return new ApiResponse<T>(response.StatusCode, response.Headers, (T)data!, raw);
+    }
+
+    /// <summary>
+    /// The answer of a write that may be a dry run: <c>dry_run</c> says which of the two shapes it is, and a field this SDK does not know is ignored, as in any
+    /// other answer. (The generated <c>FromJson</c> tries both shapes and refuses every unknown field, so a field the API adds would fail a write that was done.)
+    /// </summary>
+    private static object? ReadOutcome(Type outcome, string raw, IDictionary<string, IList<string>>? headers, int status)
+    {
+        var answer = Newtonsoft.Json.Linq.JObject.Parse(raw);
+
+        if (answer["dry_run"] is not { Type: Newtonsoft.Json.Linq.JTokenType.Boolean } dryRun)
+        {
+            throw new JsonSerializationException("The answer does not say whether it is a dry run.");
+        }
+
+        if (outcome == typeof(TradersPost.Model.StrategiesWebhookRotateOutcome) && !(bool)dryRun)
+        {
+            SecretAnswers.RequireUrl(answer["result"], Copy(headers), status);
+        }
+
+        var suffix = (bool)dryRun ? "Previewed" : "Written";
+        var shape = outcome.GetConstructors().SelectMany(constructor => constructor.GetParameters()).Single(parameter => parameter.ParameterType.Name.EndsWith(suffix, StringComparison.Ordinal)).ParameterType;
+
+        return Activator.CreateInstance(outcome, JsonConvert.DeserializeObject(raw, shape, Settings));
     }
 
     /// <summary>
@@ -502,7 +656,7 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
             return false;
         }
 
-        if (status != 503 || error == null || error.RetryAfter == null || error.Headers.TryGetValue("Idempotency-Key-Kept", out var kept) && kept.Count > 0 && string.Equals(kept[0], "true", StringComparison.OrdinalIgnoreCase))
+        if (status != 503 || error == null || error.RetryAfter == null || KeyKept(error))
         {
             return false;
         }
@@ -521,6 +675,13 @@ internal sealed class Transport : ISynchronousClient, IAsynchronousClient
         return exception.InnerException is System.Net.Sockets.SocketException socket
             && socket.SocketErrorCode is System.Net.Sockets.SocketError.ConnectionRefused or System.Net.Sockets.SocketError.HostNotFound or System.Net.Sockets.SocketError.TryAgain or System.Net.Sockets.SocketError.NetworkUnreachable or System.Net.Sockets.SocketError.HostUnreachable;
     }
+
+    // The generated client wraps the cancellation of a call's timeout in another, so the mark may be on an inner one.
+    private static bool MarkedNeverSent(Exception exception) =>
+        exception.Data.Contains(ApiClient.NeverSentKey) || exception.InnerException != null && MarkedNeverSent(exception.InnerException);
+
+    /// <summary>The API keeps a key only when the call may have been applied.</summary>
+    private static bool KeyKept(TradersPostApiException error) => error.Headers.TryGetValue("Idempotency-Key-Kept", out var kept) && kept.Count > 0 && string.Equals(kept[0], "true", StringComparison.OrdinalIgnoreCase);
 
     private static bool SaysOutcomeUnknown(string? body)
     {

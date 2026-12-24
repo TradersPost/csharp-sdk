@@ -121,7 +121,10 @@ public sealed record AccessChangedMessage(StreamEndpoint Endpoint, JsonElement R
 /// <summary>A command was refused; the socket stays open.</summary>
 public sealed record StreamErrorMessage(StreamEndpoint Endpoint, JsonElement Raw, string? Id, string Code, string Text) : StreamMessage(Endpoint, Raw)
 {
-    /// <summary>The subscription the server refused, when the refused command was a subscribe; else null.</summary>
+    /// <summary>
+    /// The subscription of the refused command, when that was a subscribe or a modify; else null. After a refused subscribe nothing arrives for it.
+    /// After a refused modify it goes on, with the symbols it had before.
+    /// </summary>
     public StreamSubscription? Subscription { get; init; }
 }
 
@@ -130,13 +133,14 @@ public sealed record GoodbyeMessage(StreamEndpoint Endpoint, JsonElement Raw, Go
 
 /// <summary>
 /// A socket closed. <see cref="Code"/> is the WebSocket close code (1006 when the connection dropped without one). When <see cref="Reconnecting"/> is true the
-/// stream opens a new session and subscribes again after <see cref="Delay"/>; when false this endpoint is finished (4410 idle, or the stream was
+/// stream opens a new session and subscribes again after <see cref="Delay"/>; when false this endpoint is finished (4410 idle with nothing subscribed, or the stream was
 /// disposed) or the whole stream is about to end with a <see cref="TradersPostStreamException"/> (4400, 4403, and 4409 replaced unless
-/// <see cref="StreamOptions.ReconnectWhenReplaced"/>).
+/// <see cref="StreamOptions.ReconnectWhenReplaced"/>). An endpoint only <c>SubscribeAsync</c> asked for, that the session has no address for, ends alone while
+/// something else is subscribed: <see cref="Code"/> is 0 (no socket was opened), <see cref="Error"/> says why and its subscriptions are dropped.
 /// </summary>
 public sealed record ClosedMessage(StreamEndpoint Endpoint, JsonElement Raw, int Code, bool Reconnecting, TimeSpan Delay) : StreamMessage(Endpoint, Raw)
 {
-    /// <summary>What failed, when the session could not be opened or the socket could not connect (an untrusted certificate, a refused connection); null for a socket that was closed.</summary>
+    /// <summary>What failed, when the session could not be opened or the socket could not connect (an untrusted certificate, a refused connection, or a session with no address for an endpoint that ended alone); null for a socket that was closed.</summary>
     public Exception? Error { get; init; }
 }
 
@@ -205,7 +209,7 @@ internal static class StreamParser
             case "error":
                 return new StreamErrorMessage(endpoint, raw, Str(raw, "id"), Str(raw, "code") ?? string.Empty, Str(raw, "message") ?? string.Empty);
             case "goodbye":
-                return new GoodbyeMessage(endpoint, raw, new GoodbyeReason(Str(raw, "reason") ?? string.Empty), Long(raw, "reconnect_after_ms") is { } after ? TimeSpan.FromMilliseconds(after) : null);
+                return new GoodbyeMessage(endpoint, raw, new GoodbyeReason(Str(raw, "reason") ?? string.Empty), Long(raw, "reconnect_after_ms") is { } after ? TimeSpan.FromMilliseconds(Math.Min(after, int.MaxValue)) : null);
             default:
                 return null;
         }

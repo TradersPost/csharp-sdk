@@ -29,7 +29,7 @@ public class PositionsResource : IPositionsResource
             throw new TradersPostInvalidArgumentException("The argument symbol is required.", nameof(symbol));
         }
 
-        var outcome = await CallScope.Run(options, () => this.api.CloseConnectionAccountPositionAsync(Ids.Required(id, nameof(id)), symbol, mode, assetClass, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
+        var outcome = await CallScope.Run(options, () => this.api.CloseConnectionAccountPositionAsync(Ids.Required(id, nameof(id)), Ids.Segment(symbol, nameof(symbol)), mode, assetClass, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
         return outcome.ActualInstance is ConnectionAccountsPositionsCloseWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
@@ -48,7 +48,7 @@ public class PositionsResource : IPositionsResource
             throw new TradersPostInvalidArgumentException("The argument symbol is required.", nameof(symbol));
         }
 
-        var response = await CallScope.Run(options, () => this.api.CloseConnectionAccountPositionWithHttpInfoAsync(Ids.Required(id, nameof(id)), symbol, mode, assetClass, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
+        var response = await CallScope.Run(options, () => this.api.CloseConnectionAccountPositionWithHttpInfoAsync(Ids.Required(id, nameof(id)), Ids.Segment(symbol, nameof(symbol)), mode, assetClass, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
         return response.Data.ActualInstance is ConnectionAccountsPositionsCloseWritten written && written.Result is { } answer ? new TradersPostResponse<PositionClose>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
@@ -67,7 +67,7 @@ public class PositionsResource : IPositionsResource
             throw new TradersPostInvalidArgumentException("The argument symbol is required.", nameof(symbol));
         }
 
-        var outcome = await CallScope.Run(options, () => this.api.CloseConnectionAccountPositionAsync(Ids.Required(id, nameof(id)), symbol, mode, assetClass, null, true, cancellationToken)).ConfigureAwait(false);
+        var outcome = await CallScope.Run(options, () => this.api.CloseConnectionAccountPositionAsync(Ids.Required(id, nameof(id)), Ids.Segment(symbol, nameof(symbol)), mode, assetClass, null, true, cancellationToken)).ConfigureAwait(false);
 
         return outcome.ActualInstance is ConnectionAccountsPositionsClosePreviewed previewed && previewed.Preview is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("previewed");
     }
@@ -128,7 +128,7 @@ public class PositionsResource : IPositionsResource
             throw new TradersPostInvalidArgumentException("The argument symbol is required.", nameof(symbol));
         }
 
-        return CallScope.Run(options, () => this.api.GetConnectionAccountPositionAsync(Ids.Required(id, nameof(id)), symbol, mode, assetClass, cancellationToken));
+        return CallScope.Run(options, () => this.api.GetConnectionAccountPositionAsync(Ids.Required(id, nameof(id)), Ids.Segment(symbol, nameof(symbol)), mode, assetClass, cancellationToken));
     }
 
     /// <inheritdoc/>
@@ -145,7 +145,7 @@ public class PositionsResource : IPositionsResource
             throw new TradersPostInvalidArgumentException("The argument symbol is required.", nameof(symbol));
         }
 
-        var response = await CallScope.Run(options, () => this.api.GetConnectionAccountPositionWithHttpInfoAsync(Ids.Required(id, nameof(id)), symbol, mode, assetClass, cancellationToken)).ConfigureAwait(false);
+        var response = await CallScope.Run(options, () => this.api.GetConnectionAccountPositionWithHttpInfoAsync(Ids.Required(id, nameof(id)), Ids.Segment(symbol, nameof(symbol)), mode, assetClass, cancellationToken)).ConfigureAwait(false);
 
         return new TradersPostResponse<Position>(response.Data, response);
     }

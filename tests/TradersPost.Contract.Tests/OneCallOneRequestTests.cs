@@ -139,12 +139,11 @@ public class OneCallOneRequestTests
     }
 
     [Fact]
-    public async Task AFixedTokenThatCannotBeSentInAHeaderIsRefusedWithoutShowingIt()
+    public void AFixedTokenThatCannotBeSentInAHeaderIsRefusedWithoutShowingIt()
     {
         using var server = new DropsTheSecondRequest();
-        using var client = new TradersPostClient("secret\nvalue", server.Address);
 
-        var error = await Assert.ThrowsAsync<TradersPostConfigurationException>(() => client.Account.GetAsync());
+        var error = Assert.Throws<TradersPostConfigurationException>(() => new TradersPostClient("secret\nvalue", server.Address));
 
         Assert.DoesNotContain("secret", error.ToString());
         Assert.Equal(0, server.Received);

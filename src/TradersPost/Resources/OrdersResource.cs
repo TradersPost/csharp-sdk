@@ -29,7 +29,7 @@ public class OrdersResource : IOrdersResource
             throw new TradersPostInvalidArgumentException("The argument orderId is required.", nameof(orderId));
         }
 
-        var outcome = await CallScope.Run(options, () => this.api.CancelConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), orderId, mode, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
+        var outcome = await CallScope.Run(options, () => this.api.CancelConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), Ids.Segment(orderId, nameof(orderId)), mode, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
         return outcome.ActualInstance is ConnectionAccountsOrdersCancelWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
@@ -48,7 +48,7 @@ public class OrdersResource : IOrdersResource
             throw new TradersPostInvalidArgumentException("The argument orderId is required.", nameof(orderId));
         }
 
-        var response = await CallScope.Run(options, () => this.api.CancelConnectionAccountOrderWithHttpInfoAsync(Ids.Required(id, nameof(id)), orderId, mode, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
+        var response = await CallScope.Run(options, () => this.api.CancelConnectionAccountOrderWithHttpInfoAsync(Ids.Required(id, nameof(id)), Ids.Segment(orderId, nameof(orderId)), mode, idempotencyKey, null, cancellationToken)).ConfigureAwait(false);
 
         return response.Data.ActualInstance is ConnectionAccountsOrdersCancelWritten written && written.Result is { } answer ? new TradersPostResponse<OrderCancel>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
@@ -67,7 +67,7 @@ public class OrdersResource : IOrdersResource
             throw new TradersPostInvalidArgumentException("The argument orderId is required.", nameof(orderId));
         }
 
-        var outcome = await CallScope.Run(options, () => this.api.CancelConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), orderId, mode, null, true, cancellationToken)).ConfigureAwait(false);
+        var outcome = await CallScope.Run(options, () => this.api.CancelConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), Ids.Segment(orderId, nameof(orderId)), mode, null, true, cancellationToken)).ConfigureAwait(false);
 
         return outcome.ActualInstance is ConnectionAccountsOrdersCancelPreviewed previewed && previewed.Preview is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("previewed");
     }
@@ -185,7 +185,7 @@ public class OrdersResource : IOrdersResource
             throw new TradersPostInvalidArgumentException("The argument orderId is required.", nameof(orderId));
         }
 
-        return CallScope.Run(options, () => this.api.GetConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), orderId, mode, cancellationToken));
+        return CallScope.Run(options, () => this.api.GetConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), Ids.Segment(orderId, nameof(orderId)), mode, cancellationToken));
     }
 
     /// <inheritdoc/>
@@ -202,7 +202,7 @@ public class OrdersResource : IOrdersResource
             throw new TradersPostInvalidArgumentException("The argument orderId is required.", nameof(orderId));
         }
 
-        var response = await CallScope.Run(options, () => this.api.GetConnectionAccountOrderWithHttpInfoAsync(Ids.Required(id, nameof(id)), orderId, mode, cancellationToken)).ConfigureAwait(false);
+        var response = await CallScope.Run(options, () => this.api.GetConnectionAccountOrderWithHttpInfoAsync(Ids.Required(id, nameof(id)), Ids.Segment(orderId, nameof(orderId)), mode, cancellationToken)).ConfigureAwait(false);
 
         return new TradersPostResponse<Order>(response.Data, response);
     }
@@ -268,7 +268,7 @@ public class OrdersResource : IOrdersResource
             throw new TradersPostInvalidArgumentException("The argument orderId is required.", nameof(orderId));
         }
 
-        var outcome = await CallScope.Run(options, () => this.api.ModifyConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), orderId, idempotencyKey, null, body, cancellationToken)).ConfigureAwait(false);
+        var outcome = await CallScope.Run(options, () => this.api.ModifyConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), Ids.Segment(orderId, nameof(orderId)), idempotencyKey, null, body, cancellationToken)).ConfigureAwait(false);
 
         return outcome.ActualInstance is ConnectionAccountsOrdersModifyWritten written && written.Result is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("written", outcome);
     }
@@ -287,7 +287,7 @@ public class OrdersResource : IOrdersResource
             throw new TradersPostInvalidArgumentException("The argument orderId is required.", nameof(orderId));
         }
 
-        var response = await CallScope.Run(options, () => this.api.ModifyConnectionAccountOrderWithHttpInfoAsync(Ids.Required(id, nameof(id)), orderId, idempotencyKey, null, body, cancellationToken)).ConfigureAwait(false);
+        var response = await CallScope.Run(options, () => this.api.ModifyConnectionAccountOrderWithHttpInfoAsync(Ids.Required(id, nameof(id)), Ids.Segment(orderId, nameof(orderId)), idempotencyKey, null, body, cancellationToken)).ConfigureAwait(false);
 
         return response.Data.ActualInstance is ConnectionAccountsOrdersModifyWritten written && written.Result is { } answer ? new TradersPostResponse<OrderModified>(answer, response) : throw TradersPostApiException.UnexpectedOutcome("written", response.Data);
     }
@@ -306,7 +306,7 @@ public class OrdersResource : IOrdersResource
             throw new TradersPostInvalidArgumentException("The argument orderId is required.", nameof(orderId));
         }
 
-        var outcome = await CallScope.Run(options, () => this.api.ModifyConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), orderId, null, true, body, cancellationToken)).ConfigureAwait(false);
+        var outcome = await CallScope.Run(options, () => this.api.ModifyConnectionAccountOrderAsync(Ids.Required(id, nameof(id)), Ids.Segment(orderId, nameof(orderId)), null, true, body, cancellationToken)).ConfigureAwait(false);
 
         return outcome.ActualInstance is ConnectionAccountsOrdersModifyPreviewed previewed && previewed.Preview is { } answer ? answer : throw TradersPostApiException.UnexpectedOutcome("previewed");
     }
